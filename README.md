@@ -4,7 +4,7 @@
 
 ## 初始化与本地检查
 
-以下入口在维护者安装已发布的 Mathesis 层后可用。维护者初始化工作区，新检出可直接运行布局检查。
+仓库已安装 Mathesis 工作区。新检出可直接运行布局检查。维护者需要重建安装文件时，可重跑同一条初始化命令。
 
 ```sh
 bash docs/layer-mathesis/mathesis harness-setup --repository the-omega-institute/lean4human-prover-template --branch main
