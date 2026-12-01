@@ -1,0 +1,39 @@
+{
+  "owner": "the-omega-institute/lean4human-prover-template",
+  "issue": 4,
+  "files": [
+    {
+      "path": ".github/workflows/paper-proof-decision.yml",
+      "operation": "Mathesis proof decision",
+      "location": "Independent policy source commit",
+      "consumer": "Repository owner selects the generated repository by ID and its refs/heads/main in an organization required-workflow rule",
+      "inputs": ["GitHub pull_request event, target repository merge ref and live PR", "protected base lean/targets.json with exactly one ready open-question, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
+      "outputs": ["required workflow conclusion and verified direction in run summary", "plan.json", "original receipt.json with receipt.verdict", "matching kernel.log"],
+      "cost": "One pinned foundation build and offline kernel check per eligible run. Wall time unmeasured."
+    },
+    {
+      "path": "lean/engineering/proof-gate.json",
+      "location": "Paper main",
+      "operation": "Select the workflow for the registered syntax check and required workflow deployment",
+      "consumer": "Repository maintainer",
+      "inputs": ["Independent policy source workflow"],
+      "outputs": ["Registered source validation and deployment entry"],
+      "cost": "unmeasured"
+    },
+    {
+      "path": "PROJECT.md",
+      "location": "Paper main",
+      "operation": "Describe the source ref, required workflow and acceptance evidence",
+      "consumer": "Repository maintainer",
+      "inputs": ["Mathesis layout and checker pin", "GitHub organization required workflow"],
+      "outputs": ["Setup, deployment and PR acceptance procedure"],
+      "cost": "unmeasured"
+    }
+  ],
+  "validation": {
+    "cwd": "Root of the independent policy source checkout",
+    "program": "actionlint",
+    "args": [".github/workflows/paper-proof-decision.yml"],
+    "exit": "0 on valid workflow, nonzero on diagnostics"
+  }
+}

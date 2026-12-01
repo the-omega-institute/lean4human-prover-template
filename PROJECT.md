@@ -6,3 +6,11 @@
 - 书库基线由 `template.toml` 和 `template-manifest.json` 记录，Mathesis 层的来源及清单由 `template.d/` 记录。工作区的目标、证明和独立工作流由本仓维护。书库的 `trureturing.lock.json` 仅由 `./tbook pin` 写入，Lean 工作区环境由 Mathesis 安装器固定。
 
 本次安装采用 [书库 v1.31.0](https://github.com/the-omega-institute/trureturing-books-template/tree/6dcdb62dce8a87f7a05541cca9382d79bdf45e16) 与 [Mathesis 0.8.6](https://github.com/mathesis-papers/paper-template/tree/9454665cd7b6332e2b0d43c4b161be4b7fb7c180)。
+
+## 命题 PR 的合并规则
+
+维护者先固定唯一的 `ready`、`open-question` 目标，再为该项目的 `main` 启用必需工作流。规则使用源仓库 ID `1479728351`，源路径 `.github/workflows/paper-proof-decision.yml`，源提交 `f5b1fd587d89d5092e2698ada59e0aab38637fac`。组织规则的目标仓库 ID 应是接收证明的仓库。首次安装及维护时应保留独立的维护流程。空模板可直接用于生成新项目。[工作流源码](https://github.com/the-omega-institute/lean4human-prover-template/blob/f5b1fd587d89d5092e2698ada59e0aab38637fac/.github/workflows/paper-proof-decision.yml)
+
+该工作流读取基线登记、固定的目标与工具链，检查当前 PR 的解答。Lean 验证通过后，运行摘要会显示 `proved` 或 `disproved`。随运行保留的 `plan.json`、`receipt.json`、`kernel.log` 可核对 PR、提交、目标摘要和结论。未取得有效结果时，命题仍为待定。固定工作流及其验证命令登记在 [proof-gate.json](lean/engineering/proof-gate.json)。
+
+从 GitHub 的「Use this template」生成新仓后，维护者须在首次登记命题前将空的 `lean/targets.json`、根目录与 `lean/engineering/` 下的两个 `.chrono-harness/template-answers.yml` 中的仓库身份改为新仓，并用新仓名运行 README 中的安装命令。这项初始化只适用于尚无目标、解答和凭据的新仓。核对完仓库与目标的归属后再开放证明 PR。
