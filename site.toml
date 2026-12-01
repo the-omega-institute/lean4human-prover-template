@@ -22,8 +22,8 @@ zh = "lean4human 证明工作区"
 en = "lean4human Proof Workspace"
 
 [site.tagline]
-zh = "为来自原文的单一命题提交 Lean 证明"
-en = "Submit Lean proofs for a single source-bound proposition"
+zh = "用 Lean 证明或否证一个固定命题"
+en = "Prove or disprove one fixed proposition in Lean"
 
 [trureturing]
 # 形式化代码所在仓库。Lean 验证结果必须引用这里已冻结的声明；书面证明另有 DOI 与形式化请求。
