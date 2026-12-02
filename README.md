@@ -1,13 +1,13 @@
 # lean4human 证明工作区
 
-贡献者可以用 Lean 证明或否证维护者登记的唯一命题。Mathesis 核验提交的解答。克隆后，在仓库根目录用 `./tbook template status` 查看书库和 Mathesis 两层的安装状态。
+这个模板为每个下游项目接收一个命题 `P`。模板自带空的目标登记表。创建项目后，维护者提交命题原文、出处和 Lean 陈述，贡献者可以用 Lean 证明 `P` 或 `¬ P`。克隆后，在仓库根目录用 `./tbook template status` 查看书库和 Mathesis 两层的安装状态。
 
 ## 初始化与本地检查
 
-仓库已安装 Mathesis 工作区。新检出可直接运行布局检查。维护者需要重建安装文件时，可重跑同一条初始化命令。
+新检出可直接运行布局检查。从模板生成项目后，先按本仓的维护约定绑定新仓库身份，再用实际仓库名替换下面的 `OWNER/PROJECT`。原文到 Lean 陈述的登记步骤见 Mathesis 的命题准备指南。[实例初始化](PROJECT.md#命题-pr-的合并规则) · [命题准备指南](lean/PROPOSITION.md)
 
 ```sh
-bash docs/layer-mathesis/mathesis harness-setup --repository the-omega-institute/lean4human-prover-template --branch main
+bash docs/layer-mathesis/mathesis harness-setup --repository OWNER/PROJECT --branch main
 bash docs/layer-mathesis/mathesis check --layout-only
 ```
 
