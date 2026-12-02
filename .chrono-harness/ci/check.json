@@ -71,14 +71,16 @@
     "units": {
       "setup": {
         "tests": [
-          "test:setup-proof"
+          "test:setup-proof",
+          "test:copier-install"
         ],
         "report_path": ".chrono-harness/state/setup/check.json"
       },
       "book": {
         "tests": [
           "test:tbook",
-          "test:template-manifest"
+          "test:template-manifest",
+          "test:filemap-inventory"
         ],
         "report_path": ".chrono-harness/state/book/check.json"
       },
