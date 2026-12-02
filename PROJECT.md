@@ -9,7 +9,7 @@
 
 ## 命题 PR 的合并规则
 
-维护者先固定唯一的 `ready` 目标。原文给出结论时登记为 `written-result`，原文提出开放问题时登记为 `open-question`。随后为该项目的 `main` 启用必需工作流。规则使用源仓库 ID `1479728351`，源路径 `.github/workflows/paper-proof-decision.yml`，源提交 `6df31967dfebf20d8e49712febbe92b029928e78`。组织规则的目标仓库 ID 应是接收证明的仓库。首次安装及维护时应保留独立的维护流程。空模板可直接用于生成新项目。[工作流源码](https://github.com/the-omega-institute/lean4human-prover-template/blob/6df31967dfebf20d8e49712febbe92b029928e78/.github/workflows/paper-proof-decision.yml)
+维护者先固定唯一的 `ready` 目标。原文给出结论时登记为 `written-result`，原文提出开放问题时登记为 `open-question`。随后为该项目的 `main` 启用必需工作流。在 `the-omega-institute` 组织中，规则使用模板源仓库 ID `1479728351`。若题仓所在组织从自己的策略镜像运行工作流，请填写该镜像的数字仓库 ID，并确认镜像包含同一固定提交。两种配置均使用源路径 `.github/workflows/paper-proof-decision.yml`，源提交 `6df31967dfebf20d8e49712febbe92b029928e78`。组织规则的目标仓库 ID 应是接收证明的仓库。首次安装及维护时应保留独立的维护流程。空模板可直接用于生成新项目。[工作流源码](https://github.com/the-omega-institute/lean4human-prover-template/blob/6df31967dfebf20d8e49712febbe92b029928e78/.github/workflows/paper-proof-decision.yml)
 
 该工作流读取基线登记、固定的目标与工具链，检查当前 PR 的解答。Lean 验证通过后，运行摘要会显示 `proved` 或 `disproved`。随运行保留的 `plan.json`、`receipt.json`、`kernel.log` 可核对 PR、提交、目标摘要和结论。未取得有效结果时，命题仍为待定。固定工作流及其验证命令登记在 [proof-gate.json](lean/engineering/proof-gate.json)。
 
