@@ -25,7 +25,7 @@ Setup writes `lean/targets.json` and pins Lean and Mathlib. With an empty regist
 1. Find the ready target ID and source location in `lean/targets.json`. Read the exact proposition in `lean/targets/<id>/Target.lean`.
 2. To prepare a local editor workspace, run `bash docs/layer-mathesis/mathesis harness paper-prepare . <id>` from the repository root, using the registered ID.
 3. Import `Target` in `lean/proofs/<id>/Solution.lean`. To prove the proposition, declare `wishpool_solution : wishpool_target_prop`. To disprove it, declare `wishpool_disproof : ¬ wishpool_target_prop`. If you have a counterexample, use it to derive the negation in Lean. Place any helper modules under `lean/proofs/<id>/Modules/`.
-4. Open a pull request against `main` containing only the solution and its helpers. Read **Mathesis paper proof** on the current PR commit. Repositories with the independent required workflow also show **Mathesis proof decision**, whose run summary records which direction Lean verified.
+4. Open a pull request against `main` containing only the solution and its helpers. Read **Mathesis paper proof** on the current PR commit. Open the linked run to see the original proof receipt. In a Lean4Human topic, the portal records whether Lean verified the proposition or its negation.
 
 For a worked submission and the repository's branch and PR conventions, see the [proof submission guide](lean/PROOF_SUBMISSION.md) and [contributing guide](PROJECT.md#contributing).
 
@@ -58,7 +58,7 @@ bash docs/layer-mathesis/mathesis check --layout-only
 1. 从 `lean/targets.json` 找到已开放的命题 ID 与原文定位，并阅读 `lean/targets/<id>/Target.lean`。
 2. 可在仓库根目录运行 `bash docs/layer-mathesis/mathesis harness paper-prepare . <id>` 生成供编辑器使用的 Lake 工作区。将 `<id>` 换成登记表中的 ID。
 3. 在 `lean/proofs/<id>/Solution.lean` 导入 `Target`，选择一个方向。证明原命题时声明 `wishpool_solution : wishpool_target_prop`，否证时声明 `wishpool_disproof : ¬ wishpool_target_prop`。给出反例时，用它推出原命题的否定。需要辅助模块时放在 `lean/proofs/<id>/Modules/`。
-4. 向 `main` 发起仅含解答及所需辅助模块的 PR，查看当前提交的 **Mathesis paper proof** 检查结果。已启用独立必需工作流的仓库还会显示 **Mathesis proof decision**，运行摘要记录核验方向。
+4. 向 `main` 发起仅含解答及所需辅助模块的 PR，查看当前提交的 **Mathesis paper proof** 检查结果。打开对应运行可查看原始回执。在 Lean4Human 题仓中，门户记录 Lean 验证的是原命题还是其否定。
 
 具体示例见 [Mathesis 解答提交指南](lean/PROOF_SUBMISSION.md)。提交前可查阅仓库的 [贡献与协作规范](CONTRIBUTING.md)。
 
