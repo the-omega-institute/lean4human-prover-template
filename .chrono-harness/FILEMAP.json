@@ -608,6 +608,14 @@
     ],
     "timeout_seconds": 300,
     "output_limit_bytes": 2097152
+  },
+  "test:copier-install": {
+    "operations": [
+      "verify.copier-source",
+      "verify.copier-install"
+    ],
+    "timeout_seconds": 600,
+    "output_limit_bytes": 2097152
   }
 },
   "cost_models": {
@@ -638,6 +646,10 @@
   },
   {
     "test": "filemap-inventory",
+    "cost": "unmeasured"
+  },
+  {
+    "test": "copier-install",
     "cost": "unmeasured"
   }
 ],
