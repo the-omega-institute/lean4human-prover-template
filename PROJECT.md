@@ -6,7 +6,7 @@
 - The template ships with an empty `lean/targets.json`. In each downstream repository, a maintainer supplies one proposition, all its hypotheses and a precise source location that can be pinned. The maintainer registers that target `P` through Mathesis. The solution can start empty. Contributors may prove `P` or `¬ P`.
 - The two upstream reference books live under `books/`. The `[books].hide` setting in `site.toml` excludes them from checks and publication. Authors can start with the Mathesis manuscript or the standalone Lean demo. [Sample manuscript](docs/layer-mathesis/manuscript/note.tex) · [Lean demo](lean/demo/)
 - This repository maintains the workspace README. Use `harness-setup` to install the proof workspace. The Mathesis `fill` and `front` commands generate the README for a paper repository as part of paper publication.
-- `template.toml` and `template-manifest.json` record the installed Books template. The Mathesis source and manifest are in `template.d/`. This repository maintains its targets, proofs and independent decision workflow. Use `./tbook pin` to write `trureturing.lock.json`. The Mathesis installer pins the Lean workspace environment.
+- `template.toml` and `template-manifest.json` record the installed Books template. The Mathesis source and manifest are in `template.d/`. Each topic repository holds its target and proof. Use `./tbook pin` to write `trureturing.lock.json`. The Mathesis installer pins the Lean workspace environment.
 
 The workspace was originally installed from [Books v1.31.0](https://github.com/the-omega-institute/trureturing-books-template/tree/6dcdb62dce8a87f7a05541cca9382d79bdf45e16) and [Mathesis 0.8.6](https://github.com/mathesis-papers/paper-template/tree/9454665cd7b6332e2b0d43c4b161be4b7fb7c180).
 
@@ -14,18 +14,11 @@ The workspace was originally installed from [Books v1.31.0](https://github.com/t
 
 After using GitHub's **Use this template**, set the repository identity in the empty `lean/targets.json` and in both copies of `.chrono-harness/template-answers.yml` (at the root and under `lean/engineering/`). Run the setup command with the new repository name. This initialization applies to a fresh repository with no targets, solutions or credentials. Verify the repository and target ownership before opening proof submissions. [Setup commands](README.md#set-up-a-workspace)
 
-Pin one `ready` target. Register it as `written-result` if the source states the result or `open-question` if the source asks the question. Reserve its proof paths in the same protected admission PR. Then enable the required workflow for the target repository's `main` branch. Keep a separate maintenance process available during installation and subsequent updates. [Proof file registration](#register-future-proof-files)
+Register one target as `written-result` for a result asserted by the source or `open-question` for a question posed by the source. Complete the Mathesis source review and target elaboration before marking it `ready`. The Lean4Human portal creates each topic directly from this template's `main` and checks that its initial tree matches that revision.
 
-| Required-workflow setting | Value |
-| --- | --- |
-| Target repository ID | The numeric ID of the repository accepting proofs |
-| Workflow source repository ID | `1479728351` in `the-omega-institute`. If the target's organization runs the workflow from its own policy mirror, use that mirror's numeric ID and verify it contains the pinned commit. |
-| Source path | `.github/workflows/paper-proof-decision.yml` |
-| Source commit | `6df31967dfebf20d8e49712febbe92b029928e78` |
+The topic's `.github/workflows/paper-proof.yml` runs from the protected default branch. It reads the registered proposition and environment at the base revision and verifies the submitted solution and Lean helpers. The original run preserves `plan.json`, `proof-output/receipt.json` and `proof-output/kernel.log`. The raw receipt gives the mathematical verdict for the fixed proposition. [Proof workflow](.github/workflows/paper-proof.yml) · [Submission guide](lean/PROOF_SUBMISSION.md)
 
-The workflow takes the registry, target and toolchain from the pinned baseline and checks the solution in the current PR. A verified result appears as `proved` or `disproved` in the run summary. Use `plan.json`, `receipt.json` and `kernel.log` from that run to check the PR, commit, target digest and verdict. The proposition stays undecided until a valid result exists. [Pinned workflow](https://github.com/the-omega-institute/lean4human-prover-template/blob/6df31967dfebf20d8e49712febbe92b029928e78/.github/workflows/paper-proof-decision.yml) · [Workflow registration and validation command](lean/engineering/proof-gate.json)
-
-Submit changes to the source statement, definitions, assumptions or dependencies in a separate maintenance PR. In the A008365 workflow repair, the maintenance rule admitted the specific PR's base, head and merge tree. The maintainers restored the proof rule after merging. Each earlier receipt still identifies the baseline, target digest and solution digest that were checked. The pinned checker also rejects replacement of a proposition with a retained solution. [Maintenance PR](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/6) · [Published receipt](https://github.com/the-omega-institute/lean4human-prover-example-a008365/releases/tag/paper-proof-pr-4-bf0d8f8e5c27235e68877a78d4a7d2500accb6fd)
+For a Lean4Human topic, require the portal App's **Lean4Human proof-only merge** status on protected `main`. The App verifies the original receipt and associates its decision with the current PR's candidate for merging. The contributor may change `lean/proofs/<id>/Solution.lean` and Lean helper modules under `lean/proofs/<id>/Modules/`. A maintenance run may pass its own checks without producing a proof receipt. Keep existing merge protection active during migration until a real proof satisfies the new rule and target and CI changes are blocked. Preserve the original run links for older receipts. [Proof gate registration](lean/engineering/proof-gate.json)
 
 ### Register future proof files
 
@@ -54,7 +47,7 @@ Use this procedure with a template release whose pinned file checks support rese
 }
 ```
 
-The native **Template file checks** form concrete rows for regular tracked files at each Git endpoint. For example, the first contribution can add `Solution.lean` and `Modules/Helpers/Bounds.lean` for that target in a proof-only PR. The rows carry the owner, workflow dependency and native classification. The Lean files are input data for the native checker. The independent **Mathesis proof decision** runs Lean and produces the mathematical receipt. Keep both reservations in the root FILEMAP through template upgrades. [Proof submission guide](lean/PROOF_SUBMISSION.md)
+The native **Template file checks** form concrete rows for regular tracked files at each Git endpoint. For example, the first contribution can add `Solution.lean` and `Modules/Helpers/Bounds.lean` for that target in a proof-only PR. The rows carry the owner, workflow dependency and native classification. The Lean files are input data for the native checker. The topic’s **Paper target contribution** workflow runs Lean and preserves the mathematical receipt. Keep both reservations in the root FILEMAP through template upgrades. [Proof submission guide](lean/PROOF_SUBMISSION.md)
 
 ## Contributing
 
@@ -82,7 +75,7 @@ Wait for the applicable CI checks and reviews. Use squash merge for ordinary cha
 
 Each repository configures its own branch protection and variables. Protect `main`, require PRs for administrators as well, keep the bypass list empty, and disable force-pushes and branch deletion. Once installed, require **Check**, **PR conventions** and **Harness setup**. Enable **Allow auto-merge** for eligible Dependabot PRs. The PR conventions check reads the title and branch name. To grandfather existing PR names, set `PR_CONVENTIONS_SINCE` once to the UTC cutoff. New repositories can leave it unset.
 
-The independent proof decision workflow has its own setup procedure and evidence requirements. [Merge rules for proof PRs](#merge-rules-for-proof-prs)
+For Lean4Human topics, the proof merge rule takes effect after the proposition is admitted. [Merge rules for proof PRs](#merge-rules-for-proof-prs)
 
 ## 简体中文
 
@@ -92,20 +85,18 @@ The independent proof decision workflow has its own setup procedure and evidence
 - 模板随空的 `lean/targets.json` 发布。每个下游实例由维护者提供一个命题、完整假设和可固定的原文定位，并通过 Mathesis 在该实例登记唯一目标 `P`。解答初始可空，贡献者可以证明 `P` 或 `¬ P`。
 - `books/` 保留两本上游参考书源码。`site.toml` 通过 `[books].hide` 将其从书库检查和出版中隐藏。作者样例使用 Mathesis 自带的 `note.tex` 和 `lean/demo/`。
 - `README.md` 是本仓的工作区说明，由本仓维护。使用 `harness-setup` 安装证明工作区。Mathesis 的 `fill` 和 `front` 会生成论文仓库的 README，属于论文目录发布流程。
-- 书库基线由 `template.toml` 和 `template-manifest.json` 记录，Mathesis 层的来源及清单由 `template.d/` 记录。工作区的目标、证明和独立工作流由本仓维护。书库的 `trureturing.lock.json` 仅由 `./tbook pin` 写入，Lean 工作区环境由 Mathesis 安装器固定。
+- 书库基线由 `template.toml` 和 `template-manifest.json` 记录，Mathesis 层的来源及清单由 `template.d/` 记录。每个题仓维护自己的命题和证明。书库的 `trureturing.lock.json` 仅由 `./tbook pin` 写入，Lean 工作区环境由 Mathesis 安装器固定。
 
 工作区最初安装时采用 [书库 v1.31.0](https://github.com/the-omega-institute/trureturing-books-template/tree/6dcdb62dce8a87f7a05541cca9382d79bdf45e16) 与 [Mathesis 0.8.6](https://github.com/mathesis-papers/paper-template/tree/9454665cd7b6332e2b0d43c4b161be4b7fb7c180)。
 
 ### 命题 PR 的合并规则
 
-维护者先固定唯一的 `ready` 目标。原文给出结论时登记为 `written-result`，原文提出开放问题时登记为 `open-question`。随后为该项目的 `main` 启用必需工作流。在 `the-omega-institute` 组织中，规则使用模板源仓库 ID `1479728351`。若题仓所在组织从自己的策略镜像运行工作流，请填写该镜像的数字仓库 ID，并确认镜像包含同一固定提交。两种配置均使用源路径 `.github/workflows/paper-proof-decision.yml`，源提交 `6df31967dfebf20d8e49712febbe92b029928e78`。组织规则的目标仓库 ID 应是接收证明的仓库。首次安装及维护时应保留独立的维护流程。空模板可直接用于生成新项目。[工作流源码](https://github.com/the-omega-institute/lean4human-prover-template/blob/6df31967dfebf20d8e49712febbe92b029928e78/.github/workflows/paper-proof-decision.yml)
+Lean4Human 门户直接使用本模板的 `main` 生成新题仓，并核对新仓的初始文件树。手动使用 GitHub 的「Use this template」时，先将空的 `lean/targets.json` 和两份 `.chrono-harness/template-answers.yml`（分别位于根目录和 `lean/engineering/`）绑定到新仓，再用新仓名运行[安装命令](README.md#初始化与本地检查)。
 
-该工作流读取基线登记、固定的目标与工具链，检查当前 PR 的解答。Lean 验证通过后，运行摘要会显示 `proved` 或 `disproved`。随运行保留的 `plan.json`、`receipt.json`、`kernel.log` 可核对 PR、提交、目标摘要和结论。未取得有效结果时，命题仍为待定。固定工作流及其验证命令登记在 [proof-gate.json](lean/engineering/proof-gate.json)。
+每个题仓登记一个命题。原文给出结论时登记为 `written-result`，原文提出问题时登记为 `open-question`。完成 Mathesis 来源审核与 Lean 命题检查后标记为 `ready`。题仓从受保护的默认分支执行 `.github/workflows/paper-proof.yml`，读取基线上的命题、环境以及贡献者提交的 Lean 证明。原始运行中的 `plan.json`、`proof-output/receipt.json` 和 `proof-output/kernel.log` 对应受验的 PR、提交和数学结论。[题仓证明工作流](.github/workflows/paper-proof.yml) · [解答提交指南](lean/PROOF_SUBMISSION.md)
 
-从 GitHub 的「Use this template」生成新仓后，维护者须在首次登记命题前将空的 `lean/targets.json`、根目录与 `lean/engineering/` 下的两个 `.chrono-harness/template-answers.yml` 中的仓库身份改为新仓，并用新仓名运行[中文 README 中的安装命令](README.md#初始化与本地检查)。这项初始化只适用于尚无目标、解答和凭据的新仓。核对完仓库与目标的归属后再开放证明 PR。
+在 Lean4Human 题仓受保护的 `main` 上要求门户 App 签发的 **Lean4Human proof-only merge** 状态。门户核验原始回执后，为当前 PR 的待合并版本签发状态。贡献者可修改本题的 `lean/proofs/<id>/Solution.lean` 和 `lean/proofs/<id>/Modules/` 下的 Lean 辅助文件。维护流程可能检查成功，但没有数学证明回执。迁移时保留原保护，待真实证明能通过新规则、修改命题或 CI 的 PR 均被阻止后再停用旧规则。历史回执继续使用原运行链接。[证明准入登记](lean/engineering/proof-gate.json)
 
-模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，独立的 **Mathesis proof decision** 用 Lean 校验证明并出具回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
-
-维护者通过单独的维护 PR 提交命题原文、定义、假设或依赖的变更。在 A008365 的一次工作流修复中，维护规则只放行指定 PR 的固定基线、候选提交和合并树；修复合入后恢复了证明规则。既有数学回执中的基线、目标摘要与解答摘要都指向受验的原版本。固定判官还会拒绝替换已经保留了解答的命题。[维护 PR](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/6) · [公开回执](https://github.com/the-omega-institute/lean4human-prover-example-a008365/releases/tag/paper-proof-pr-4-bf0d8f8e5c27235e68877a78d4a7d2500accb6fd)
+模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，题仓的 **Paper target contribution** 工作流用 Lean 校验证明并保存回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
 
 贡献者可查阅[中文贡献规范](CONTRIBUTING.md)或[英文贡献说明](#contributing)。
