@@ -1,6 +1,6 @@
 # lean4human 证明工作区
 
-本仓使用 Mathesis 用 Lean 判定维护者登记的一个命题是否成立。克隆后，在仓库根目录用 `./tbook template status` 查看书库和 Mathesis 两层的安装状态。
+贡献者可以用 Lean 证明或否证维护者登记的唯一命题。Mathesis 核验提交的解答。克隆后，在仓库根目录用 `./tbook template status` 查看书库和 Mathesis 两层的安装状态。
 
 ## 初始化与本地检查
 
@@ -23,6 +23,8 @@ bash docs/layer-mathesis/mathesis check --layout-only
 1. 从 `lean/targets.json` 找到已开放的命题 ID 与原文定位，并阅读 `lean/targets/<id>/Target.lean`。
 2. 可在仓库根目录运行 `bash docs/layer-mathesis/mathesis harness paper-prepare . <id>` 生成供编辑器使用的 Lake 工作区。将 `<id>` 换成登记表中的 ID。
 3. 在 `lean/proofs/<id>/Solution.lean` 导入 `Target`，选择一个方向。证明原命题时声明 `wishpool_solution : wishpool_target_prop`，否证时声明 `wishpool_disproof : ¬ wishpool_target_prop`。给出反例时，用它推出原命题的否定。需要辅助模块时放在 `lean/proofs/<id>/Modules/`。
-4. 向 `main` 发起仅含解答及所需辅助模块的 PR，并查看当前提交的 **Mathesis paper proof** 检查结果。
+4. 向 `main` 发起仅含解答及所需辅助模块的 PR，查看当前提交的 **Mathesis paper proof** 检查结果。已启用独立必需工作流的仓库还会显示 **Mathesis proof decision**，运行摘要记录核验方向。
 
 具体示例见 [Mathesis 解答提交指南](lean/PROOF_SUBMISSION.md)。提交前可查阅仓库的 [贡献与协作规范](CONTRIBUTING.md)。
+
+A008365 示例先固定 Detlefs 猜想，再用 17 构造反例。只提交解答的 PR 得到了 `disproved` 回执；另一条 PR 同时改动了目标文件，GitHub 阻止了合并。[登记命题](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/2) · [提交否证](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/4) · [拒绝改题](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/5)
