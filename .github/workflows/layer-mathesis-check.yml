@@ -9,7 +9,7 @@ permissions:
 jobs:
   harness-assets:
     name: Runnable paper harness assets
-    if: github.repository == 'mathesis-papers/paper-template'
+    if: github.repository_id == '1455220077'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/mathesis
-          ref: 55048672a6a06975ea8b588e2d4e93f374581cda
+          ref: 7f5206515b35c1a57609f388aa4e51fbe54191d6
           path: .cache/paper-harness-checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -91,25 +91,25 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@v7
-        if: github.repository == 'mathesis-papers/paper-template' || hashFiles('paper.json') != ''
+        if: github.repository_id == '1455220077' || hashFiles('paper.json') != ''
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@1.91.1
         with:
-          components: ${{ github.repository == 'mathesis-papers/paper-template' && 'rustfmt' || '' }}
+          components: ${{ github.repository_id == '1455220077' && 'rustfmt' || '' }}
       - name: Install the existing external book and Pandoc dependencies
-        if: github.repository == 'mathesis-papers/paper-template' || hashFiles('paper.json') != ''
+        if: github.repository_id == '1455220077' || hashFiles('paper.json') != ''
         run: |
           python -m pip install -r requirements.txt
           echo "PANDOC=$(python -c 'import pypandoc; print(pypandoc.get_pandoc_path())')" >> "$GITHUB_ENV"
       - name: Check and test the native layer in its source repository
-        if: github.repository == 'mathesis-papers/paper-template'
+        if: github.repository_id == '1455220077'
         run: |
           cargo fmt --manifest-path docs/layer-mathesis/native/Cargo.toml --all --check
           if [ -f paper.json ]; then export MATHESIS_TEST_PAPER="$PWD"; fi
           cargo test --locked --manifest-path docs/layer-mathesis/native/Cargo.toml --jobs 1
       - name: Build the installed layout checker
-        if: github.repository != 'mathesis-papers/paper-template'
+        if: github.repository_id != '1455220077'
         run: cargo build --locked --manifest-path docs/layer-mathesis/native/Cargo.toml --jobs 1
       - name: Select the built native layer
         run: |
@@ -124,5 +124,5 @@ jobs:
             bash docs/layer-mathesis/mathesis check --layout-only
           fi
       - name: Verify the Mathesis source release inventory
-        if: github.repository == 'mathesis-papers/paper-template'
+        if: github.repository_id == '1455220077'
         run: ./tbook template manifest --layer mathesis --check

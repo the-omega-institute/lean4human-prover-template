@@ -128,8 +128,8 @@ in the pipeline's ledger. Per-target original packets are staged under
 after admission the paper repository owns `lean/preparation/ID/proposal.json`
 and `audit.json`. Incomplete sources retain a precise preparation gap.
 
-The template's pinned core is `55048672a6a06975ea8b588e2d4e93f374581cda` (merged
-PR #188). Its shared `preparation-check` JSON interface provides the
+The template's pinned core is `7f5206515b35c1a57609f388aa4e51fbe54191d6` (merged
+PR #196). Its shared `preparation-check` JSON interface provides the
 `paper-registry` and `paper-validate` actions consumed by the native catalog
 producer. The latter prepares a source/audit-bound maintenance candidate with
 `admitted: false` and `proof_credit: false`; protected owner admission and pinned
@@ -293,7 +293,7 @@ inventory are retained before assertions. The passing non-credit receipt is
 written only after every assertion. Ordinary native tests do not select this
 fixture or install external tools.
 
-Only `mathesis-papers/paper-template` opts in through the existing **Runnable
+Only `the-omega-institute/mathesis-paper-template` opts in through the existing **Runnable
 paper harness assets** job in `layer-mathesis-check.yml`, reusing that job's native
 target and pinned Core 550 checkout. The job verifies the official Mise Linux
 archive hash from the [2026.12.0 release](https://github.com/jdx/mise/releases/tag/v2026.12.0),
