@@ -1,44 +1,41 @@
-# 书库站点配置（下游仓库所有；模板更新不会覆盖本文件）。
-# Site configuration (owned by the downstream repository; template updates never overwrite it).
+# Site configuration, maintained by this repository.
 
 [site]
-# GitHub 仓库 owner/name。留空时 CI 用 GITHUB_REPOSITORY，本地用 git remote 推断。
+# GitHub owner/name. When empty, CI uses GITHUB_REPOSITORY and local builds use the Git remote.
 repo = ""
-# Pages 根地址（PDF/EPUB 中的外链用它拼绝对地址）。留空则由 repo 推断为 https://<owner>.github.io/<name>/。
+# Pages base URL for absolute links in PDF and EPUB. An empty value is inferred from repo.
 base_url = ""
-# 站点界面语言；第一个为默认语言。每本书可以只启用其中一部分。
-languages = ["zh", "en"]
-# 在首页、书籍主页和 HTML 章节中提供 Nyx 助手。读者用自己的 NyxID 连接后可打字或启用语音通话。
+# The first language is the default. Each book can enable a subset.
+languages = ["en", "zh"]
+# Offer the Nyx assistant on the home page, book landing pages and HTML chapters.
 nyx_assistant = true
-# 设为 true 后，书籍与演示文稿 PDF 随 Release 发布，Pages 只提供 Release 附件链接。
+# Publish book and slide PDFs as Release assets and link to them from Pages.
 # pdf_release_only = true
-# 设为 true 后，EPUB 随 Release 发布，Pages 只提供 Release 附件链接。
+# Publish EPUB files as Release assets and link to them from Pages.
 # epub_release_only = true
-# 开启后 Pages 实时绘制影片，完整 MP4 随书籍 Release 发布。
+# Render films on Pages and distribute full MP4 files with the book Release.
 # film_release_only = true
 
 [site.title]
-zh = "lean4human 证明工作区"
 en = "lean4human Proof Workspace"
+zh = "lean4human 证明工作区"
 
 [site.tagline]
-zh = "用 Lean 证明或否证一个固定命题"
 en = "Prove or disprove one fixed proposition in Lean"
+zh = "用 Lean 证明或否证一个固定命题"
 
 [trureturing]
-# 形式化代码所在仓库。Lean 验证结果必须引用这里已冻结的声明；书面证明另有 DOI 与形式化请求。
+# Repository of frozen declarations cited by Lean-verified book results.
 repo = "the-omega-institute/trureturing"
-# `./tbook pin` 不带参数时跟随的分支。所钉的确切提交记录在 trureturing.lock.json。
+# Branch followed by ./tbook pin. The lockfile records the exact commit.
 branch = "dev"
 
 [books]
-# 书库首页的排列顺序；未列出的书按目录名排在后面。
+# Home page order. Remaining books are sorted by directory name.
 order = []
-# 两本上游参考书保留源码，通过目录名匹配从检查、钉版、构建和发布中隐藏。
 # Keep the upstream reference sources, hidden by directory name from checks, pinning, builds and releases.
 hide = ["example-*"]
 
 [figures]
-# 静态图在手机上（正文栏宽 358 px）最小的标签不到 10 px 时："warning"（默认）或 "error"（check 与 fig build 失败）。
-# A static figure whose smallest label is under 10 px on a phone (a 358 px text column): "warning" (default) or "error".
+# Report labels under 10 px in a 358 px text column as a "warning" (default) or an "error".
 # phone_labels = "warning"
