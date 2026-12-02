@@ -54,7 +54,7 @@ dependabot_updates:
     package-ecosystem: docker
     schedule:
         interval: daily
-dev_branch: main
+dev_branch: "main"
 features:
 - cache
 - ci
@@ -85,7 +85,7 @@ native_check_keep_seconds: 0
 project_guide: ''
 publisher_workflow: Release
 release_plan: {}
-repository: the-omega-institute/lean4human-prover-template
+repository: "the-omega-institute/lean4human-prover-template"
 required_check: Check
 roadmap_actions_lock: false
 strict_host_adapters: {}
