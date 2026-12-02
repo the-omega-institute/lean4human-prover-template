@@ -14,3 +14,5 @@
 该工作流读取基线登记、固定的目标与工具链，检查当前 PR 的解答。Lean 验证通过后，运行摘要会显示 `proved` 或 `disproved`。随运行保留的 `plan.json`、`receipt.json`、`kernel.log` 可核对 PR、提交、目标摘要和结论。未取得有效结果时，命题仍为待定。固定工作流及其验证命令登记在 [proof-gate.json](lean/engineering/proof-gate.json)。
 
 从 GitHub 的「Use this template」生成新仓后，维护者须在首次登记命题前将空的 `lean/targets.json`、根目录与 `lean/engineering/` 下的两个 `.chrono-harness/template-answers.yml` 中的仓库身份改为新仓，并用新仓名运行 README 中的安装命令。这项初始化只适用于尚无目标、解答和凭据的新仓。核对完仓库与目标的归属后再开放证明 PR。
+
+维护者通过单独的维护 PR 提交命题原文、定义、假设或依赖的变更。在 A008365 的一次工作流修复中，维护规则只放行指定 PR 的固定基线、候选提交和合并树；修复合入后恢复了证明规则。既有数学回执中的基线、目标摘要与解答摘要都指向受验的原版本。固定判官还会拒绝替换已经保留了解答的命题。[维护 PR](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/6) · [公开回执](https://github.com/the-omega-institute/lean4human-prover-example-a008365/releases/tag/paper-proof-pr-4-bf0d8f8e5c27235e68877a78d4a7d2500accb6fd)
