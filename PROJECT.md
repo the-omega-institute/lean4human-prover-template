@@ -20,6 +20,35 @@ The topic's `.github/workflows/paper-proof.yml` runs from the protected default 
 
 For a Lean4Human topic, require the portal App's **Lean4Human proof-only merge** status on protected `main`. The App verifies the original receipt and associates its decision with the current PR's candidate for merging. The contributor may change `lean/proofs/<id>/Solution.lean` and Lean helper modules under `lean/proofs/<id>/Modules/`. A maintenance run may pass its own checks without producing a proof receipt. Keep existing merge protection active during migration until a real proof satisfies the new rule and target and CI changes are blocked. Preserve the original run links for older receipts. [Proof gate registration](lean/engineering/proof-gate.json)
 
+### Register future proof files
+
+Use this procedure with a template release whose pinned file checks support reservations with native verification classification. In the target repository, add the `reserved_files` member below to the root `.chrono-harness/FILEMAP.json`. Replace `TARGET_ID` in both selectors with the exact key in that repository's `lean/targets.json`. Register the new target, source and admission evidence as ordinary file rows where needed. Keep the solution absent on `main` when merging the admission PR. The portal creates the repository first. Merge both reservations with the fixed target on protected `main` before opening proof submissions.
+
+```json
+{
+  "reserved_files": [
+    {
+      "selector": {"path": "lean/proofs/TARGET_ID/Solution.lean"},
+      "owner": "verification",
+      "surface": "product",
+      "cost": "unmeasured",
+      "verification": {"role": "data", "roots": []},
+      "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}]
+    },
+    {
+      "selector": {"directory": "lean/proofs/TARGET_ID/Modules", "suffix": ".lean"},
+      "owner": "verification",
+      "surface": "product",
+      "cost": "unmeasured",
+      "verification": {"role": "data", "roots": []},
+      "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}]
+    }
+  ]
+}
+```
+
+The native **Template file checks** form concrete rows for regular tracked files at each Git endpoint. For example, the first contribution can add `Solution.lean` and `Modules/Helpers/Bounds.lean` for that target in a proof-only PR. The rows carry the owner, workflow dependency and native classification. The Lean files are input data for the native checker. The topic’s **Paper target contribution** workflow runs Lean and preserves the mathematical receipt. Keep both reservations in the root FILEMAP through template upgrades. [Proof submission guide](lean/PROOF_SUBMISSION.md)
+
 ## Contributing
 
 For a proof or disproof of a ready target, follow the proof submission guide. For a change to the target, toolchain or decision workflow, use the maintainer instructions. The Books template supplies the shared contribution conventions. [Submit a proof](lean/PROOF_SUBMISSION.md) · [Maintain a target](#merge-rules-for-proof-prs) · [Shared conventions in Chinese](CONTRIBUTING.md)
@@ -67,5 +96,7 @@ Lean4Human 门户直接使用本模板的 `main` 生成新题仓，并核对新�
 每个题仓登记一个命题。原文给出结论时登记为 `written-result`，原文提出问题时登记为 `open-question`。完成 Mathesis 来源审核与 Lean 命题检查后标记为 `ready`。题仓从受保护的默认分支执行 `.github/workflows/paper-proof.yml`，读取基线上的命题、环境以及贡献者提交的 Lean 证明。原始运行中的 `plan.json`、`proof-output/receipt.json` 和 `proof-output/kernel.log` 对应受验的 PR、提交和数学结论。[题仓证明工作流](.github/workflows/paper-proof.yml) · [解答提交指南](lean/PROOF_SUBMISSION.md)
 
 在 Lean4Human 题仓受保护的 `main` 上要求门户 App 签发的 **Lean4Human proof-only merge** 状态。门户核验原始回执后，为当前 PR 的待合并版本签发状态。贡献者可修改本题的 `lean/proofs/<id>/Solution.lean` 和 `lean/proofs/<id>/Modules/` 下的 Lean 辅助文件。维护流程可能检查成功，但没有数学证明回执。迁移时保留原保护，待真实证明能通过新规则、修改命题或 CI 的 PR 均被阻止后再停用旧规则。历史回执继续使用原运行链接。[证明准入登记](lean/engineering/proof-gate.json)
+
+模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，题仓的 **Paper target contribution** 工作流用 Lean 校验证明并保存回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
 
 贡献者可查阅[中文贡献规范](CONTRIBUTING.md)或[英文贡献说明](#contributing)。
