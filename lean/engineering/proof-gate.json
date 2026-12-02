@@ -7,7 +7,7 @@
       "operation": "Mathesis proof decision",
       "location": "Independent policy source commit",
       "consumer": "Repository owner selects the generated repository by ID and its refs/heads/main in an organization required-workflow rule",
-      "inputs": ["GitHub pull_request event, target repository merge ref and live PR", "protected base lean/targets.json with exactly one ready open-question, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
+      "inputs": ["GitHub pull_request event, target repository merge ref and live PR", "protected base lean/targets.json with exactly one ready written-result or open-question, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
       "outputs": ["required workflow conclusion and verified direction in run summary", "plan.json", "original receipt.json with receipt.verdict", "matching kernel.log"],
       "cost": "One pinned foundation build and offline kernel check per eligible run. Wall time unmeasured."
     },
