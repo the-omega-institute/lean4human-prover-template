@@ -1,4 +1,4 @@
-_commit: v0.1.68-alpha.346
+_commit: v0.1.68
 _src_path: gh:chrono-harness/chrono-harness-copier
 dependabot_auto_merge: true
 dependabot_updates:
@@ -91,7 +91,7 @@ roadmap_actions_lock: false
 strict_host_adapters: {}
 tool_install_channels: stable
 tool_versions:
-    chrono-harness: v0.1.31
-    chrono-judge-ci: v0.1.18
-    chrono-judge-filemap: v0.1.13
-    chrono-judge-registration: v0.1.21
+    chrono-harness: v0.1.32
+    chrono-judge-ci: v0.1.20
+    chrono-judge-filemap: v0.1.14
+    chrono-judge-registration: v0.1.22
