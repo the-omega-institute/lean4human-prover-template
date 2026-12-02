@@ -72,7 +72,7 @@ publish_selection() {
 }
 
 if [ "${CHRONO_TOOL_CHANNEL+x}" = x ]; then validate_override "$CHRONO_TOOL_CHANNEL"; fi
-select_platform "$(uname -s)-$(uname -m)" 13cc8a4f0992f04c5f02da11933b433ad2772895cd161efc90b90be583bb32ac 705cf0996404485bd53c6d9622f0903a010c3e555c58852b1949c48d5a43b21a
+select_platform "$(uname -s)-$(uname -m)" a993a03da1855439a31a1b61574968953cb5637c3c03ba27a04e51a87c6032a4 b54fe6d0d63ee7b9607866c3d063074a7d1b27f81289992f8a8bae2a6a2bd762
 verify() {
     if command -v sha256sum >/dev/null 2>&1; then digest=$(sha256sum < "$1")
     else digest=$(shasum -a 256 < "$1"); fi
@@ -150,7 +150,7 @@ resolve_dynamic() {
         downloads=$(mktemp -d "$temp_parent/chrono-install.XXXXXXXX")
         seed=$downloads/chrono-host-release
         curl --disable --proto '=https' --proto-redir '=https' --fail --silent --show-error --location \
-            "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.15/chrono-host-release-$asset?request=${downloads##*/}" -o "$seed"
+            "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.4/chrono-host-release-$asset?request=${downloads##*/}" -o "$seed"
         verify "$seed" "$seed_sha"
         chmod 700 "$seed"
     fi
@@ -181,10 +181,8 @@ AUTH
             if more_release_pages "$state"; then page=$((page + 1)); else break; fi
         done
     fi
-    "$seed" resolve-install-v1 --mise-tool "$command" "$repository" "$selector" \
-        "$command-linux-x86_64" "$command-macos-aarch64" "$pages"/*.json > "$work/release.toml"
-    # GitHub release assets redirect to time-limited URLs. Request a fresh redirect.
-    sed "s|\", checksum = |?request=${downloads##*/}\", checksum = |" "$work/release.toml" >> "$manifest"
+    "$seed" resolve-install-v1 --fresh-mise-tool "$command" "$repository" "$selector" \
+        "$command-linux-x86_64" "$command-macos-aarch64" "$pages"/*.json >> "$manifest"
 }
 # Resolve each enabled command once, then install and verify that exact selection.
 set --
@@ -213,17 +211,17 @@ chrono-cache chrono-harness/chrono-harness-cache stable
 chrono-ci chrono-harness/chrono-harness-ci stable
 chrono-diagnostics chrono-harness/chrono-harness-diagnostics stable
 chrono-distribution chrono-harness/chrono-harness-distribution stable
-chrono-harness chrono-harness/chrono-harness-runner stable
+chrono-harness chrono-harness/chrono-harness-runner v0.1.31
 chrono-host-bootstrap chrono-harness/chrono-harness-host-bootstrap stable
 chrono-host-release chrono-harness/chrono-harness-host-release stable
 chrono-inputs chrono-harness/chrono-harness-inputs stable
 chrono-instructions chrono-harness/chrono-harness-instructions stable
-chrono-judge-ci chrono-harness/chrono-harness-judge-ci stable
+chrono-judge-ci chrono-harness/chrono-harness-judge-ci v0.1.18
 chrono-judge-cost chrono-harness/chrono-harness-judge-cost stable
-chrono-judge-filemap chrono-harness/chrono-harness-judge-filemap stable
+chrono-judge-filemap chrono-harness/chrono-harness-judge-filemap v0.1.13
 chrono-judge-mixed chrono-harness/chrono-harness-judge-mixed stable
 chrono-judge-projects chrono-harness/chrono-harness-judge-projects stable
-chrono-judge-registration chrono-harness/chrono-harness-judge-registration stable
+chrono-judge-registration chrono-harness/chrono-harness-judge-registration v0.1.21
 chrono-judge-routes chrono-harness/chrono-harness-judge-routes stable
 chrono-judge-workflow chrono-harness/chrono-harness-judge-workflow stable
 chrono-pr chrono-harness/chrono-harness-pr stable
