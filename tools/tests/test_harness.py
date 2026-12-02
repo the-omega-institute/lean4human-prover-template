@@ -45,6 +45,8 @@ class FilemapTests(unittest.TestCase):
 gh() { printf '%s\n' "$PR_DETAILS"; }
 git() {
     case "$*" in
+        "fetch --no-tags origin $EXPECTED_MERGE") : ;;
+        "checkout --detach $EXPECTED_MERGE") : ;;
         "rev-list --parents -n 1 HEAD") printf '%s\n' "$MERGE_PARENTS" ;;
         "merge-base --is-ancestor $EXPECTED_BASE origin/main") [[ "$BASE_MATCHES" == true ]] ;;
         "rev-parse HEAD^1") echo base ;;

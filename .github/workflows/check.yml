@@ -64,7 +64,9 @@ jobs:
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ needs.resolve-manual-pr.outputs.merge-sha }}
+          # Checkout the workflow commit first. A manual rerun switches to the
+          # verified merge tree only after the resolver checks its identity.
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify the pull request merge tree for a manual rerun
@@ -75,6 +77,8 @@ jobs:
           EXPECTED_BASE: ${{ needs.resolve-manual-pr.outputs.base-sha }}
           EXPECTED_MERGE: ${{ needs.resolve-manual-pr.outputs.merge-sha }}
         run: |
+          git fetch --no-tags origin "$EXPECTED_MERGE"
+          git checkout --detach "$EXPECTED_MERGE"
           read -r merge_commit base_parent head_parent extra <<< "$(git rev-list --parents -n 1 HEAD)"
           if [[ "$merge_commit" != "$EXPECTED_MERGE" || "$base_parent" != "$EXPECTED_BASE" ||
                 "$head_parent" != "$GITHUB_SHA" || -n "$extra" ]] ||
