@@ -7,14 +7,14 @@
       "operation": "Mathesis proof decision",
       "location": "Independent policy source commit",
       "consumer": "Organization required workflow scoped to repository ID 1479728351 and refs/heads/main",
-      "inputs": ["GitHub pull_request event, target repository merge ref and live PR", "protected base lean/targets.json with exactly one ready open-question, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
-      "outputs": ["required workflow conclusion and verified direction in run summary", "plan.json", "original receipt.json with receipt.verdict", "matching kernel.log"],
+      "inputs": ["GitHub pull_request event, target repository merge ref and live PR", "protected base lean/targets.json with exactly one ready open-question or written-result, source admission, target and lean/environment", "candidate proof-only Git objects", "pinned Mathesis proof harness"],
+      "outputs": ["required workflow conclusion, verified direction and raw Mathesis outcome in run summary", "plan.json", "original receipt.json with receipt.verdict", "matching kernel.log"],
       "cost": "One pinned foundation build and offline kernel check per eligible run. Wall time unmeasured."
     },
     {
       "path": "lean/engineering/proof-gate.json",
       "location": "Paper main",
-      "operation": "Select the workflow for the registered syntax check and required workflow deployment",
+      "operation": "Register workflow syntax, decision regression and required workflow deployment",
       "consumer": "Repository maintainer",
       "inputs": ["Independent policy source workflow"],
       "outputs": ["Registered source validation and deployment entry"],
@@ -35,5 +35,12 @@
     "program": "actionlint",
     "args": [".github/workflows/paper-proof-decision.yml"],
     "exit": "0 on valid workflow, nonzero on diagnostics"
+  },
+  "regression": {
+    "cwd": "Root of the independent policy source checkout",
+    "program": "python3",
+    "args": ["-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_paper_proof_decision.py"],
+    "inputs": [".github/workflows/paper-proof-decision.yml", "tools/tests/test_paper_proof_decision.py"],
+    "exit": "0 on passing affected checks, nonzero on diagnostics"
   }
 }

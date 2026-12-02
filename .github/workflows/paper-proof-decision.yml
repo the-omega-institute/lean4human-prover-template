@@ -60,10 +60,16 @@ jobs:
           git -C paper show "$BASE_SHA:lean/targets.json" | jq -e --arg revision "$MATHESIS_REVISION" '
             select(.harness_revision == $revision)
             | .targets | to_entries | select(length == 1) | .[0]
-            | select(.value.kind == "open-question" and .value.state == "ready"
+            | select(.value.state == "ready"
               and (.value.target_digest | test("^[0-9a-f]{64}$")))
-            | {id: .key, digest: .value.target_digest}
+            | {id: .key, digest: .value.target_digest, kind: .value.kind}
           ' > "$RUNNER_TEMP/target.json"
+          kind=$(jq -er '[.kind | strings] | @tsv' "$RUNNER_TEMP/target.json")
+          case "$kind" in
+            open-question|written-result) ;;
+            *) printf 'Unsupported protected target kind: %s\n' "$kind" >&2; exit 1 ;;
+          esac
+          printf 'TARGET_KIND=%s\n' "$kind" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -90,7 +96,8 @@ jobs:
             and (.identity | .repository == $repo and .base == $base and .head == $head
               and .pull_request == $pr and .harness_revision == $revision)
             and (.shards | length == 1)
-            and .shards[0].id == $target[0].id and .shards[0].target.target_digest == $target[0].digest
+            and (.shards[0] | .id == $target[0].id
+              and .target.target_digest == $target[0].digest and .target.kind == $target[0].kind)
           ' "$RUNNER_TEMP/plan.json" >/dev/null
 
       - name: Prepare the base revision's pinned proof environment
@@ -127,18 +134,19 @@ jobs:
           receipt="$RUNNER_TEMP/proof-output/receipt.json"
           outcome=$(checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-aggregate \
             "$RUNNER_TEMP/plan.json" "$receipt")
-          case "$outcome" in
-            proved|disproved) ;;
-            *) printf 'Mathesis did not decide the open question: %s\n' "$outcome" >&2; exit 1 ;;
+          # Mathesis labels a written result's verified negation as a source conflict.
+          case "$TARGET_KIND:$outcome" in
+            open-question:proved|written-result:proved) direction=proved ;;
+            open-question:disproved|written-result:source-conflict) direction=disproved ;;
+            *) printf 'Unexpected Mathesis outcome for %s: %s\n' "$TARGET_KIND" "$outcome" >&2; exit 1 ;;
           esac
           log="$RUNNER_TEMP/proof-output/kernel.log"
           test -s "$log"
           checksum=$(sha256sum "$log")
-          jq -e --arg outcome "$outcome" --arg digest "${checksum%% *}" '
-            .kind == "open-question" and .receipt.verdict == $outcome
-            and .comparison.report_digest == $digest
-          ' "$receipt" >/dev/null
-          printf 'direction=%s\n' "$outcome" >> "$GITHUB_OUTPUT"
+          evidence=$(jq -er '[.kind, .receipt.verdict, .comparison.report_digest] | map(strings) | @tsv' "$receipt")
+          expected=$(printf '%s\t%s\t%s' "$TARGET_KIND" "$direction" "${checksum%% *}")
+          test "$evidence" = "$expected"
+          printf 'direction=%s\nmathesis_outcome=%s\n' "$direction" "$outcome" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -154,6 +162,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DIRECTION: ${{ steps.proof.outputs.direction }}
+          MATHESIS_OUTCOME: ${{ steps.proof.outputs.mathesis_outcome }}
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e \
@@ -163,5 +172,5 @@ jobs:
             and .base.ref == "main" and .base.sha == $base and .head.sha == $head
             and .merge_commit_sha == $merge
           ' >/dev/null
-          printf 'Mathesis verified %s for PR head %s against base %s.\n' \
-            "$DIRECTION" "$HEAD_SHA" "$BASE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Mathesis verified %s for PR head %s against base %s (Mathesis outcome: %s).\n' \
+            "$DIRECTION" "$HEAD_SHA" "$BASE_SHA" "$MATHESIS_OUTCOME" >> "$GITHUB_STEP_SUMMARY"

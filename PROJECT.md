@@ -8,7 +8,7 @@
 
 （模板仓库自身没有额外规则。）
 
-## #4 开放命题判定
+## #4 / #17 固定命题判定
 
 Mathesis 布局将 `.github/workflows/paper-proof.yml` 和
 `paper-publish.yml` 标为论文工作区的工作流。组织规则从独立来源提交读取
@@ -18,13 +18,15 @@ Mathesis 布局将 `.github/workflows/paper-proof.yml` 和
 
 GitHub 的普通 PR 运行提供 PR 合并引用和测试合并 SHA。检查从目标仓库的 API 读取
 base 和 head，取回 `refs/pull/<number>/merge`，核对提交及其两个父提交，只检出 base。
-同一入口适用于 fork PR。固定 checker 从 base 读取唯一 `ready` 的 `open-question`、
-原文与固定环境，并从 head 的 Git 对象读取解答。它在 Mathesis 离线沙箱执行
+同一入口适用于 fork PR。固定 checker 从 base 读取唯一 `ready` 的 `open-question`
+或 `written-result`、原文与固定环境，并从 head 的 Git 对象读取解答。它在 Mathesis 离线沙箱执行
 `paper-verify`，由 `paper-aggregate PLAN RECEIPT` 核对回执的身份、输入和内核证据。
-Lean 核验 `wishpool_solution : wishpool_target_prop` 时返回 `proved`，核验
-`wishpool_disproof : ¬ wishpool_target_prop` 时返回 `disproved`。两个方向均可通过。
-检查要求结果与原始回执的 `receipt.verdict` 及内核日志摘要一致。通过前重新读取 PR，
-核对当前 base、head 和测试合并 SHA，并在运行摘要记录方向。
+Lean 核验 `wishpool_solution : wishpool_target_prop` 时，回执和聚合结果都是 `proved`。
+核验 `wishpool_disproof : ¬ wishpool_target_prop` 时，回执为 `disproved`。
+开放问题的聚合结果为 `disproved`，书面结论的聚合结果为 `source-conflict`，
+两种情况对固定命题的判定方向均为 `disproved`。
+检查核对受保护目标、计划和回执的 kind，以及原始回执的 verdict 和内核日志摘要。
+通过前重新读取 PR，核对当前 base、head 和测试合并 SHA，并在运行摘要记录方向和原始聚合结果。
 
 固定的核心版本为 `55048672a6a06975ea8b588e2d4e93f374581cda`。上游贡献工作流
 独立产生 `paper-proof-<PR>-<attempt>` 回执，回执发布器异步消费它。上游工作流
@@ -40,7 +42,7 @@ Lean 核验 `wishpool_solution : wishpool_target_prop` 时返回 `proved`，核�
 2. 发布可被 GitHub Actions 读取的独立规则源。组织规则的 `workflows` 项填写规则
    源的 `repository_id`、工作流 `path` 和完整 `sha`，核对规则回读和实际运行来源。
    生产规则只覆盖仓库 ID `1479728351` 的 `refs/heads/main`。待安装和登记合入后
-   再启用。检查只接受唯一的就绪开放命题和对应的解答 PR。启用后的维护走既有受控入口。
+   再启用。检查只接受唯一的就绪目标和对应的解答 PR。启用后的维护走既有受控入口。
    工作流使用普通 PR 合并。组织规则触发 `pull_request` 的 `opened`、`synchronize`
    和 `reopened`，按规则的目标范围和运行时事件校验限定仓库和分支。
 3. 核实规则强制检查当前测试合并提交，并对更新 head 或 base 后的旧运行判为失效。
@@ -61,6 +63,8 @@ Lean 核验 `wishpool_solution : wishpool_target_prop` 时返回 `proved`，核�
   `∀ n : Nat, n + 0 = n`。核对内核日志、原始回执、`proved` 和规则的合并判定。
 - 否证 PR 只添加 `lean/proofs/zero-equals-one/Solution.lean`，以 `Nat.zero_ne_one`
   证明 `¬ ((0 : Nat) = 1)`。核对内核日志、原始回执、`disproved` 和规则的合并判定。
+- 对已登记的书面结论执行相同的正证和否证检查。否证通过时，核对摘要同时记录
+  `disproved` 和 `source-conflict`，制品内的回执仍记载 `disproved`。
 - 在保留的验收基线上验证同时变更目标与解答的 PR 被 `paper-plan` 拒绝。
   核对没有有效解答的 PR、缺失或取消的运行都无法通过规则。保留基线至相应结果取得。
 - 记录每次 PR 的 base、head、测试合并 SHA、工作流来源 SHA、run ID、attempt 和

@@ -8,7 +8,7 @@
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "bcbca55cab199b5bea2452608004a995d860ae4e2574e42e625afea13106b875",
+      "sha256": "34a57d4f9902f69e60afc4ec1bdd788549fa8e784d81651c4587adf16c1c6280",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -140,7 +140,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "38839d56addc188201d09585e0f3a877b61ca00fc7a0e7f4db1ac9d1865a1c8d",
+      "sha256": "18250def67aa952e7cd77344689b80deca8414beaf3b10b38b449314004fd929",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -163,6 +163,10 @@
       "sha256": "879274421505f8a427a38e1ef1693cdb702ae7a5765418187f95d21d5482c5e7",
       "mode": "100644"
     },
+    ".github/workflows/paper-proof-decision.yml": {
+      "sha256": "cbc1fc9c2aa8f79291eda297d9ed80d6b9a19ac25be9249914d2a89e985f539d",
+      "mode": "100644"
+    },
     ".github/workflows/pr-conventions.yml": {
       "sha256": "05832a5d40e31092df57269ea99541d49d3d584da8b2f8728b60ce24bb20c21d",
       "mode": "100644"
@@ -176,7 +180,7 @@
       "mode": "100644"
     },
     ".github/workflows/template-release.yml": {
-      "sha256": "efbc4b89412b5331c25279e9b0571b8500c411b6a695a323baec953fa2a143fb",
+      "sha256": "b682495b1870eb353b05886267c85dcf921726fce508b95a7dc1d406c111a15d",
       "mode": "100644"
     },
     ".github/workflows/template-sync.yml": {
@@ -732,7 +736,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "ec323a0503957e6506c469f332a44e9952b01b9dd52fe83e8b129f7641e8831b",
+      "sha256": "d414280defe38bf44f3d62a8d396b58d599d1fa834b6e7de4fa0981ab37183b8",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -1233,6 +1237,10 @@
     },
     "tools/tests/test_pandoc.py": {
       "sha256": "5e9c0e8b8de7dc3cb5a15708d2c4bc63bef21800ca89b91ca2c7024dcc7617b1",
+      "mode": "100644"
+    },
+    "tools/tests/test_paper_proof_decision.py": {
+      "sha256": "93c64a23cd6f01e2415eaf924db1b32a3e063672b3dd6ae4acd36ee407d3d4dc",
       "mode": "100644"
     },
     "tools/tests/test_pdf_layout.py": {
