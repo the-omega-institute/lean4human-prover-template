@@ -18,6 +18,9 @@ dependabot_updates:
       patterns:
       - '*'
   package-ecosystem: github-actions
+  exclude-paths:
+    - ".github/workflows/paper-proof.yml"
+    - ".github/workflows/paper-publish.yml"
   schedule:
     interval: daily
 - package-ecosystem: npm
