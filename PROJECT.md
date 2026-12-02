@@ -14,7 +14,7 @@ The workspace was originally installed from [Books v1.31.0](https://github.com/t
 
 After using GitHub's **Use this template**, set the repository identity in the empty `lean/targets.json` and in both copies of `.chrono-harness/template-answers.yml` (at the root and under `lean/engineering/`). Run the setup command with the new repository name. This initialization applies to a fresh repository with no targets, solutions or credentials. Verify the repository and target ownership before opening proof submissions. [Setup commands](README.md#set-up-a-workspace)
 
-Pin one `ready` target. Register it as `written-result` if the source states the result or `open-question` if the source asks the question. Then enable the required workflow for the target repository's `main` branch. Keep a separate maintenance process available during installation and subsequent updates.
+Pin one `ready` target. Register it as `written-result` if the source states the result or `open-question` if the source asks the question. Reserve its proof paths in the same protected admission PR. Then enable the required workflow for the target repository's `main` branch. Keep a separate maintenance process available during installation and subsequent updates. [Proof file registration](#register-future-proof-files)
 
 | Required-workflow setting | Value |
 | --- | --- |
@@ -26,6 +26,35 @@ Pin one `ready` target. Register it as `written-result` if the source states the
 The workflow takes the registry, target and toolchain from the pinned baseline and checks the solution in the current PR. A verified result appears as `proved` or `disproved` in the run summary. Use `plan.json`, `receipt.json` and `kernel.log` from that run to check the PR, commit, target digest and verdict. The proposition stays undecided until a valid result exists. [Pinned workflow](https://github.com/the-omega-institute/lean4human-prover-template/blob/6df31967dfebf20d8e49712febbe92b029928e78/.github/workflows/paper-proof-decision.yml) · [Workflow registration and validation command](lean/engineering/proof-gate.json)
 
 Submit changes to the source statement, definitions, assumptions or dependencies in a separate maintenance PR. In the A008365 workflow repair, the maintenance rule admitted the specific PR's base, head and merge tree. The maintainers restored the proof rule after merging. Each earlier receipt still identifies the baseline, target digest and solution digest that were checked. The pinned checker also rejects replacement of a proposition with a retained solution. [Maintenance PR](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/6) · [Published receipt](https://github.com/the-omega-institute/lean4human-prover-example-a008365/releases/tag/paper-proof-pr-4-bf0d8f8e5c27235e68877a78d4a7d2500accb6fd)
+
+### Register future proof files
+
+Use this procedure with a template release whose pinned file checks support reservations with native verification classification. In the target repository, add the `reserved_files` member below to the root `.chrono-harness/FILEMAP.json`. Replace `TARGET_ID` in both selectors with the exact key in that repository's `lean/targets.json`. Register the new target, source and admission evidence as ordinary file rows where needed. Keep the solution absent on `main` when merging the admission PR. Check that both reservations are on protected `main` before opening proof submissions or publishing the target.
+
+```json
+{
+  "reserved_files": [
+    {
+      "selector": {"path": "lean/proofs/TARGET_ID/Solution.lean"},
+      "owner": "verification",
+      "surface": "product",
+      "cost": "unmeasured",
+      "verification": {"role": "data", "roots": []},
+      "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}]
+    },
+    {
+      "selector": {"directory": "lean/proofs/TARGET_ID/Modules", "suffix": ".lean"},
+      "owner": "verification",
+      "surface": "product",
+      "cost": "unmeasured",
+      "verification": {"role": "data", "roots": []},
+      "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}]
+    }
+  ]
+}
+```
+
+The native **Template file checks** form concrete rows for regular tracked files at each Git endpoint. For example, the first contribution can add `Solution.lean` and `Modules/Helpers/Bounds.lean` for that target in a proof-only PR. The rows carry the owner, workflow dependency and native classification. The Lean files are input data for the native checker. The independent **Mathesis proof decision** runs Lean and produces the mathematical receipt. Keep both reservations in the root FILEMAP through template upgrades. [Proof submission guide](lean/PROOF_SUBMISSION.md)
 
 ## Contributing
 
@@ -74,6 +103,8 @@ The independent proof decision workflow has its own setup procedure and evidence
 该工作流读取基线登记、固定的目标与工具链，检查当前 PR 的解答。Lean 验证通过后，运行摘要会显示 `proved` 或 `disproved`。随运行保留的 `plan.json`、`receipt.json`、`kernel.log` 可核对 PR、提交、目标摘要和结论。未取得有效结果时，命题仍为待定。固定工作流及其验证命令登记在 [proof-gate.json](lean/engineering/proof-gate.json)。
 
 从 GitHub 的「Use this template」生成新仓后，维护者须在首次登记命题前将空的 `lean/targets.json`、根目录与 `lean/engineering/` 下的两个 `.chrono-harness/template-answers.yml` 中的仓库身份改为新仓，并用新仓名运行[中文 README 中的安装命令](README.md#初始化与本地检查)。这项初始化只适用于尚无目标、解答和凭据的新仓。核对完仓库与目标的归属后再开放证明 PR。
+
+模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，独立的 **Mathesis proof decision** 用 Lean 校验证明并出具回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
 
 维护者通过单独的维护 PR 提交命题原文、定义、假设或依赖的变更。在 A008365 的一次工作流修复中，维护规则只放行指定 PR 的固定基线、候选提交和合并树；修复合入后恢复了证明规则。既有数学回执中的基线、目标摘要与解答摘要都指向受验的原版本。固定判官还会拒绝替换已经保留了解答的命题。[维护 PR](https://github.com/the-omega-institute/lean4human-prover-example-a008365/pull/6) · [公开回执](https://github.com/the-omega-institute/lean4human-prover-example-a008365/releases/tag/paper-proof-pr-4-bf0d8f8e5c27235e68877a78d4a7d2500accb6fd)
 
