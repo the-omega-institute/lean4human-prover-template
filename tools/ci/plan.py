@@ -41,8 +41,10 @@ CACHE_WORKFLOW_TESTS = {
 }
 SCOPED_WORKFLOW_TESTS = {
     BUILD_CACHE_ACTION: CACHE_WORKFLOW_TESTS,
+    ".github/workflows/paper-proof-decision.yml": {"test_paper_proof_decision.ProofDecisionTests"},
     ".github/workflows/release.yml": CACHE_WORKFLOW_TESTS | {"test_hide.ReleasePlanTests"},
     ".github/workflows/template-release.yml": CACHE_WORKFLOW_TESTS,
+    "lean/engineering/proof-gate.json": {"test_paper_proof_decision.ProofDecisionTests"},
 }
 
 
