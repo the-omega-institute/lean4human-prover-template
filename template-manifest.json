@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.33.1",
+  "version": "1.33.2",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
@@ -76,7 +76,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "a1562209327a98d7ac5aa59962e8d09b7e0c6d191f53c1eeb879c9133c1076db",
+      "sha256": "9b20f6da9bb8fdb998298ae089bc84e7415d21d9ceccf899c8f1c895b241bc6f",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -108,7 +108,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "b90cfc0f197d57a3f5cb8670dafd74ab954b6d990cbf28f4d317fe7fdf037e1a",
+      "sha256": "4e5f66ee35d4aa8f96da140aa541e185bd68af2f69dc8d8f859a66253c5ca561",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -156,7 +156,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "0e4ece83e7aa280cb47484e87a40a27a26f04f4daab686ca323ecfcd125a808c",
+      "sha256": "237ac662014db88f5e184b50e0ad3007f02bb1d09ec4ca177098ade59cd06ab9",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
@@ -164,7 +164,7 @@
       "mode": "100644"
     },
     ".github/actions/setup/action.yml": {
-      "sha256": "1589052c7b3408bfab7974d005252c6bb8768746a0a2b5c61500524d2147af46",
+      "sha256": "9a6ddeaee5ef8d40e60b3d715ca49b8f5d0b13fa9f638bcec799c57e77abd171",
       "mode": "100644"
     },
     ".github/dependabot.yml": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "bd4e62599ff1ad63b10cfce636995e0ab6a7c9fd6c48213307b85898f854503d",
+      "sha256": "f2722a1dc933e823b20fe15d7c2cc6ec3c9cec72458795b87998e685fa9b0b0c",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -1348,7 +1348,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "8adc34d93faae27aa3330b0df96124a97bcc72d1413315513a405ac56416c41a",
+      "sha256": "22cfb9b85f78cc65a50ef8be9cd4e97fdf2f2cf7a432bd0446e5834dfe0a0467",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
