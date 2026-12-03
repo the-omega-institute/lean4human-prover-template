@@ -10,6 +10,26 @@
 
 The workspace was originally installed from [Books v1.31.0](https://github.com/the-omega-institute/trureturing-books-template/tree/6dcdb62dce8a87f7a05541cca9382d79bdf45e16) and [Mathesis 0.8.6](https://github.com/mathesis-papers/paper-template/tree/9454665cd7b6332e2b0d43c4b161be4b7fb7c180).
 
+## Formalization and collaboration
+
+The shared Books instructions govern book publication. In a Lean4Human workspace, the protocol below governs Lean target preparation and proof contributions under `lean/`.
+
+For Lean formalization, proofs, disproofs and proof repair, load `local-lean4human-formalize` by default. Codex can discover it in `.agents/skills/`. Claude Code can discover it through `.claude/skills`. Agents that read this project guide can open the same file directly. The skill pins the TrureTuring instructions it reads and applies the topic repository’s Mathesis entry points. [Formalization skill](.agents/skills/local-lean4human-formalize/SKILL.md)
+
+| Work | Repository and acceptance |
+| --- | --- |
+| Shared skill or contribution protocol | Open a PR against the Lean4Human prover template’s `main`. Explain how a newly generated topic uses the change and link the selected checks. Shared Books convention changes belong in the Books template. |
+| Admit or revise a proposition | Use the topic maintainer’s target workflow. Record the original source, exact statement, assumptions and Mathesis admission evidence. [Proposition worksheet](lean/PROPOSITION.md) |
+| Prove or disprove an admitted proposition | Check existing issues and PRs before extended work. Coordinate overlapping proof approaches in the existing issue. Fork the topic repository and submit a PR from its protected default branch with the target’s solution and allowed Lean helpers. Report the target, direction, checks and original Mathesis receipt when available. [Proof submission](lean/PROOF_SUBMISSION.md) |
+
+The first verified proof PR merged by the portal App assigns topic maintainership by the PR author’s GitHub user ID. Later proof updates come from that maintainer and require a fresh receipt. The template itself uses its ordinary contribution checks. [Topic merge rules](#merge-rules-for-proof-prs)
+
+### Content contribution terms
+
+Contributors license their original proof or disproof, Lean helpers and accompanying original explanation submitted in a proof PR under Creative Commons Attribution 4.0 International (CC BY 4.0). Anyone may share or adapt those contributions, including commercially. When sharing, give appropriate credit, include a link to the license, and indicate if changes were made. Proof credit in Lean4Human follows the original verified PR and receipt. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+The PR author confirms the license in the PR body. Cite external papers, proofs and code. If the PR incorporates material from someone else, identify the source and applicable license, include any required notices and confirm that the terms allow its inclusion. Each contributor grants the license for the rights they control. [Proof PR instructions](lean/PROOF_SUBMISSION.md#copy-to-the-proof-pr-description)
+
 ## Merge rules for proof PRs
 
 After using GitHub's **Use this template**, set the repository identity in the empty `lean/targets.json` and in both copies of `.chrono-harness/template-answers.yml` (at the root and under `lean/engineering/`). Run the setup command with the new repository name. This initialization applies to a fresh repository with no targets, solutions or credentials. Verify the repository and target ownership before opening proof submissions. [Setup commands](README.md#set-up-a-workspace)
@@ -94,6 +114,26 @@ For Lean4Human topics, the proof merge rule takes effect after the proposition i
 - 书库基线由 `template.toml` 和 `template-manifest.json` 记录，Mathesis 层的来源及清单由 `template.d/` 记录。每个题仓维护自己的命题和证明。书库的 `trureturing.lock.json` 仅由 `./tbook pin` 写入，Lean 工作区环境由 Mathesis 安装器固定。
 
 工作区最初安装时采用 [书库 v1.31.0](https://github.com/the-omega-institute/trureturing-books-template/tree/6dcdb62dce8a87f7a05541cca9382d79bdf45e16) 与 [Mathesis 0.8.6](https://github.com/mathesis-papers/paper-template/tree/9454665cd7b6332e2b0d43c4b161be4b7fb7c180)。
+
+### 形式化与共创协议
+
+书库的共享规则用于出版。本节适用于 Lean4Human 工作区 `lean/` 下的目标准备与证明贡献。
+
+做 Lean 形式化、证明、否证或修复证明时，默认加载 `local-lean4human-formalize`。Codex 从 `.agents/skills/` 发现，Claude Code 通过 `.claude/skills` 发现，其他 Agent 可从本指南直接打开同一份技能。技能从固定的 TrureTuring 提交读取方法，并使用题仓的 Mathesis 入口验证。[形式化技能](.agents/skills/local-lean4human-formalize/SKILL.md)
+
+| 工作 | 负责仓与验收 |
+| --- | --- |
+| 共享技能或共创协议 | 向 Lean4Human 题仓模板的 `main` 提 PR，说明新生成的题仓如何使用改动，并附适用检查。共享书库约定在 Books 模板修改。 |
+| 准入或修订命题 | 走题仓维护者的目标准入流程，登记原文、精确陈述、假设和 Mathesis 准入证据。[命题准备指南](lean/PROPOSITION.md) |
+| 证明或否证已准入命题 | 开展长推理前先查现有 Issue 和 PR。范围重叠时在原 Issue 分工。Fork 题仓，从受保护的默认分支创建工作分支，向题仓提交只含本题解答及允许的 Lean 辅助文件的 PR。注明目标、证明方向、实际检查及已取得的 Mathesis 原始回执。[解答提交指南](lean/PROOF_SUBMISSION.md) |
+
+门户 App 合入首个通过验证的证明 PR 后，按作者的 GitHub 数字 ID 确认题仓维护者。后续证明由该维护者更新，每次更新需取得新回执。模板仓自身沿用普通贡献检查。[题仓合并规则](#命题-pr-的合并规则)
+
+#### 内容共创协议
+
+证明 PR 中提交的原创证明或否证、Lean 辅助文件和原创说明采用知识共享署名 4.0 国际许可（CC BY 4.0）。任何人都可以复制、修改和再分发，也可用于商业用途。再分发时须适当署名、附上许可链接，并注明有无修改。Lean4Human 按原 PR 和验证回执记录贡献归属。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+PR 作者在正文确认授权。引用外部论文、证明和代码时注明来源。提交中纳入他人材料时，标明来源及适用许可，附上许可要求的声明，并确认许可允许纳入。每位贡献者就自己有权许可的内容授予该许可。[证明 PR 提交说明](lean/PROOF_SUBMISSION.md#copy-to-the-proof-pr-description)
 
 ### 命题 PR 的合并规则
 

@@ -2,6 +2,7 @@
   "schema_version": 2,
   "status": "active",
   "files": [
+    {"path": ".agents/skills/local-lean4human-formalize/SKILL.md", "owner": "verification", "surface": "documentation", "cost": "unmeasured", "edges": [], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/.gitignore", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/FILEMAP.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_check.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/USAGE.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
@@ -256,6 +257,7 @@
     {"path": "skills/layer-mathesis-paper-book/SKILL.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "skills/layer-mathesis-paper-media/SKILL.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "skills/layer-mathesis-paper-sync/SKILL.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "skills/local-lean4human-formalize/SKILL.md", "owner": "verification", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.agents/skills/local-lean4human-formalize/SKILL.md"}], "symlink": "../../.agents/skills/local-lean4human-formalize/SKILL.md"},
     {"path": "skills/template-update/SKILL.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "skills/theorem-formalize/SKILL.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
     {"path": "skills/trureturing-pin/SKILL.md", "owner": "maintenance", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}]},
