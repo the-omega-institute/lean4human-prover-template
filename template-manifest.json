@@ -1,18 +1,18 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.33.3",
+  "version": "1.34.1",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "d855fbf787872a0f11b3d9c2384c38d60fb66859c3ba8551131b0db02d46b6de",
+      "sha256": "45ab763bebbc185886f9701f076e3fdbe9d5b02c6bbef1e871471df2be908770",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
-      "sha256": "4cf791e27291af60f1d526a0c3bd5a25e8c373c6f96cd527bb6157826bb7ab9e",
+      "sha256": "e7bbadd302945fecd66beb14dc2f7be6036d7ac7adc98bbe05023c735304bfcc",
       "mode": "100644"
     },
     ".chrono-harness/check-template-host.sh": {
@@ -32,7 +32,7 @@
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
-      "sha256": "2debc1ecda0badd992cad70f3df9608234a553e16d7a9798adc3a5575713b643",
+      "sha256": "04e3a18fbdb9af0f18a57b558f143cf1a8ba9b2fb8ac05ba4376dbaab9e01856",
       "mode": "100644"
     },
     ".chrono-harness/install-tools.sh": {
@@ -40,7 +40,7 @@
       "mode": "100644"
     },
     ".chrono-harness/judges.json": {
-      "sha256": "93577711f6e2ca5cc1691979f4779d32a9c4b11e35e145b9776ed790cfaa063b",
+      "sha256": "a5f8fb33501c7c91bababfa46b2b377ab99b15061099ea6ce37456356d53db21",
       "mode": "100644"
     },
     ".chrono-harness/pr-policy.json": {
@@ -180,7 +180,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "bd07772bb7b09728ce60a90743801448a42be0cddf25d069fdd9a43795afc160",
+      "sha256": "61cd4802614c6d0d91165458e653a86d11a9b22e745bb084a5dc84a0e429cd64",
       "mode": "100644"
     },
     ".chrono-harness/verification/markup.rs": {
@@ -216,7 +216,7 @@
       "mode": "100644"
     },
     ".config/mise/conf.d/chrono-harness.toml": {
-      "sha256": "12343f6bfcbf3996358f1c4d448b550a623703cb8da9e81bea96e6ea4aef725a",
+      "sha256": "9874a7c70b50050ac56facfecb8202030c7bf82977aa1a30ce5e5312cc3945c6",
       "mode": "100644"
     },
     ".config/mise/conf.d/selected-chrono-harness.toml": {
@@ -264,7 +264,7 @@
       "mode": "100644"
     },
     ".github/actions/harness-tools/action.yml": {
-      "sha256": "237ac662014db88f5e184b50e0ad3007f02bb1d09ec4ca177098ade59cd06ab9",
+      "sha256": "9f34d4ed52a457dfe463072e750dc5c9f8d4f4db3861ef099054030aa6c73e18",
       "mode": "100644"
     },
     ".github/actions/resolve-lock/action.yml": {
@@ -288,7 +288,7 @@
       "mode": "100644"
     },
     ".github/workflows/check.yml": {
-      "sha256": "ac625b5c507278dc00595208f3f23f7bbd5a2b77ad6f503db47fcd1d043b1d5c",
+      "sha256": "b70d83e3e2798d384361f419f44e4e8c79b7f06ae7758996084fc060fecbebea",
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
@@ -336,7 +336,7 @@
       "mode": "100644"
     },
     ".github/workflows/toolchain-image.yml": {
-      "sha256": "1217fa03a6cdea3b79e4e5c4db2ec860d117999a31acaf5692b55d803f280c0d",
+      "sha256": "a991b68c015a4956e3fd42e1d7c14b421fd37e2332e0ec934532d4e9f6416cdd",
       "mode": "100644"
     },
     ".github/workflows/trureturing-bump.yml": {
@@ -368,7 +368,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "294ebab08bd61128f43ce4b80e67a742c14112ced497cc13576210ccd7c42998",
+      "sha256": "1cde73d6399f28cd485978f3c3796527eba6f51a4e9206316bbd7352cc0af9fb",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -392,7 +392,7 @@
       "mode": "100644"
     },
     "docs/UPGRADING.md": {
-      "sha256": "a4b12313cfc67f729570feb1bc2ccf0b8dca215ca78313ee5219b4f5e6f1d6a9",
+      "sha256": "e2cb9c58b1b51328908b875dc62bf667abe9cf08e7afda7f247e9ff5b24f477f",
       "mode": "100644"
     },
     "docs/VERIFICATION.md": {
@@ -868,7 +868,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "3d941953b595df98f860c28378d9b6b1005c6f6241445e5ba95d8f7e71181957",
+      "sha256": "e88cde43852b1d65f1b271ae1b3130eccac69065af45443ccea9d6dedca22037",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -1352,7 +1352,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "f574b39388e5a0eb73be86b1bfcf0f520da09ee7df8c8fe0ec61b84a74451433",
+      "sha256": "fded977db59826a49366b6271f9a17f17a151a295adc453a37df98c22eaab953",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
@@ -1464,7 +1464,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "86084d97d83fe5a7dda74d3ea3b12a6ec2c0693c197f5e008e6a72b55943b16e",
+      "sha256": "3f9fc094eb2c4b86214b4f92952903999a075e2205559253223a8c6f68b3c576",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
