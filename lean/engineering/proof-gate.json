@@ -10,7 +10,8 @@
       "inputs": [
         "One admitted target, source and environment at the protected base revision",
         "PR contributor, head revision, solution and permitted Lean helpers",
-        "Mathesis proof harness pinned by lean/targets.json"
+        "Mathesis proof harness pinned by lean/targets.json",
+        "Protected registry opt-in for updating an existing solution"
       ],
       "outputs": [
         "plan.json",
@@ -39,7 +40,7 @@
       "consumer": "Repository maintainer",
       "inputs": [
         "Mathesis target admission and standard proof workflow",
-        "Lean4Human portal receipt verification and required App status"
+        "Lean4Human portal receipt verification, maintainer identity and required App status"
       ],
       "outputs": [
         "Maintainer setup and migration instructions"
@@ -51,7 +52,8 @@
     "cwd": "Root of the generated topic repository or template",
     "program": "actionlint",
     "args": [
-      ".github/workflows/paper-proof.yml"
+      ".github/workflows/paper-proof.yml",
+      ".github/workflows/paper-publish.yml"
     ],
     "exit": "0 on valid workflow, nonzero on diagnostics"
   }
