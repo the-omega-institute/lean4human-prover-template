@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 55048672a6a06975ea8b588e2d4e93f374581cda
+          ref: cf81743c82e46e0ab32f752566fa6f727962e770
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -68,7 +68,7 @@ jobs:
             fetch --no-tags --filter=blob:none origin "refs/pull/$PR_NUMBER/head"
           test "$(git -C contribution rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           checker_revision=$(git -C checker rev-parse HEAD)
-          test "$checker_revision" = 55048672a6a06975ea8b588e2d4e93f374581cda
+          test "$checker_revision" = cf81743c82e46e0ab32f752566fa6f727962e770
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-plan \
             contribution "$GITHUB_EVENT_PATH" "$checker_revision" "$RUNNER_TEMP/plan.json"
           echo "maintenance=$(jq -r .maintenance "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"

@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 55048672a6a06975ea8b588e2d4e93f374581cda
+          ref: cf81743c82e46e0ab32f752566fa6f727962e770
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
         with:
@@ -46,4 +46,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sdk/proof-harness/target/release/mathesis-proof-harness paper-publish "$GITHUB_EVENT_PATH" "$GITHUB_REPOSITORY" 55048672a6a06975ea8b588e2d4e93f374581cda
+          sdk/proof-harness/target/release/mathesis-proof-harness paper-publish "$GITHUB_EVENT_PATH" "$GITHUB_REPOSITORY" cf81743c82e46e0ab32f752566fa6f727962e770
