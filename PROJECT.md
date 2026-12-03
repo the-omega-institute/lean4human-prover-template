@@ -20,7 +20,7 @@ The topic's `.github/workflows/paper-proof.yml` runs from the protected default 
 
 For a Lean4Human topic, require the portal App's **Lean4Human proof-only merge** status on protected `main`. The App verifies the original receipt and associates its decision with the current PR's candidate for merging. The first verified proof PR merged into protected `main` makes its author the topic maintainer, identified by GitHub’s numeric user ID. After that merge, the App accepts proof updates only from the maintainer. Start each update from current protected `main` and change `lean/proofs/<id>/Solution.lean` or Lean helper modules under `lean/proofs/<id>/Modules/`. The workflow reruns Lean against the same admitted proposition. The replacement proof needs its own original receipt. A workflow run that only elaborates the target yields no proof receipt. [Proof gate registration](lean/engineering/proof-gate.json)
 
-The protected registry sets `allow_solution_updates` for Lean4Human topics. New repositories get that setting and the pinned proof and publication workflows from this template. Updating an existing topic uses a separate maintainer PR with the matched checker pin and the two workflow files. Keep the App's required status enabled, retain the existing target and toolchain and verify the landed workflow on the current `main`. Keep the original run links for older receipts.
+The protected registry sets `allow_solution_updates` for Lean4Human topics. New repositories get that setting and the pinned proof and publication workflows from this template. For an existing topic, the repository administrator opens a separate template migration PR with the matching checker pin and the two workflow files. Keep the App's required status enabled, retain the existing target and toolchain and verify the landed workflow on the current `main`. Keep the original run links for older receipts.
 
 ### Register future proof files
 
@@ -99,7 +99,7 @@ Lean4Human 门户直接使用本模板的 `main` 生成新题仓，并核对新�
 
 在 Lean4Human 题仓受保护的 `main` 上要求门户 App 签发的 **Lean4Human proof-only merge** 状态。门户核验原始回执后，为当前 PR 的待合并版本签发状态。首个通过验证并合入受保护 `main` 的证明 PR 决定题仓维护者。门户以该 PR 作者的 GitHub 数字 ID 为准。之后，门户只受理该维护者提交的证明更新。每次从当前受保护的 `main` 开始，可更新本题的 `lean/proofs/<id>/Solution.lean` 或 `lean/proofs/<id>/Modules/` 下的 Lean 辅助文件。工作流会用 Lean 重验同一个已准入命题，并为这次更新保存原始回执。仅执行命题演绎的运行不会产生证明回执。[证明准入登记](lean/engineering/proof-gate.json)
 
-Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新题仓从本模板取得该设置及固定的证明与发布工作流。现有题仓通过独立的维护 PR 同步匹配的检查器版本和两份工作流。保持 App 必需状态有效，保留已有命题和工具链，在落地后的 `main` 核验工作流。历史回执继续使用原运行链接。
+Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新题仓从本模板取得该设置及固定的证明与发布工作流。现有题仓由仓库管理员提交单独的模板迁移 PR，同步匹配的检查器版本和两份工作流。保持 App 必需状态有效，保留已有命题和工具链，在落地后的 `main` 核验工作流。历史回执继续使用原运行链接。
 
 模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，题仓的 **Paper target contribution** 工作流用 Lean 校验证明并保存回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
 
