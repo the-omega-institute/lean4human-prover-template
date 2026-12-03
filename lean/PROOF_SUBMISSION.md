@@ -75,8 +75,9 @@ the protected branch before retrying. A previous head's green check is insuffici
 
 ## Copy to your own AI
 
-> Work only on TARGET_ID in this paper repository. Read lean/targets.json, its
-> source locator, lean/targets/TARGET_ID/Target.lean and the installed standards.
+> Work only on TARGET_ID in this paper repository. First read and apply
+> lean/skills/lean4human-formalize/SKILL.md. Read lean/targets.json, its source
+> locator, lean/targets/TARGET_ID/Target.lean and the installed standards.
 > Explain what must be proved and which admitted facts may be used. Complete
 > lean/proofs/TARGET_ID/Solution.lean and optional helpers in that target's Modules
 > directory. Preserve the exact target, source, environment and trusted CI. Use
@@ -88,6 +89,8 @@ the protected branch before retrying. A previous head's green check is insuffici
 
 ## Copy to the proof PR description
 
+The contributor confirms they license their original contributions under CC BY 4.0 in the PR body. Record any third-party sources and applicable licenses. The PR author completes the declaration. [Content contribution terms](../PROJECT.md#content-contribution-terms)
+
 ```text
 Target ID:
 Direction: proof / disproof
@@ -96,6 +99,8 @@ Proof idea and helper files:
 Checks actually run (or "trusted CI pending"):
 Source/target/environment/workflow changes: none
 Remaining limitations, if any:
+Third-party sources and licenses, if any:
+- [ ] I have the rights to license my original contributions in this proof PR under CC BY 4.0. I grant that license and have identified any incorporated third-party material and its license.
 ```
 
 - [ ] Only this target's `Solution.lean` and optional `Modules/**/*.lean` changed.
@@ -146,5 +151,7 @@ receipt bindings. The examples here are not records of running those checks.
 中文：选择一个已就绪的目标，阅读完整命题、用途和原始来源。可使用自己的
 编辑器或 AI，只修改该目标的 Solution.lean 和 Modules 辅助证明文件，然后
 向论文仓库提交普通 PR。无需先去上游认领；浏览器编辑器只是可选工具。
+PR 作者在正文确认对原创贡献采用 CC BY 4.0，并列出纳入的第三方材料及其许可。[内容共创协议](../PROJECT.md#内容共创协议)
+
 以当前提交的 Mathesis paper proof 检查及原始证据为准；失败后在同一 PR
 修正。CI 核验准确命题，贡献归属和榜单资格按现有规则处理。
