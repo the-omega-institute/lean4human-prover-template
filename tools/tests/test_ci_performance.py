@@ -259,6 +259,64 @@ class TrustedCacheTest(unittest.TestCase):
                                   "artifact-scope": "films" if dedicated else "all"})
 
 
+class PostBuildSelectionTest(unittest.TestCase):
+    def test_script_at_both_endpoints_and_other_inputs(self):
+        import json
+        import tomllib
+        from types import SimpleNamespace
+
+        old_path = "publishing/compact-pages.mjs"
+        new_path = "publishing/new-pages.mjs"
+        unknown = "publishing/other.mjs"
+        suite = "books/demo/viz/tests/read-hook.test.mjs"
+        config = '[site]\npost_build = ["node", "{}"]\npdf_release_only = true\nepub_release_only = true'
+
+        def tree(path, *, extra_files=(), args=None):
+            files = {
+                "site.toml": config.format(path) if args is None else args,
+                "books/demo/book.toml": "",
+                suite: "",
+                "books/demo/viz/tests/dependencies.json": json.dumps({
+                    "schema": planner.DEPENDENCIES, "suites": {"read-hook.test.mjs": [old_path]},
+                }),
+                "tools/tests/test_site_post_build.py":
+                    "class PostBuildTests(TestCase):\n def test_call(self): pass",
+                "tools/tests/test_other.py": "class OtherTests(TestCase):\n def test_other(self): pass",
+                path: "", unknown: "", **dict.fromkeys(extra_files, ""),
+            }
+            return SimpleNamespace(files=set(files), _blob_ids=files, read=files.__getitem__,
+                                   json=lambda name: json.loads(files[name]),
+                                   toml=lambda name: tomllib.loads(files.get(name, "")))
+
+        old, new = tree(old_path), tree(new_path)
+        for current, previous, changed in (
+            (old, old, [old_path]), (new, old, ["site.toml", old_path, new_path]),
+            (old, new, ["site.toml", old_path, new_path]),
+            (tree(unknown, args='[site]\npdf_release_only = true\nepub_release_only = true'), old, ["site.toml", old_path]),
+        ):
+            with self.subTest(paths=changed):
+                selected = planner.impact(current, previous, changed, repo="downstream/books")
+                self.assertTrue(selected["site"])
+                self.assertEqual(selected["unit_tests"], ["test_site_post_build.PostBuildTests"])
+                self.assertEqual(selected["suites"], [suite])
+                self.assertEqual(selected["exports"], [])
+
+        changed_runner = tree(old_path, args=config.format(old_path).replace('"node"', '"python3"'))
+        selected = planner.impact(changed_runner, old, ["site.toml"], repo="downstream/books")
+        self.assertTrue(selected["site"])
+        self.assertIn("test_site_post_build.PostBuildTests", selected["unit_tests"])
+
+        for current, previous, changed in (
+            (old, old, [unknown]),
+            (tree(new_path, extra_files=[old_path]), old, [old_path]),
+            (tree(old_path, args='[site]\npost_build = ["node", "-e", "dynamic"]'), old, [old_path]),
+        ):
+            with self.subTest(unknown=changed):
+                selected = planner.impact(current, previous, changed, repo="downstream/books")
+                self.assertIn("test_other.OtherTests", selected["unit_tests"])
+                self.assertTrue(selected["exports"])
+
+
 class FilmShardsTest(unittest.TestCase):
     def test_every_film_of_every_book_runs_once_even_with_empty_shards(self):
         for size in (0, 1, 3, 8, 19):
@@ -756,10 +814,11 @@ class AffectedPlanTest(unittest.TestCase):
             self.assertEqual({row["book"] for row in fixture["exports"]}, {"one"})
             self.assertTrue(fixture["site"])
 
-    def test_release_and_cache_action_changes_select_direct_tests_and_declared_readers(self):
+    def test_scoped_workflows_select_direct_tests_and_declared_readers(self):
         import json
 
-        paths = (".github/workflows/release.yml", ".github/workflows/template-release.yml",
+        lean = ".github/workflows/lean-verify.yml"
+        paths = (lean, ".github/workflows/release.yml", ".github/workflows/template-release.yml",
                  ".github/actions/build-cache/action.yml", ".github/actions/build-cache/helper.mjs")
         expected = {
             "test_ci_cache_store": ("CacheTransferWorkflowTest", "CacheStoreTest"),
@@ -777,13 +836,17 @@ class AffectedPlanTest(unittest.TestCase):
         data["suites"]["a.test.mjs"] += list(paths)
         self.write(deps, json.dumps(data))
         old = planner.Tree(self.root, self.commit())
-        direct = {"test_ci_cache_store.CacheTransferWorkflowTest", "test_template.WorkflowTests",
-                  "test_verification.BuildCacheWorkflowTests", "test_verification.PullRequestCacheTests"}
+        direct = {"test_template.WorkflowTests", "test_verification.BuildCacheWorkflowTests",
+                  "test_verification.PullRequestCacheTests"}
         for path in paths:
             with self.subTest(path=path):
                 self.write(path, "name: Change\n")
                 head = planner.Tree(self.root, self.commit())
-                want = direct | ({"test_hide.ReleasePlanTests"} if path.endswith("/release.yml") else set())
+                want = direct.copy()
+                if path != lean:
+                    want.add("test_ci_cache_store.CacheTransferWorkflowTest")
+                if path.endswith("/release.yml"):
+                    want.add("test_hide.ReleasePlanTests")
                 for current, previous in ((head, old), (old, head)):
                     selected = planner.impact(current, previous, [path])
                     self.assertEqual(set(selected["unit_tests"]), want)
@@ -793,6 +856,13 @@ class AffectedPlanTest(unittest.TestCase):
                     self.assertFalse(selected["site"])
                 self.assertEqual(planner.signature(head, "runtime"), planner.signature(old, "runtime"))
                 old = head
+        chapter = "books/two/zh/chapter.md"
+        self.write(chapter, "# Revised chapter\n")
+        head = planner.Tree(self.root, self.commit())
+        mixed = planner.impact(head, old, [lean, chapter])
+        self.assertEqual(set(mixed["unit_tests"]), direct)
+        self.assertEqual({row["book"] for row in mixed["exports"]}, {"two"})
+        self.assertEqual(mixed["suites"], ["books/one/viz/tests/a.test.mjs", "books/two/viz/tests/a.test.mjs"])
         self.write(".github/actions/setup/action.yml", "name: Changed setup\n")
         self.assertNotEqual(planner.signature(planner.Tree(self.root, self.commit()), "runtime"),
                             planner.signature(old, "runtime"))
