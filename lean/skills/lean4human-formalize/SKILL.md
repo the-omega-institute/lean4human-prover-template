@@ -1,5 +1,5 @@
 ---
-name: local-lean4human-formalize
+name: lean4human-formalize
 description: Use by default to formalize a source proposition, develop or repair a Lean proof or disproof, or diagnose Lean elaboration in a Lean4Human problem repository. Reuse TrureTuring's formalization skills with the topic's pinned Mathesis environment.
 ---
 

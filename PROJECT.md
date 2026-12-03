@@ -14,7 +14,7 @@ The workspace was originally installed from [Books v1.31.0](https://github.com/t
 
 The shared Books instructions govern book publication. In a Lean4Human workspace, the protocol below governs Lean target preparation and proof contributions under `lean/`.
 
-For Lean formalization, proofs, disproofs and proof repair, load `local-lean4human-formalize` by default. Codex can discover it in `.agents/skills/`. Claude Code can discover it through `.claude/skills`. Agents that read this project guide can open the same file directly. The skill pins the TrureTuring instructions it reads and applies the topic repository’s Mathesis entry points. [Formalization skill](.agents/skills/local-lean4human-formalize/SKILL.md)
+For Lean formalization, proofs, disproofs and proof repair, read and apply the topic repository’s `lean/skills/lean4human-formalize/SKILL.md` before writing Lean. The skill uses pinned TrureTuring guidance and the topic’s Mathesis validation. [Formalization skill](lean/skills/lean4human-formalize/SKILL.md)
 
 | Work | Repository and acceptance |
 | --- | --- |
@@ -119,7 +119,7 @@ For Lean4Human topics, the proof merge rule takes effect after the proposition i
 
 书库的共享规则用于出版。本节适用于 Lean4Human 工作区 `lean/` 下的目标准备与证明贡献。
 
-做 Lean 形式化、证明、否证或修复证明时，默认加载 `local-lean4human-formalize`。Codex 从 `.agents/skills/` 发现，Claude Code 通过 `.claude/skills` 发现，其他 Agent 可从本指南直接打开同一份技能。技能从固定的 TrureTuring 提交读取方法，并使用题仓的 Mathesis 入口验证。[形式化技能](.agents/skills/local-lean4human-formalize/SKILL.md)
+做 Lean 形式化、证明、否证或修复证明时，先读取并执行题仓的 `lean/skills/lean4human-formalize/SKILL.md`。技能复用固定版本的 TrureTuring 方法，并用题仓的 Mathesis 入口验证。[形式化技能](lean/skills/lean4human-formalize/SKILL.md)
 
 | 工作 | 负责仓与验收 |
 | --- | --- |

@@ -1,1 +1,0 @@
-../../.agents/skills/local-lean4human-formalize/SKILL.md

@@ -75,8 +75,9 @@ the protected branch before retrying. A previous head's green check is insuffici
 
 ## Copy to your own AI
 
-> Work only on TARGET_ID in this paper repository. Read lean/targets.json, its
-> source locator, lean/targets/TARGET_ID/Target.lean and the installed standards.
+> Work only on TARGET_ID in this paper repository. First read and apply
+> lean/skills/lean4human-formalize/SKILL.md. Read lean/targets.json, its source
+> locator, lean/targets/TARGET_ID/Target.lean and the installed standards.
 > Explain what must be proved and which admitted facts may be used. Complete
 > lean/proofs/TARGET_ID/Solution.lean and optional helpers in that target's Modules
 > directory. Preserve the exact target, source, environment and trusted CI. Use
