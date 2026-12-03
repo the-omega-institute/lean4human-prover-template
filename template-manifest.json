@@ -1,14 +1,14 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "trureturing-books-template",
-  "version": "1.33.0",
+  "version": "1.33.1",
   "files": {
     ".chrono-harness/.gitignore": {
       "sha256": "dd4c1cc5a0ee9c56d696e84976634b38a9a50383af3dfad575d544bc5071ff24",
       "mode": "100644"
     },
     ".chrono-harness/FILEMAP.json": {
-      "sha256": "93a15d5b3dcc1b50c647c57f060215ee500a338a8f875845f37f716f81e5207d",
+      "sha256": "f2bc4bb77f0ee1c7875d86cc0862d108ef84338c348dc3393b99833e9eac6dad",
       "mode": "100644"
     },
     ".chrono-harness/USAGE.md": {
@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     ".chrono-harness/ci/github.json": {
-      "sha256": "89d6b1f9589b768dd3cc0ad26e8f4511fbf4cf8fde2ebe88cb95ddaff1076a0f",
+      "sha256": "fa98ce165cc7d5e9562027d18d64d2a27edf27903fa3224ec8ea78dcea63c172",
       "mode": "100644"
     },
     ".chrono-harness/config.json": {
@@ -76,7 +76,7 @@
       "mode": "100644"
     },
     ".chrono-harness/verification/filemap_inventory.rs": {
-      "sha256": "ef5465c3a08e330e3be18409be2e99cd6ea7f85875806e7f92ba9414ebf7ba2a",
+      "sha256": "a1562209327a98d7ac5aa59962e8d09b7e0c6d191f53c1eeb879c9133c1076db",
       "mode": "100644"
     },
     ".chrono-harness/verification/publication_boundary.rs": {
@@ -164,7 +164,7 @@
       "mode": "100644"
     },
     ".github/actions/setup/action.yml": {
-      "sha256": "d129bd7bc63eb0c3eab5056a49742c94c745bc1f0c5cf24cbf9b5fd9838baf43",
+      "sha256": "1589052c7b3408bfab7974d005252c6bb8768746a0a2b5c61500524d2147af46",
       "mode": "100644"
     },
     ".github/dependabot.yml": {
@@ -184,7 +184,7 @@
       "mode": "100644"
     },
     ".github/workflows/ci.yml": {
-      "sha256": "dacd2889c8ee4dfc080ce1302d569df616f7bf6fd68b4e8f57252f614ad9c45c",
+      "sha256": "074d2840badbdcdf2e133cdbd908666085638f9ea4867f0f26b9c11d178a4af8",
       "mode": "100644"
     },
     ".github/workflows/dependabot-auto-merge.yml": {
@@ -192,7 +192,7 @@
       "mode": "100644"
     },
     ".github/workflows/file-checks.yml": {
-      "sha256": "c2bdb8d74cd4a44cd0b5fd8d0b5a993e52ce73ed0745da0aec3b3c98475834f9",
+      "sha256": "86f63b8f01fbb376d5dc51e51cd0ccafbe3ac89c0984d064ea3dedf0fa274d6f",
       "mode": "100644"
     },
     ".github/workflows/issue-roadmap.yml": {
@@ -260,7 +260,7 @@
       "mode": "100644"
     },
     "docs/CHANGELOG.md": {
-      "sha256": "6bf664e8817a5e7b55fe04df1304e8a7eeb7819778886f351ee3e05d11523ce3",
+      "sha256": "bd4e62599ff1ad63b10cfce636995e0ab6a7c9fd6c48213307b85898f854503d",
       "mode": "100644"
     },
     "docs/CONTAINERS.md": {
@@ -760,7 +760,7 @@
       "mode": "100644"
     },
     "tools/ci/harness_check.py": {
-      "sha256": "7e95a9fe05ad8c3e0ed824afa91c3d3f707b6e5708c8545ef72da903cc8cb68b",
+      "sha256": "e16918dc5b61b3b5228fde3f6a11a3ac0c95d35885c8a5f3156f96e4287d91fd",
       "mode": "100644"
     },
     "tools/ci/harness_release.py": {
@@ -776,7 +776,7 @@
       "mode": "100644"
     },
     "tools/ci/plan.py": {
-      "sha256": "41b203ddd20492b0ec2c9c49ce589fff4657128294b03722755a8d475294ad58",
+      "sha256": "6733f07b7646c4b8394375f4faa3216aad1f63745214e662a6fc06d2d42205de",
       "mode": "100644"
     },
     "tools/ci/pr_conventions.py": {
@@ -792,7 +792,7 @@
       "mode": "100644"
     },
     "tools/ci/testing.py": {
-      "sha256": "375f1f050b70a14939c80979e731708b2f151b6ca6a3da2fb62ab57a89fc2fb9",
+      "sha256": "2b673611ea5192b444c6b6dd969a836f0102d596cc71f474a060fe33b7f382b5",
       "mode": "100644"
     },
     "tools/ci/tool_releases.py": {
@@ -1236,7 +1236,7 @@
       "mode": "100644"
     },
     "tools/tests/test_harness.py": {
-      "sha256": "33b1eca0697779f5ba19cda240b55d155d8ed39b65362a82e0076f31bc1eb5e9",
+      "sha256": "ff736c830694cf664142fe2c118e5c188fe5dea956e70408ae4dc194fce4546a",
       "mode": "100644"
     },
     "tools/tests/test_heading_checks.py": {
@@ -1348,7 +1348,7 @@
       "mode": "100644"
     },
     "tools/tests/test_verification.py": {
-      "sha256": "a5aa21e29da468a8ae9b8d6b327e1d4447ee7883c7d994fce8581e7e4e638c6d",
+      "sha256": "8adc34d93faae27aa3330b0df96124a97bcc72d1413315513a405ac56416c41a",
       "mode": "100644"
     },
     "tools/tests/test_viz.py": {
