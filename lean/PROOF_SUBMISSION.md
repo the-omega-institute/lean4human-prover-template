@@ -19,7 +19,7 @@ git clone YOUR_FORK_URL paper-proof
 cd paper-proof
 git remote add upstream PAPER_REPOSITORY_URL
 git fetch upstream
-git switch -c prove-TARGET_ID upstream/DEFAULT_BRANCH
+git switch -c feat/lean-proof upstream/DEFAULT_BRANCH
 ```
 
 With the paper's pinned native CLI already available, run:
@@ -29,7 +29,9 @@ mathesis-proof-harness paper-prepare . TARGET_ID
 ```
 
 Preparation creates a linked editor workspace at `lean/.proof-work/TARGET_ID/`
-with this guide, the proposition worksheet and the local environment files.
+with the native editor instructions, the proposition worksheet and the local
+environment files. Use the topic repository’s `lean/PROOF_SUBMISSION.md` when
+submitting the PR.
 Edit `lean/proofs/TARGET_ID/Solution.lean`; the workspace's `Solution.lean` links
 to that same file. Rerun preparation after adding helper roots. Optional local
 Lean commands are printed by preparation; local compilation issues no CI receipt.
@@ -64,9 +66,13 @@ git add lean/proofs/TARGET_ID/Solution.lean
 # If used, also stage the intended .lean files under this target's Modules/.
 git diff --cached --stat
 git diff --cached
-git commit -m "Prove TARGET_ID"
-git push -u origin prove-TARGET_ID
+git commit -m "feat(proof): prove TARGET_ID"
+git push -u origin HEAD
 ```
+
+Use the commit summary as the PR title. For a disproof, use
+`feat(proof): disprove TARGET_ID`. The topic checks the PR title and source
+branch against its [contribution conventions](../CONTRIBUTING.md).
 
 Read **Mathesis paper proof** on the PR's current head. A rejection is actionable:
 read its linked workflow and original receipt/log, fix the proof in the same PR,
