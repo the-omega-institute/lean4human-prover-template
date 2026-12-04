@@ -71,8 +71,9 @@ git push -u origin HEAD
 ```
 
 Use the commit summary as the PR title. For a disproof, use
-`feat(proof): disprove TARGET_ID`. The topic checks the PR title and source
-branch against its [contribution conventions](../CONTRIBUTING.md).
+`feat(proof): disprove TARGET_ID`. Keep the title within 100 characters by shortening the
+description of a long target. The topic checks the PR title and source branch
+against its [contribution conventions](../CONTRIBUTING.md).
 
 Read **Mathesis paper proof** on the PR's current head. A rejection is actionable:
 read its linked workflow and original receipt/log, fix the proof in the same PR,
