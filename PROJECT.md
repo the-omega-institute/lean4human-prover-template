@@ -14,7 +14,7 @@ The workspace was originally installed from [Books v1.31.0](https://github.com/t
 
 The shared Books instructions govern book publication. In a Lean4Human workspace, the protocol below governs Lean target preparation and proof contributions under `lean/`.
 
-For Lean formalization, proofs, disproofs and proof repair, read and apply the topic repository’s `lean/skills/lean4human-formalize/SKILL.md` before writing Lean. The skill uses pinned TrureTuring guidance and the topic’s Mathesis validation. [Formalization skill](lean/skills/lean4human-formalize/SKILL.md)
+For Lean formalization, proofs, disproofs and proof repair, read and apply the topic repository’s `lean/skills/lean4human-formalize/SKILL.md` before writing Lean. Contributors who can merge into trureturing develop the proof there and call the merged result from the topic. Others develop the proof in the topic. Mathesis checks the exact target on both paths. [Formalization skill](lean/skills/lean4human-formalize/SKILL.md)
 
 | Work | Repository and acceptance |
 | --- | --- |
@@ -119,7 +119,7 @@ For Lean4Human topics, the proof merge rule takes effect after the proposition i
 
 书库的共享规则用于出版。本节适用于 Lean4Human 工作区 `lean/` 下的目标准备与证明贡献。
 
-做 Lean 形式化、证明、否证或修复证明时，先读取并执行题仓的 `lean/skills/lean4human-formalize/SKILL.md`。技能复用固定版本的 TrureTuring 方法，并用题仓的 Mathesis 入口验证。[形式化技能](lean/skills/lean4human-formalize/SKILL.md)
+做 Lean 形式化、证明、否证或修复证明时，先读取并执行题仓的 `lean/skills/lean4human-formalize/SKILL.md`。有 trureturing 合并权限的贡献者在上游完成证明，由题仓调用已合入的定理。其余贡献者在题仓完成证明。两条路径都由 Mathesis 验证同一个固定命题。[形式化技能](lean/skills/lean4human-formalize/SKILL.md)
 
 | 工作 | 负责仓与验收 |
 | --- | --- |
