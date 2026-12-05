@@ -4,8 +4,8 @@ Choose one ready target from this paper. Read its complete statement, source and
 mathematical value in `lean/targets.json` and the exact proposition in
 `lean/targets/TARGET_ID/Target.lean`. Work with your editor, your own AI, or both;
 submit an ordinary Git pull request to this paper repository. Shared-request
-registration and Trureturing-library export are optional for independent paper
-targets. Mathesis discovers paper targets and original proof evidence in its
+registration is optional for independent paper targets. For Lean4Human topics,
+choose the proof repository using the [formalization skill](skills/lean4human-formalize/SKILL.md). Mathesis discovers paper targets and original proof evidence in its
 global task pool and contribution leaderboard.
 
 ## Prepare and submit
@@ -82,8 +82,8 @@ the protected branch before retrying. A previous head's green check is insuffici
 
 ## Copy to your own AI
 
-> Work only on TARGET_ID in this paper repository. First read and apply
-> lean/skills/lean4human-formalize/SKILL.md. Read lean/targets.json, its source
+> Work on this paper’s TARGET_ID. First apply lean/skills/lean4human-formalize/SKILL.md
+> to choose where to develop the proof. Read lean/targets.json, its source
 > locator, lean/targets/TARGET_ID/Target.lean and the installed standards.
 > Explain what must be proved and which admitted facts may be used. Complete
 > lean/proofs/TARGET_ID/Solution.lean and optional helpers in that target's Modules
