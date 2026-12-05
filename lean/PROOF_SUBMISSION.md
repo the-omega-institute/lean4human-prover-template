@@ -4,8 +4,8 @@ Choose one ready target from this paper. Read its complete statement, source and
 mathematical value in `lean/targets.json` and the exact proposition in
 `lean/targets/TARGET_ID/Target.lean`. Work with your editor, your own AI, or both;
 submit an ordinary Git pull request to this paper repository. Shared-request
-registration and Trureturing-library export are optional for independent paper
-targets. Mathesis discovers paper targets and original proof evidence in its
+registration is optional for independent paper targets. For Lean4Human topics,
+choose the proof repository using the [formalization skill](skills/lean4human-formalize/SKILL.md). Mathesis discovers paper targets and original proof evidence in its
 global task pool and contribution leaderboard.
 
 ## Prepare and submit

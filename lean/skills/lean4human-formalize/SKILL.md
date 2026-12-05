@@ -5,7 +5,7 @@ description: Use when preparing a Lean4Human proposition or developing, repairin
 
 # Formalize a Lean4Human proposition
 
-Read the formalization section of `PROJECT.md`. Paths below are relative to the topic repository root.
+Read the formalization section of `PROJECT.md`. Topic paths are relative to its repository root. The linked trureturing revision supplies the upstream skills.
 
 1. Identify the source, exact proposition and direction (`P` or `¬ P`). For a new target, follow `lean/PROPOSITION.md`. For a ready target, read its entry in `lean/targets.json`, its fixed `Target.lean` and `lean/PROOF_SUBMISSION.md`.
 2. Apply **Echo the statement before proving it** and **Search the library before proving** from the pinned `skills/codex-formalize/SKILL.md`. Match every quantifier, domain, hypothesis and conclusion. Search the topic's pinned Mathlib and trureturing's frozen declarations and OmegaMath. Reuse an exact result already available to the verifier on either route. For slow elaboration, consult `skills/lean-optimize/SKILL.md` and its `references/techniques.md` at the same revision. If the guidance is unavailable, record the missing input and continue with the available source and Lean evidence. [Pinned formalization guidance](https://github.com/the-omega-institute/trureturing/blob/bd3a269e8a59ce4a22434cb53d05e6df7eceb2e1/skills/codex-formalize/SKILL.md)
