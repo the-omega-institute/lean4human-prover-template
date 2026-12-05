@@ -1,5 +1,7 @@
 """Behaviour at the native FILEMAP and release evidence boundaries."""
+import hashlib
 import json
+import runpy
 import os
 from pathlib import Path
 import subprocess
@@ -31,7 +33,158 @@ def row(path, target="test:tbook"):
             "edges": [{"kind": "test-execution", "to": target}]}
 
 
+class ProofRuntimeTests(unittest.TestCase):
+    def test_apple_node_suite_verifies_only_the_browser_and_node_inputs(self):
+        module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
+        verify = module["verify_selected"]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folders = {"node_modules": root / "modules", "chromium": root / "cache/chromium"}
+            values = {}
+            for name, directory in folders.items():
+                directory.mkdir(parents=True)
+                (directory / "member").write_bytes(name.encode())
+                values[name] = hashlib.sha256(b"member\0F" + hashlib.sha256(name.encode()).digest()).hexdigest()
+            (root / "macos-book-runtime.json").write_text(json.dumps({
+                "npm": values["node_modules"], "browsers": {"chromium": values["chromium"], "full": "absent"},
+                "browser_programs": {"headless": "chromium/member", "full": "full/member"}, "fonts": {},
+                "stdlib_only": ["fixed.CodeTests"]}))
+            with patch.dict(verify.__globals__, HERE=root, font_paths=set), \
+                    patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(root / "cache"), PW_CHROMIUM_PATH=""), \
+                    patch.object(Path, "cwd", return_value=root):
+                with patch.dict(verify.__globals__, Path=lambda value: folders.get(value, Path(value))):
+                    verify(python_tests=(), browser_tests=False, node_tests=True)
+                    with patch.dict(os.environ, PW_CHROMIUM_PATH=str(root / "cache/full/member")):
+                        with self.assertRaisesRegex(ValueError, "missing installed directory.*full"):
+                            verify(python_tests=(), browser_tests=False, node_tests=True)
+                    local_cache = folders["node_modules"] / "playwright-core/.local-browsers"
+                    local_cache.mkdir(parents=True)
+                    (local_cache / "chromium").mkdir()
+                    (local_cache / "chromium/member").write_bytes(b"chromium")
+                    with patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH="0"):
+                        verify(python_tests=(), browser_tests=False, node_tests=True)
+                        (local_cache / "chromium/member").write_bytes(b"changed")
+                        with self.assertRaisesRegex(ValueError, "chromium: expected SHA-256"):
+                            verify(python_tests=(), browser_tests=False, node_tests=True)
+                    (folders["node_modules"] / "member").write_bytes(b"damaged")
+                    with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                        verify(python_tests=(), browser_tests=False, node_tests=True)
+                    verify(python_tests=["fixed.CodeTests"], browser_tests=False, node_tests=False)
+
+    def test_apple_runtime_checks_the_selected_stdlib_and_program(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+        verify = runtime["verify"]
+        with tempfile.TemporaryDirectory() as directory, patch.dict(verify.__globals__, shared_cache=lambda: "apple-15"):
+            root = Path(directory).resolve()
+            library = root / "enum.py"
+            library.write_bytes(b"registered source")
+            expected = hashlib.sha256(b"enum.py\0" + hashlib.sha256(library.read_bytes()).digest()).hexdigest()
+            manifest = {"operations": {"template-manifest": {"programs": ["git"], "files": []}},
+                        "programs": {"git": str(root / "git")}, "dyld_shared_cache": "apple-15",
+                        "stdlib": {"path": directory, "sha256": expected}}
+            with patch("shutil.which", return_value=str(root / "git")):
+                verify("template-manifest", manifest)
+                library.write_bytes(b"changed source")
+                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                    verify("template-manifest", manifest)
+            with patch("shutil.which", return_value=str(root / "other-git")):
+                with self.assertRaisesRegex(ValueError, "git resolves to"):
+                    verify("template-manifest", manifest)
+
+    def test_macos_standard_library_requires_the_registered_source_bytes(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            module = root / "module.py"
+            module.write_bytes(b"original")
+            expected = hashlib.sha256(b"module.py\0" + hashlib.sha256(b"original").digest()).hexdigest()
+            manifest = {
+                "operations": {"template-manifest": {"programs": [], "files": []}},
+                "stdlib": {"path": str(root), "sha256": expected},
+                "dyld_shared_cache": "known",
+            }
+            verify = runtime["verify"]
+            with patch.dict(verify.__globals__, shared_cache=lambda: "known"):
+                verify("template-manifest", manifest)
+                module.write_bytes(b"Original")
+                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                    verify("template-manifest", manifest)
+
+    def test_selected_rust_component_rejects_changed_installed_bytes(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):
+            rustlib = Path(directory) / "toolchains/test-toolchain/lib/rustlib"
+            rustlib.mkdir(parents=True)
+            installed = rustlib / "libstd.rlib"
+            installed.write_bytes(b"original")
+            member = "lib/rustlib/libstd.rlib"
+            (rustlib / "manifest-rust-std-x86_64-unknown-linux-gnu").write_text("file:" + member + "\n")
+            expected = hashlib.sha256(member.encode() + b"\0" + hashlib.sha256(b"original").digest()).hexdigest()
+            manifest = {
+                "rust_toolchain": "test-toolchain", "rust": {"rust-std": expected},
+                "operations": {"setup-proof": {"programs": {}, "packages": [], "rust": ["rust-std"], "files": []}},
+            }
+            runtime["verify"]("setup-proof", manifest)
+            installed.write_bytes(b"Original")
+            with self.assertRaisesRegex(SystemExit, "setup-proof: rust-std: expected SHA-256"):
+                runtime["verify"]("setup-proof", manifest)
+
+
 class FilemapTests(unittest.TestCase):
+    def test_fixed_book_suite_selects_the_recorded_image_and_both_git_identities(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pin = root / ".chrono-harness/ci/book-runtime-image"
+            pin.parent.mkdir(parents=True)
+            image = "ghcr.io/example/book@sha256:" + "a" * 64
+            pin.write_text(image + "\n")
+            with patch.object(check.subprocess, "run") as run:
+                check.fixed_book_command(root, "b" * 40, "c" * 40, "owner/library", ["./tbook", "test"])
+                calls = [invocation.args[0] for invocation in run.call_args_list]
+                self.assertEqual(calls[1][-1], f"{'b' * 40}:refs/heads/base")
+                self.assertEqual(calls[2][-1], f"{'c' * 40}:refs/heads/book")
+                for fetch in run.call_args_list[1:3]:
+                    self.assertEqual(fetch.kwargs["env"]["GIT_NO_LAZY_FETCH"], "0")
+                self.assertNotIn("env", run.call_args_list[-1].kwargs)
+                argv = calls[-1]
+                self.assertEqual(argv[0], "/usr/bin/docker")
+                self.assertIn(image, argv)
+                self.assertEqual(argv[-4:], ["c" * 40, "https://github.com/owner/library.git", "./tbook", "test"])
+                self.assertIn('git remote set-url origin "$2"', argv[argv.index("-c") + 1])
+                with self.assertRaisesRegex(ValueError, "public GitHub"):
+                    check.fixed_book_command(root, "b" * 40, "c" * 40, "token@example.com/owner/library", ["node"])
+                self.assertEqual(argv.count("--volume"), 1)
+                self.assertTrue(argv[argv.index("--volume") + 1].endswith("/source.git:/source:ro"))
+                self.assertNotIn(str(root), " ".join(argv))
+                self.assertIn("--read-only", argv)
+                scratch = [argv[i + 1] for i, arg in enumerate(argv) if arg == "--tmpfs"]
+                self.assertIn("/opt/tbook/node_modules/.vite", scratch)
+                self.assertIn("none", argv)
+                self.assertTrue(all(entry.kwargs["check"] for entry in run.call_args_list))
+                pin.write_text("ghcr.io/example/book:latest")
+                with self.assertRaisesRegex(ValueError, "pinned by SHA-256"):
+                    check.fixed_book_command(root, "b" * 40, "c" * 40, "owner/library", ["./tbook", "test"])
+                self.assertEqual(run.call_count, 4)
+
+    def test_registered_actions_restore_the_repository_used_for_template_checks(self):
+        base, head = "a" * 40, "b" * 40
+        source = "publisher/books-template"
+        for repo in (source, "writer/books"):
+            with (self.subTest(repo=repo),
+                  patch.object(check.plan, "git", return_value=head.encode()),
+                  patch.object(check.template, "_origin_repo", return_value=repo),
+                  patch.object(check.template.TemplateConfig, "load", return_value=SimpleNamespace(repo=source)),
+                  patch.object(check, "fixed_book_command") as command,
+                  patch.object(check.sys, "platform", "linux"),
+                  patch.object(check.sys, "argv", ["harness-check", "--base", base, "--head", head,
+                                                    "--book-action", "inspect"]),
+                  patch.object(check.os, "chdir")):
+                check.main()
+                args = command.call_args.args
+                self.assertEqual(args[:4], (check.ROOT, base, head, repo))
+                self.assertEqual(args[4][-4:], ["./tbook", "template", "list", "--json"])
+                self.assertEqual("template manifest --check" in " ".join(args[4]), repo == source)
+
     def test_harness_reuses_landed_setup_only_for_template_release_tags(self):
         workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
         resolve = workflow.split("  resolve:\n", 1)[1].split("    runs-on:", 1)[0]
@@ -82,7 +235,8 @@ git() {
             self.assertEqual(run(), (0, "required=false"))
             for path in (".github/actions/harness-tools/action.yml", ".chrono-harness/install-tools.sh",
                          ".chrono-harness/check-template-host.sh", ".github/workflows/check.yml",
-                         ".config/mise/conf.d/chrono-harness.toml"):
+                         ".config/mise/conf.d/chrono-harness.toml", ".chrono-harness/ci/bootstrap.sh",
+                         ".chrono-harness/config.json", ".chrono-harness/config-macos-aarch64.json"):
                 with self.subTest(path=path):
                     self.assertEqual(run(path=path), (0, "required=true"))
             self.assertEqual(run("push"), (0, "required=false"))

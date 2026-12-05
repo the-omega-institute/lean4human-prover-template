@@ -2,7 +2,27 @@
 
 本文件记录 trureturing-books-template 的版本变化，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。下游升级时请阅读跨越的所有版本，处理标为“需要手动操作”的条目。
 
-## [Unreleased]
+## [1.37.0] - 2026-12-04
+
+- 独立的 `Book exports` 工作流新增默认分支手动触发的精确 PR head 书稿导出入口：只读校验同仓库 prose／lock 差异和不变的工具／媒体输入，在保留的默认分支源码中执行 setup 与构建入口，另建候选 worktree 并提供受信 KaTeX／字体依赖；为至多两册、两语言构建 HTML、启用的 PDF 变体与 EPUB，保存实际 EPUBCheck 与产物哈希。独立作业不冒充普通 `Check` 覆盖；setup 新增只能收紧的缓存读写输入，手动候选导出禁用所有共享缓存及 npm post-save，build／collect 同时去除运行时缓存、artifact 与 OIDC 能力变量。
+- Windows 生成模板清单时保留真实 Git index 中已跟踪文件的可执行／符号链接模式，内容哈希仍读取工作树；冲突或不可识别的 index 报错。POSIX 仍检查实际工作树模式，避免在 Windows 更新工具时把原有模式降成普通文件。
+
+## [1.36.0] - 2026-12-04
+
+- 普通 PR 和主线推送按改动选择 setup、book、publication 单元，使用七项原生判官并保留逐项结果。已有书库通过模板更新接收平台配置，合并 Copier 答案时保留自己的仓库名和分支。
+- Pages 准备影片时按工具链输入复用已发布的镜像摘要。未发布该组合时，继续在 Ubuntu 上安装影片工具。
+
+## [1.35.1] - 2026-12-04
+
+- 普通 PR 的浏览器测试、可视化静帧和 PDF、EPUB 导出按检出依赖选择已验证的出版镜像。尚未发布对应镜像时，作业使用原生安装。
+
+- GitHub 托管 Ubuntu 作业为 Chromium、出版字体和 FFmpeg 复用已下载的 APT 软件包。缓存按运行机镜像和安装组合区分。PR 继续从软件源安装。
+- Linux 作业安装 Chromium 后复用 Playwright 刷新的 APT 索引，影片分片可直接安装 FFmpeg 和字体。
+
+## [1.35.0] - 2026-12-04
+
+- 模板层源仓库推送该层登记的版本标签时，书籍发布流程会跳过。Chrono Pages 可以按自己的发行标签发布模板层。
+- 书目、书籍主页和正文把语言切换收进下拉菜单，显示当前语言。关闭 JavaScript 时仍可通过链接打开另一语言版本。
 
 ## [1.34.1] - 2026-12-04
 

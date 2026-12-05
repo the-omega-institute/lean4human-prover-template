@@ -943,9 +943,11 @@ def workflow_jobs(path: Path) -> dict[str, list[dict]]:
 def condition_values(cond: str) -> list[dict[str, str]]:
     """Every assignment of the inputs and step outputs that ``cond`` reads to values they can take, as
     ``gha_if`` contexts: what a step runs with in whatever way its action is used."""
-    names = sorted(set(re.findall(r"\b(?:inputs\.[\w-]+|steps\.[\w-]+\.outputs\.[\w-]+)", cond)))
+    names = sorted(set(re.findall(r"\b(?:runner\.os|inputs\.[\w-]+|steps\.[\w-]+\.outputs\.[\w-]+)", cond)))
     choices = [("true", "false", "restore", "save", "") if n.startswith("inputs.") else ("", "true", "false")
                for n in names]
+    if "runner.os" in names:
+        choices[names.index("runner.os")] = ("Linux", "macOS")
     out = [{}]
     for name, values in zip(names, choices):
         out = [{**ctx, name: v} for ctx in out for v in values]
@@ -1096,7 +1098,8 @@ class PullRequestCacheTests(unittest.TestCase):
         self.assertNotIn("cache", python.get("with", {}), "setup-python's own cache saves in pull requests too")
         restores = {step["with"]["path"]: step for step in steps if step.get("uses", "").startswith("actions/cache/restore@")}
         saves = {step["with"]["path"]: step for step in steps if step.get("uses", "").startswith("actions/cache/save@")}
-        self.assertEqual(set(restores), {"~/.cache/pip", "~/.cache/ms-playwright", ".cache/fonts", ".cache/film/models"})
+        self.assertEqual(set(restores), {"~/.cache/pip", "~/.cache/ms-playwright", ".cache/fonts",
+                                        ".cache/film/models", "${{ runner.temp }}/tbook-apt/*.deb"})
         self.assertEqual(set(saves), set(restores))
         trusted = ("push", "schedule", "workflow_dispatch")
         pull_requests = ("pull_request", "pull_request_target", "pull_request_review", "pull_request_review_comment")
@@ -1104,7 +1107,8 @@ class PullRequestCacheTests(unittest.TestCase):
             restore = restores[path]
             self.assertEqual(save["with"]["key"], f"${{{{ steps.{restore['id']}.outputs.cache-primary-key }}}}", path)
             inputs = {"inputs.browsers": "true", "inputs.fonts": "true", "steps.films.outputs.install": "true",
-                      "steps.toolchain.outputs.preinstalled": "false"}
+                      "steps.toolchain.outputs.preinstalled": "false", "steps.apt.outputs.image": "ubuntu24-1",
+                      "inputs.cache-read": "auto", "inputs.cache-write": "auto"}
             conds = {name: re.sub(r"hashFiles\([^)]*\)", "'h'", step.get("if", ""))
                      for step, name in ((restore, "restore"), (save, "save"))}
             for name, cond in conds.items():
@@ -1117,6 +1121,14 @@ class PullRequestCacheTests(unittest.TestCase):
                 for event in pull_requests:
                     self.assertFalse(gha_if(cond, event=event, ref="refs/pull/7/merge", context=context),
                                      f"{path}: {name} on {event}")
+            # New explicit gates may only tighten the default event policy.
+            for key in ("inputs.cache-read", "inputs.cache-write"):
+                for name, cond in conds.items():
+                    if key == "inputs.cache-read" or name == "save":
+                        context = {**inputs, key: "false", f"steps.{restore['id']}.outputs.cache-hit": ""}
+                        for event in trusted + pull_requests:
+                            self.assertFalse(gha_if(cond, event=event, ref="refs/heads/main", context=context),
+                                             f"{path}: {name} disabled by {key} on {event}")
             for key in ("inputs.browsers", "inputs.fonts", "steps.films.outputs.install"):
                 if key in conds["restore"]:
                     off = {**inputs, key: "false"}
@@ -1206,7 +1218,7 @@ class PullRequestCacheTests(unittest.TestCase):
                 elif re.match(r"actions/setup-\w+@", uses) and "cache" in step["with"]:
                     self.assertTrue(uses.startswith("actions/setup-node@"), f"{action}: {uses} caches")
                     self.assertEqual(step["with"]["cache"], "npm", action)
-        self.assertEqual(action_caches, 2 * 4 + 3, "pip, Chromium, fonts, film models; build and film caches")
+        self.assertEqual(action_caches, 2 * 5 + 3, "APT, pip, Chromium, fonts, film models; build and film caches")
 
     def test_lean_verify_caches_outside_pull_requests(self):
         """lean-verify.yml restores and saves its pip and Lake caches (built .olean files, which the axiom check
@@ -1481,6 +1493,49 @@ class BuildCacheWorkflowTests(unittest.TestCase):
         self.assertLess(build, commands.index("PYTHONPATH=tools python -m unittest discover -s tools/tests"))
         self.assertLess(build, commands.index("node tools/node/viz-test.mjs --full"))
 
+    def test_pr_toolchain_uses_a_published_digest_and_falls_back_for_missing_inputs(self):
+        jobs = workflow_jobs(self.WORKFLOWS / "ci.yml")
+        resolver = next(step for step in jobs["plan"] if step.get("id") == "pr-toolchain")
+        selected = {"steps.plan.outputs.browser": "false", "steps.plan.outputs.build": "false",
+                    "steps.plan.outputs.stills": "true"}
+        self.assertTrue(gha_if(resolver["if"], event="pull_request", ref="refs/pull/21/merge", context=selected))
+        self.assertFalse(gha_if(resolver["if"], event="push", ref="refs/heads/main", context=selected))
+        pages = workflow_jobs(self.WORKFLOWS / "pages.yml")
+        film_resolver = next(step for step in pages["plan"] if step.get("id") == "film-toolchain")
+        self.assertEqual(film_resolver["if"], "steps.plan.outputs.films == 'true'")
+        command = "bash tools/ci/resolve-toolchain.sh"
+        self.assertEqual(resolver["run"].strip(), command)
+        self.assertEqual(film_resolver["run"].strip(), command)
+        self.assertIn("    container: ${{ fromJSON(needs.plan.outputs.film_toolchain || 'null') }}",
+                      (self.WORKFLOWS / "pages.yml").read_text())
+        script = (self.WORKFLOWS.parents[1] / "tools/ci/resolve-toolchain.sh").read_text()
+        image = "ghcr.io/the-omega-institute/trureturing-books-toolchain"
+        key = "b" * 64
+        digest = "sha256:" + "a" * 64
+        mocks = """
+python3() { [[ "$*" == 'tools/container/prepare.py --image-key' ]] && echo "$KEY"; }
+docker() {
+    [[ "$*" == "buildx imagetools inspect $IMAGE:inputs-$KEY" ]] || exit 44
+    [[ "$CASE" != missing ]] || return 1
+    printf 'Name: %s\nDigest: %s\n' "$IMAGE" "$DIGEST"
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            for case, value, ok in [("published", digest, True), ("missing", "", True), ("invalid", "bad", False)]:
+                with self.subTest(case=case):
+                    output.write_text("")
+                    result = subprocess.run(["bash", "-eu", "-c", mocks + script], capture_output=True,
+                                            env=dict(os.environ, GITHUB_OUTPUT=str(output), IMAGE=image, KEY=key,
+                                                     DIGEST=value, CASE=case))
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    if case == "published":
+                        name, payload = output.read_text().strip().split("=", 1)
+                        self.assertEqual(name, "container")
+                        self.assertEqual(json.loads(payload)["image"], f"{image}@{digest}")
+                    else:
+                        self.assertEqual(output.read_text(), "")
+
     def test_pdf_and_epub_jobs_see_the_same_system_fonts(self):
         """PDF and EPUB keys include the font families Typst finds on the system, so every job that builds them
         installs one font set: fonts 'true', which also covers the fonts Playwright's --with-deps adds in the
@@ -1506,16 +1561,19 @@ class BuildCacheWorkflowTests(unittest.TestCase):
         text = (GITHUB_DIR / "actions" / "setup" / "action.yml").read_text(encoding="utf-8")
         block = re.search(r'if \[ "\$FONTS" = "true" \]; then\n(.*?)\n\s*fi\n', text, re.S).group(1)
         listed = set(re.findall(r"\b(x?fonts-[\w.-]+)", block))
-        deps = GITHUB_DIR.parent / "node_modules" / "playwright-core" / "lib" / "server" / "registry" / "nativeDeps.js"
-        if not deps.is_file():
+        package = GITHUB_DIR.parent / "node_modules" / "playwright-core"
+        if not package.exists():
             self.skipTest("node_modules/playwright-core is not installed")
-        r = subprocess.run(["node", "-e", "const d=require(process.argv[1]).deps['ubuntu24.04-x64'];"
-                            "console.log([...d.tools,...d.chromium].filter(p=>/^x?fonts-/.test(p)).join(' '))",
-                            str(deps)], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        playwright = set(r.stdout.split())
+        bundle = (package / "lib" / "coreBundle.js").read_text(encoding="utf-8")
+        groups = re.search(
+            r'"ubuntu24\.04-x64":\s*\{\s*tools:\s*(\[[^\]]*\]),\s*chromium:\s*(\[[^\]]*\])',
+            bundle,
+        )
+        self.assertIsNotNone(groups, "Playwright Ubuntu 24.04 tools/chromium dependency table changed")
+        packages = json.loads(groups[1]) + json.loads(groups[2])
+        playwright = {name for name in packages if name.startswith(("fonts-", "xfonts-"))}
         self.assertTrue(playwright)
-        self.assertLessEqual(playwright, listed, "fonts 'true' installs every font Playwright's --with-deps adds")
+        self.assertFalse(playwright - listed, f"Missing Playwright fonts in setup: {sorted(playwright - listed)}")
 
     def test_chromium_install_is_bounded_and_cleans_up_on_linux(self):
         install = next(step["run"] for step in action_steps("setup")
@@ -1525,7 +1583,7 @@ class BuildCacheWorkflowTests(unittest.TestCase):
 sudo() {
     case "$1" in
         mktemp) mktemp ./apt-XXXXXXXX ;;
-        tee) [[ "$2" == ./apt-* ]] && tee "$2" ;;
+        tee) [[ "${@: -1}" == ./apt-* ]] && tee "${@:2}" ;;
         rm) [[ "$4" == ./apt-* ]] && rm -- "$4" ;;
         *) return 1 ;;
     esac
@@ -1540,6 +1598,10 @@ npx() {
     [[ "$*" == "playwright install --with-deps chromium" ]]
     touch ran-playwright
     if [[ "$RUNNER_OS" == Linux ]]; then
+        if [[ -n "$APT_ARCHIVES" ]]; then
+            grep -Fxq "Dir::Cache::archives \"$APT_ARCHIVES\";" apt-* || return 1
+            grep -Fxq 'Binary::apt-get::APT::Keep-Downloaded-Packages "true";' apt-* || return 1
+        fi
         grep -Fxq 'Acquire::Retries "2";' apt-*
         grep -Fxq 'Acquire::http::Timeout "30";' apt-*
         grep -Fxq 'Acquire::https::Timeout "30";' apt-*
@@ -1550,21 +1612,35 @@ npx() {
         for runner_os, code in (("Linux", 0), ("Linux", 1), ("Linux", 124), ("macOS", 0), ("macOS", 1)):
             with self.subTest(runner_os=runner_os, code=code), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                result = run_bash(stand_ins + install, root, {"RUNNER_OS": runner_os, "INSTALL_RESULT": str(code)})
+                result = run_bash(stand_ins + install, root, {"RUNNER_OS": runner_os, "INSTALL_RESULT": str(code),
+                                                             "APT_ARCHIVES": str(root / "archives") if code == 0 else ""})
                 self.assertEqual(result.returncode, code, result.stderr)
                 self.assertTrue((root / "ran-playwright").exists())
                 self.assertEqual((root / "used-timeout").exists(), runner_os == "Linux")
                 self.assertEqual(list(root.glob("apt-*")), [])
 
     def test_system_package_installation_has_apt_deadlines(self):
-        install = next(step["run"] for step in action_steps("setup")
-                       if step.get("name") == "Install system fonts and ffmpeg")
+        steps = action_steps("setup")
+        chromium = next(s for s in steps if s.get("name") == "Install Chromium for Playwright")
+        packages = next(s for s in steps if s.get("name") == "Install system fonts and ffmpeg")
+        self.assertLess(steps.index(chromium), steps.index(packages))
+        condition = packages["env"]["APT_INDEX_READY"]
+        for system, outcome, ready in (("Linux", "success", True), ("Linux", "skipped", False),
+                                       ("Linux", "failure", False), ("macOS", "success", False)):
+            context = {"runner.os": system, f"steps.{chromium['id']}.outcome": outcome}
+            self.assertEqual(gha_if(condition, event="push", ref="refs/heads/main", context=context), ready)
+        install = packages["run"]
         stand_ins = r"""
 sudo() {
     [[ "$1 $2 $3 $4" == "timeout --kill-after=15s 8m apt-get" ]]
     shift 4
     [[ "$1 $2 $3 $4 $5 $6" == "-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30" ]]
     shift 6
+    if [[ -n "$APT_ARCHIVES" ]]; then
+        [[ "$1" == "-o" && "$2" == "Dir::Cache::archives=$APT_ARCHIVES" ]] || return 1
+        [[ "$3 $4" == "-o APT::Keep-Downloaded-Packages=true" ]] || return 1
+        shift 4
+    fi
     printf '%s\n' "$*" >> apt-calls
     if [[ "$1" == "$FAIL_PHASE" ]]; then
         return 124
@@ -1574,18 +1650,21 @@ fc-cache() {
     [[ "$*" == "-f" ]] && touch refreshed-fonts
 }
 """
-        for phase in ("", "update", "install"):
-            with self.subTest(failing_phase=phase), tempfile.TemporaryDirectory() as directory:
+        for ready, phase in ((False, ""), (False, "update"), (False, "install"), (True, ""), (True, "install")):
+            with self.subTest(index_ready=ready, failing_phase=phase), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                result = run_bash(stand_ins + install, root, {"FONTS": "true", "FILMS": "true", "FAIL_PHASE": phase})
+                result = run_bash(stand_ins + install, root, {"FONTS": "true", "FILMS": "true", "FAIL_PHASE": phase,
+                                                              "APT_ARCHIVES": str(root / "archives") if not phase else "",
+                                                              "APT_INDEX_READY": str(ready).lower()})
                 self.assertEqual(result.returncode, 124 if phase else 0, result.stderr)
                 calls = (root / "apt-calls").read_text().splitlines()
-                self.assertEqual(calls[0], "update -qq")
-                self.assertEqual(len(calls), 1 if phase == "update" else 2)
+                expected = [] if ready else ["update"]
                 if phase != "update":
-                    self.assertTrue(calls[1].startswith("install -y -qq --no-install-recommends "))
-                    self.assertIn("fonts-noto-cjk", calls[1].split())
-                    self.assertIn("ffmpeg", calls[1].split())
+                    expected.append("install")
+                    self.assertTrue(calls[-1].startswith("install -y -qq --no-install-recommends "))
+                    self.assertIn("fonts-noto-cjk", calls[-1].split())
+                    self.assertIn("ffmpeg", calls[-1].split())
+                self.assertEqual([call.split()[0] for call in calls], expected)
                 self.assertEqual((root / "refreshed-fonts").exists(), not phase)
 
     def test_films_render_once_per_change(self):

@@ -106,7 +106,7 @@ fn verify_boundary() {
     // Run the real test modules only after comparing their live inputs with
     // the bytes read by this compilation. The native dep-info binds these
     // same inputs to the fixed candidate.
-    let sources: [(&str, &[u8]); 7] = [
+    let sources: [(&str, &[u8]); 9] = [
         (PROJECTION, include_bytes!("../../tools/tbook/publication_boundary.py")),
         (PRODUCER, include_bytes!("../../tools/tbook/site.py")),
         (SITE_TEST, include_bytes!("../../tools/tests/test_site.py")),
@@ -114,6 +114,8 @@ fn verify_boundary() {
         ("tools/tbook/config.py", include_bytes!("../../tools/tbook/config.py")),
         ("theme/site/site.js", include_bytes!("../../theme/site/site.js")),
         ("tools/tests/test_core.py", include_bytes!("../../tools/tests/test_core.py")),
+        ("tools/tbook/html.py", include_bytes!("../../tools/tbook/html.py")),
+        ("theme/mdbook/tr-book.js", include_bytes!("../../theme/mdbook/tr-book.js")),
     ];
     for (path, bytes) in sources {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), bytes, "{path} differs from the compiled input");
@@ -121,7 +123,9 @@ fn verify_boundary() {
     let expected = python_projection();
     assert_eq!(expected.as_bytes(), sources[0].1, "{PROJECTION} differs from its verified projection");
 
-    let interpreter = if std::path::Path::new(".venv/bin/python").is_file() {
+    let interpreter = if cfg!(target_os = "macos") {
+        "python3"
+    } else if std::path::Path::new(".venv/bin/python").is_file() {
         ".venv/bin/python"
     } else {
         "python3"
@@ -140,6 +144,7 @@ fn verify_boundary() {
             "test_site.SiteBuildTest.test_language_routes_do_not_overwrite_a_book_with_the_same_slug",
             "test_site.SiteBuildTest.test_casefolded_configured_slug_reserves_the_language_route",
             "test_site.SiteBuildTest.test_single_language_site_has_no_localized_catalogues",
+            "test_site.SiteBuildTest.test_reader_language_links_use_relative_chapter_paths",
             "test_template.NoBooksTests.test_empty_library_discards_the_host_lock",
             "test_site.SiteBuildTest.test_post_build_receives_catalogue_digests_before_changes",
             "test_site.SiteBuildTest.test_only_rebuilds_media",

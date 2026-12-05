@@ -15,7 +15,7 @@
 # of it is installed when no book has a film (books/*/films/*/film.json; books that site.toml [books].hide
 # hides do not count): there is nothing to render.
 #
-# Caches. The pip cache, Playwright's Chromium, the fetched fonts and the film models are restored and
+# Caches. The APT archives, pip cache, Playwright Chromium, fetched fonts and film models are restored and
 # saved only outside pull-request events (pull_request, pull_request_target, pull_request_review…); a pull
 # request's runs download them from PyPI, the Playwright CDN and GitHub. Not saving is not enough:
 # a pull request's runs execute its own copy of this file, so one push can drop the save gate and
@@ -27,6 +27,9 @@
 # a tarball from it only under the sha512 integrity that package-lock.json records, and refetches
 # one whose bytes do not match, so a planted entry is ignored, never installed
 # (tools/tests/test_verification.py: test_npm_cache_is_checked_against_the_lockfile).
+# cache-read/cache-write accept auto or false only. A caller handling untrusted
+# source on workflow_dispatch must disable both; npm's indivisible restore/post-save
+# integration is disabled when either gate is false. Defaults preserve the gates above.
 name: tbook setup
 description: Python, Node, mdBook, fonts and (optionally) Chromium for building trureturing books.
 
@@ -51,10 +54,29 @@ inputs:
     description: Python version for ./tbook (>= 3.11).
     required: false
     default: '3.12'
+  cache-read:
+    description: 'auto preserves existing restore policy; false disables cache restores.'
+    default: 'auto'
+  cache-write:
+    description: 'auto preserves existing save policy; false disables cache saves.'
+    default: 'auto'
 
 runs:
   using: composite
   steps:
+    - name: Check cache policy inputs
+      shell: bash
+      env:
+        CACHE_READ: ${{ inputs.cache-read }}
+        CACHE_WRITE: ${{ inputs.cache-write }}
+      run: |
+        for value in "$CACHE_READ" "$CACHE_WRITE"; do
+          case "$value" in
+            auto|false) ;;
+            *) echo '::error::cache-read/cache-write accept only auto or false'; exit 1 ;;
+          esac
+        done
+
     - name: Check the inputs
       if: inputs.films == 'true' && inputs.browsers != 'true'
       shell: bash
@@ -93,6 +115,13 @@ runs:
         if [ -n "${TBOOK_TOOLCHAIN:-}" ]; then
           python -c 'import os, sys; actual = sys.version.split()[0]; wanted = os.environ["REQUESTED_PYTHON"]; assert actual == wanted or actual.startswith(wanted + "."), "Container Python does not match python-version"'
           python "$TBOOK_TOOLCHAIN/container/prepare.py"
+          # checkout trusts the bind mount only during its own action.
+          config_index=${GIT_CONFIG_COUNT:-0}
+          {
+            echo "GIT_CONFIG_KEY_${config_index}=safe.directory"
+            echo "GIT_CONFIG_VALUE_${config_index}=$(pwd -P)"
+            echo "GIT_CONFIG_COUNT=$((config_index + 1))"
+          } >> "$GITHUB_ENV"
           echo "preinstalled=true" >> "$GITHUB_OUTPUT"
         else
           echo "preinstalled=false" >> "$GITHUB_OUTPUT"
@@ -106,7 +135,7 @@ runs:
 
     - name: Restore the pip cache
       id: pip-cache
-      if: steps.toolchain.outputs.preinstalled != 'true' && (!startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (!startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/restore@v6
       with:
         path: ~/.cache/pip
@@ -125,19 +154,27 @@ runs:
         fi
 
     - name: Save the pip cache
-      if: steps.toolchain.outputs.preinstalled != 'true' && (steps.pip-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-write != 'false' && inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (steps.pip-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/save@v6
       with:
         path: ~/.cache/pip
         key: ${{ steps.pip-cache.outputs.cache-primary-key }}
 
     - name: Set up Node
-      if: steps.toolchain.outputs.preinstalled != 'true'
+      if: steps.toolchain.outputs.preinstalled != 'true' && inputs.cache-read != 'false' && inputs.cache-write != 'false'
       uses: actions/setup-node@v7
       with:
         node-version: '22'
         cache: npm
+        package-manager-cache: false
         cache-dependency-path: package-lock.json
+
+    - name: Set up Node without shared caching
+      if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.cache-read == 'false' || inputs.cache-write == 'false')
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        package-manager-cache: false
 
     - name: Install Node packages
       if: steps.toolchain.outputs.preinstalled != 'true'
@@ -149,15 +186,41 @@ runs:
 
     - name: Restore Playwright browsers
       id: browsers-cache
-      if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true' && !startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true' && !startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/restore@v6
       with:
         path: ~/.cache/ms-playwright
         key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
 
+    - name: Select the native Ubuntu package cache
+      id: apt
+      if: >-
+        inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && runner.os == 'Linux' &&
+        !startsWith(github.event_name, 'pull_request') &&
+        (inputs.browsers == 'true' || inputs.fonts == 'true' || steps.films.outputs.install == 'true')
+      shell: bash
+      run: |
+        # The runner image determines which dependencies apt still needs to fetch.
+        if [[ -n "${ImageOS:-}" && -n "${ImageVersion:-}" ]]; then
+          mkdir -p "$RUNNER_TEMP/tbook-apt"
+          echo "archives=$RUNNER_TEMP/tbook-apt" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Restore native Ubuntu packages
+      id: apt-cache
+      if: inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && steps.apt.outputs.image != '' && !startsWith(github.event_name, 'pull_request')
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/tbook-apt/*.deb
+        key: apt-${{ steps.apt.outputs.image }}-${{ runner.arch }}-b${{ inputs.browsers }}-f${{ inputs.fonts }}-m${{ steps.films.outputs.install }}-${{ hashFiles('.github/actions/setup/action.yml', 'package-lock.json') }}
+
     - name: Install Chromium for Playwright
+      id: chromium
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true')
       shell: bash
+      env:
+        APT_ARCHIVES: ${{ steps.apt.outputs.archives }}
       run: |
         if [[ "$RUNNER_OS" != Linux ]]; then
           npx playwright install --with-deps chromium
@@ -173,10 +236,13 @@ runs:
         Acquire::http::Timeout "30";
         Acquire::https::Timeout "30";
         APT_CONFIG
+        if [[ -n "$APT_ARCHIVES" ]]; then
+          printf 'Dir::Cache::archives "%s";\nBinary::apt-get::APT::Keep-Downloaded-Packages "true";\n' "$APT_ARCHIVES" | sudo tee -a "$apt_config" >/dev/null
+        fi
         timeout --kill-after=15s 8m npx playwright install --with-deps chromium
 
     - name: Save Playwright browsers
-      if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true' && steps.browsers-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-write != 'false' && inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (inputs.browsers == 'true' && steps.browsers-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/save@v6
       with:
         path: ~/.cache/ms-playwright
@@ -199,8 +265,10 @@ runs:
       if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' || steps.films.outputs.install == 'true')
       shell: bash
       env:
+        APT_ARCHIVES: ${{ steps.apt.outputs.archives }}
         FONTS: ${{ inputs.fonts }}
         FILMS: ${{ steps.films.outputs.install }}
+        APT_INDEX_READY: ${{ runner.os == 'Linux' && steps.chromium.outcome == 'success' }}
       run: |
         packages=()
         if [ "$FONTS" = "true" ]; then
@@ -216,14 +284,28 @@ runs:
           packages+=(ffmpeg fonts-dejavu-core fonts-freefont-ttf)
         fi
         apt_options=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-        # Run the deadline with the same privileges as apt and its helpers.
-        sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
+        if [[ -n "$APT_ARCHIVES" ]]; then
+          apt_options+=(-o "Dir::Cache::archives=$APT_ARCHIVES" -o APT::Keep-Downloaded-Packages=true)
+        fi
+        # On Linux, Playwright's --with-deps has already refreshed the package lists.
+        if [[ "$APT_INDEX_READY" != true ]]; then
+          sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" update -qq
+        fi
         sudo timeout --kill-after=15s 8m apt-get "${apt_options[@]}" install -y -qq --no-install-recommends "${packages[@]}"
         fc-cache -f >/dev/null
 
+    - name: Save native Ubuntu packages
+      if: >-
+        inputs.cache-write != 'false' && inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && steps.apt.outputs.image != '' &&
+        steps.apt-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request')
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ runner.temp }}/tbook-apt/*.deb
+        key: ${{ steps.apt-cache.outputs.cache-primary-key }}
+
     - name: Restore fetched fonts
       id: fonts-cache
-      if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' && hashFiles('tools/fetch-fonts.sh') != '' && !startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' && hashFiles('tools/fetch-fonts.sh') != '' && !startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/restore@v6
       with:
         path: .cache/fonts
@@ -237,7 +319,7 @@ runs:
         bash tools/fetch-fonts.sh || echo "::warning title=Fonts::tools/fetch-fonts.sh failed; PDFs fall back to system fonts"
 
     - name: Save fetched fonts
-      if: steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' && hashFiles('tools/fetch-fonts.sh') != '' && steps.fonts-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-write != 'false' && inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (inputs.fonts == 'true' && hashFiles('tools/fetch-fonts.sh') != '' && steps.fonts-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/save@v6
       with:
         path: .cache/fonts
@@ -245,7 +327,7 @@ runs:
 
     - name: Restore the film models
       id: film-models-cache
-      if: steps.toolchain.outputs.preinstalled != 'true' && (steps.films.outputs.install == 'true' && !startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (steps.films.outputs.install == 'true' && !startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/restore@v6
       with:
         path: .cache/film/models
@@ -260,7 +342,7 @@ runs:
       run: bash theme/film/setup.sh
 
     - name: Save the film models
-      if: steps.toolchain.outputs.preinstalled != 'true' && (steps.films.outputs.install == 'true' && steps.film-models-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
+      if: inputs.cache-write != 'false' && inputs.cache-read != 'false' && steps.toolchain.outputs.preinstalled != 'true' && (steps.films.outputs.install == 'true' && steps.film-models-cache.outputs.cache-hit != 'true' && !startsWith(github.event_name, 'pull_request'))
       uses: actions/cache/save@v6
       with:
         path: .cache/film/models
