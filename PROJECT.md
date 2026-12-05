@@ -22,7 +22,7 @@ For Lean formalization, proofs, disproofs and proof repair, read and apply the t
 | Admit or revise a proposition | Use the topic maintainer’s target workflow. Record the original source, exact statement, assumptions and Mathesis admission evidence. [Proposition worksheet](lean/PROPOSITION.md) |
 | Prove or disprove an admitted proposition | Check existing issues and PRs before extended work. Coordinate overlapping proof approaches in the existing issue. Fork the topic repository and submit a PR from its protected default branch with the target’s solution and allowed Lean helpers. Report the target, direction, checks and original Mathesis receipt when available. [Proof submission](lean/PROOF_SUBMISSION.md) |
 
-The first verified proof PR merged by the portal App assigns topic maintainership by the PR author’s GitHub user ID. Later proof updates come from that maintainer and require a fresh receipt. The template itself uses its ordinary contribution checks. [Topic merge rules](#merge-rules-for-proof-prs)
+The portal automatically merges eligible proof and disproof PRs after CI passes. Once the first one lands, its author and contributors with write access to the topic repository can submit updates. The template itself uses its ordinary contribution checks. [Topic merge rules](#merge-rules-for-proof-prs)
 
 ### Content contribution terms
 
@@ -40,9 +40,9 @@ The topic's `.github/workflows/paper-proof.yml` runs from the protected default 
 
 For a Lean4Human topic, keep two active GitHub rulesets on `main`. **Lean4Human proof-only main** requires merge commits through pull requests and the strict **Lean4Human proof-only merge** status from the portal App. Its bypass list is empty. **Lean4Human App-only topic merges** restricts updates to `main` and grants the portal App bypass only for pull request merges.
 
-A portal publishing administrator sends `POST /api/v1/admin/problems/{problemId}/proof-attempts/{run}/{attempt}/merge` with an empty body to merge the PR bound to an archived proof run. The App checks the PR against the archived receipt and the current protected base. The response returns `mergeCommitSha` after GitHub confirms both parents and the verified tree on `main`. [Portal merge procedure](https://github.com/the-omega-institute/lean4human/issues/88)
+The portal automatically submits the merge after it verifies the Lean receipt and checks the current PR, base, head and tree. It confirms the landed commit through GitHub. A publishing administrator can reconcile an archived run by sending an empty POST to `/api/v1/admin/problems/{problemId}/proof-attempts/{run}/{attempt}/merge`. The response includes the confirmed `mergeCommitSha`. [Portal merge procedure](https://github.com/the-omega-institute/lean4human/issues/133)
 
-The first verified proof PR merged into protected `main` makes its author the topic maintainer, identified by GitHub’s numeric user ID. After that merge, the App accepts proof updates only from the maintainer. Start each update from current protected `main` and change `lean/proofs/<id>/Solution.lean` or Lean helper modules under `lean/proofs/<id>/Modules/`. The workflow reruns Lean against the same admitted proposition. The replacement proof needs its own original receipt. A workflow run that only elaborates the target yields no proof receipt. [Proof gate registration](lean/engineering/proof-gate.json)
+The first verified proof or disproof PR merged into protected `main` makes its author the topic maintainer, identified by GitHub’s numeric user ID. After that merge, the App accepts updates from the first author or someone with write, maintain or admin access to the topic repository. It closes other authors’ existing, new and reopened PRs targeting `main`. Start each update from current protected `main` and change `lean/proofs/<id>/Solution.lean` or Lean helper modules under `lean/proofs/<id>/Modules/`. The workflow reruns Lean against the same admitted proposition. The replacement proof needs its own original receipt. A workflow run that only elaborates the target yields no proof receipt. [Proof gate registration](lean/engineering/proof-gate.json)
 
 The protected registry sets `allow_solution_updates` for Lean4Human topics. New repositories get that setting and the pinned proof and publication workflows from this template. For an existing topic, keep the App's required status enabled throughout migration. The older checker rejects the new registry field. Update the checker pin and both matching workflows before enabling `allow_solution_updates` in the protected registry. Each migration PR needs the portal App's required status. Retain the existing target, toolchain and original receipt links. Verify the workflow on the landed `main`.
 
@@ -127,7 +127,7 @@ For Lean4Human topics, the proof merge rule takes effect after the proposition i
 | 准入或修订命题 | 走题仓维护者的目标准入流程，登记原文、精确陈述、假设和 Mathesis 准入证据。[命题准备指南](lean/PROPOSITION.md) |
 | 证明或否证已准入命题 | 开展长推理前先查现有 Issue 和 PR。范围重叠时在原 Issue 分工。Fork 题仓，从受保护的默认分支创建工作分支，向题仓提交只含本题解答及允许的 Lean 辅助文件的 PR。注明目标、证明方向、实际检查及已取得的 Mathesis 原始回执。[解答提交指南](lean/PROOF_SUBMISSION.md) |
 
-门户 App 合入首个通过验证的证明 PR 后，按作者的 GitHub 数字 ID 确认题仓维护者。后续证明由该维护者更新，每次更新需取得新回执。模板仓自身沿用普通贡献检查。[题仓合并规则](#命题-pr-的合并规则)
+门户 App 自动合入通过 CI 且符合合并条件的证明或否证 PR。首个 PR 合入后，首证作者和对题仓有写权限的贡献者可以提交更新。模板仓自身沿用普通贡献检查。[题仓合并规则](#命题-pr-的合并规则)
 
 #### 内容共创协议
 
@@ -143,9 +143,9 @@ Lean4Human 门户直接使用本模板的 `main` 生成新题仓，并核对新�
 
 Lean4Human 题仓在 `main` 上启用两条 GitHub 规则集。**Lean4Human proof-only main** 要求通过 PR 生成合并提交，启用严格检查，并要求门户 App 签发 **Lean4Human proof-only merge** 状态。这条规则的绕过名单为空。**Lean4Human App-only topic merges** 限定 `main` 的更新权限，仅允许门户 App 在合并 PR 时绕过更新限制。
 
-门户发布管理员使用空请求体调用 `POST /api/v1/admin/problems/{problemId}/proof-attempts/{run}/{attempt}/merge`，合并已归档证明运行对应的 PR。App 用存档回执和当前受保护基线复核这个 PR。GitHub 确认落地提交的两个父提交和受验文件树后，接口返回 `mergeCommitSha`。[门户合并流程](https://github.com/the-omega-institute/lean4human/issues/88)
+门户核验 Lean 回执，确认 PR、基线、提交和待合并的文件树后，自动发起合并，再从 GitHub 核实落地提交。发布管理员可使用空请求体调用 `POST /api/v1/admin/problems/{problemId}/proof-attempts/{run}/{attempt}/merge` 核对已归档运行的合并结果。接口返回经确认的 `mergeCommitSha`。[门户合并流程](https://github.com/the-omega-institute/lean4human/issues/133)
 
-首个通过验证并合入受保护 `main` 的证明 PR 决定题仓维护者。门户以该 PR 作者的 GitHub 数字 ID 为准。之后，门户只受理该维护者提交的证明更新。每次从当前受保护的 `main` 开始，可更新本题的 `lean/proofs/<id>/Solution.lean` 或 `lean/proofs/<id>/Modules/` 下的 Lean 辅助文件。工作流会用 Lean 重验同一个已准入命题，并为这次更新保存原始回执。仅执行命题演绎的运行不会产生证明回执。[证明准入登记](lean/engineering/proof-gate.json)
+首个通过验证并合入受保护 `main` 的证明或否证 PR 决定题仓维护者。门户以该 PR 作者的 GitHub 数字 ID 为准。此后，首证作者或对题仓有 `write`、`maintain`、`admin` 权限的用户可以提交更新。门户关闭其他作者指向 `main` 的在途、新开和重开 PR。每次从当前受保护的 `main` 开始，可更新本题的 `lean/proofs/<id>/Solution.lean` 或 `lean/proofs/<id>/Modules/` 下的 Lean 辅助文件。工作流会用 Lean 重验同一个已准入命题，并为这次更新保存原始回执。仅执行命题演绎的运行不会产生证明回执。[证明准入登记](lean/engineering/proof-gate.json)
 
 Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新题仓从本模板取得该设置及固定的证明与发布工作流。现有题仓迁移时始终保留 App 必需状态。旧检查器拒绝新的登记字段，所以要先升级检查器版本及匹配的两份工作流，再在受保护的登记表启用 `allow_solution_updates`。每次迁移 PR 都需要门户 App 签发必需状态。保留已有命题、工具链及历史回执链接，在落地后的 `main` 核验工作流。
 
