@@ -57,8 +57,8 @@ per PR, including all helpers needed by the proof. Do not leave `sorry`, proof
 holes or new axioms. Keep source, target, registry, dependencies and workflow
 policy fixed. Changes to those require the owner's separate maintenance route.
 
-Review the diff, stage only the intended proof files, then push your branch and
-open a PR against the paper's registered default branch:
+Enable Actions in your fork. Review the diff, stage the intended proof files and
+push your branch:
 
 ```sh
 git diff -- lean/proofs/TARGET_ID/
@@ -69,6 +69,19 @@ git diff --cached
 git commit -m "feat(proof): prove TARGET_ID"
 git push -u origin HEAD
 ```
+
+Open **Paper target contribution** in your fork’s Actions tab. Choose the run
+for the branch and commit you pushed and open its **Fork proof precheck** job. If you enabled Actions after the push, select
+**Run workflow** and choose that branch. Read the failed Lean step to fix a
+rejected solution, then push the correction. Once the precheck succeeds, open
+a PR against the topic’s registered default branch.
+
+If you opened a PR before the precheck finished, keep working in that PR. When
+the current commit passes, mark the draft **Ready for review**, or paste the
+successful fork run URL into the description of an open PR and save it. The
+topic checks GitHub’s result for the current commit and starts its own proof
+verification. If the topic’s base has advanced, sync your branch with the
+upstream default branch, then push and check the new run.
 
 Use the commit summary as the PR title. For a disproof, use
 `feat(proof): disprove TARGET_ID`. Keep the title within 100 characters by shortening the
