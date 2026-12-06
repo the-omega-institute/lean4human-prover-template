@@ -1,29 +1,29 @@
-## 问题与结果
+## Problem and expected result
 
-<!-- 说明具体问题，以及合入后会出现的行为或内容变化。标题：type(scope): 摘要。 -->
+<!-- Describe the problem and what will change after merge. Use the title format type(scope): summary. -->
 
-## 改动范围
+## Scope
 
-<!-- 列出受影响的工具、书籍、章节、语言或媒体；注明托管文件的上游归属。 -->
+<!-- List the affected tools, books, chapters, languages or media. Identify the upstream owner of any managed files. -->
 
-## 关联事项
+## Related work
 
-<!-- 本仓库：Closes #123。跨仓库：Refs 完整 URL。没有 Issue 时说明原因。 -->
+<!-- Use Closes #123 for an issue in this repository or Refs with the full URL for work elsewhere. If there is no issue, explain why. -->
 
-## 验证
+## Verification
 
-<!-- 写实际命令和结果。先 ./tbook test --list，再运行所选测试；补充受影响的结构检查与构建。只改正文文字时写 ./tbook check 的结果，并注明所选测试由 CI 执行。 -->
+<!-- Report the commands you ran and their results. Preview the scope with ./tbook test --list, run the selected tests, and add any affected structure checks or builds. For chapter text-only changes, report ./tbook check results and record the selected tests left to CI. -->
 
-## 证明 PR 的内容授权 · Content license for proof PRs
+## Content license for proof PRs
 
-<!-- 证明 PR 由提交人勾选声明，纳入第三方材料时写明来源及许可。Complete the declaration as the proof PR author and list the source and license of any incorporated third-party material. -->
+<!-- Complete the declaration as the proof PR author and list the source and license of any incorporated third-party material. -->
 
-- [ ] 我有权并同意以 CC BY 4.0 授权本证明 PR 中的原创贡献，且已注明纳入的第三方材料及其许可。 / I have the rights to license my original contributions in this proof PR under CC BY 4.0. I grant that license and have identified any incorporated third-party material and its license.
+- [ ] I have the rights to license my original contributions in this proof PR under CC BY 4.0. I grant that license and have identified any incorporated third-party material and its license.
 
-协议见题仓默认分支的 `PROJECT.md`。 See the content contribution terms in `PROJECT.md` on the topic’s default branch.
+See the content contribution terms in `PROJECT.md` on the topic’s default branch.
 
-## 迁移与后续工作
+## Migration and follow-up
 
-<!-- 填写迁移方法、上下游同步状态或尚待完成的检查；没有时填写“无”。 -->
+<!-- Describe migration steps, upstream or downstream updates, and any pending checks. If none apply, write "None". -->
 
-书库贡献规范见仓库根目录的 `CONTRIBUTING.md`。[Chrono Harness 协作规范](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
+[Book contribution guidelines](../CONTRIBUTING.md) · [Chrono Harness contribution guidelines](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)

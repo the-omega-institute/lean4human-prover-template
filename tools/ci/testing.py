@@ -5,6 +5,7 @@ import ast
 import fnmatch
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
@@ -81,7 +82,7 @@ RESOURCE_INPUTS = {
 }
 
 
-def python_inputs(tree, source):
+def python_inputs(tree, source, *, import_dir=None):
     """Follow repository imports in both production code and reusable test fixtures."""
     if not hasattr(tree, "_python_edges"):
         tree._python_edges = {}
@@ -91,8 +92,9 @@ def python_inputs(tree, source):
         if p in seen or p not in tree.files or not p.endswith(".py"):
             continue
         seen.add(p)
-        if p in tree._python_edges:
-            pending.extend(tree._python_edges[p] - seen)
+        cache_key = (p, import_dir)
+        if cache_key in tree._python_edges:
+            pending.extend(tree._python_edges[cache_key] - seen)
             continue
         edges = set()
         parsed = ast.parse(tree.read(p), filename=p)
@@ -106,11 +108,12 @@ def python_inputs(tree, source):
                 base = "/".join(x for x in (prefix, (node.module or "").replace(".", "/")) if x)
                 modules = [base, *(base + "/" + a.name for a in node.names)]
             for module in modules:
-                for stem in (module, "tools/" + module, "tools/tests/" + module):
+                roots = ("", "tools/", "tools/tests/") if import_dir is None else (import_dir + "/",)
+                for stem in (root + module for root in roots):
                     for candidate in (stem + ".py", stem + "/__init__.py"):
                         if candidate in tree.files:
                             edges.add(candidate)
-        tree._python_edges[p] = edges
+        tree._python_edges[cache_key] = edges
         pending.extend(edges - seen)
     return seen
 
@@ -233,33 +236,43 @@ def working_changes(root, ref):
     return old, current, changed
 
 
-def pr_browser_matrix(root, base, repo):
-    """Identify the managed PR matrix that owns browsers for this exact native check."""
+def pr_check_owns_tests(root, base, repo):
+    """Report the required publishing Check only for its exact native PR inputs."""
     from ci import plan
-    if os.environ.get("GITHUB_EVENT_NAME") != "pull_request" or os.environ.get("CHRONO_CHECK_SOURCE") != "ci":
-        return None
+    # The publishing matrix verifies Linux. macOS has its own registered runtime.
+    if (not sys.platform.startswith("linux") or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+            or os.environ.get("CHRONO_CHECK_SOURCE") != "ci"):
+        return False
     revision = os.environ.get("CHRONO_WORKFLOW_REVISION")
     event_file = os.environ.get("GITHUB_EVENT_PATH")
     if not revision or not event_file:
-        return None
+        return False
     workflow = ".github/workflows/ci.yml"
     try:
         pr = json.loads(Path(event_file).read_text())["pull_request"]
         policy = json.loads((root / ".chrono-harness/pr-policy.json").read_text())
+        required_checks = policy["required_checks"]
         manifest = template.Manifest.load(root)
         if (pr["base"]["repo"]["full_name"] != repo or os.environ.get("GITHUB_REPOSITORY") != repo
-                or "Check" not in policy["required_checks"] or not manifest or workflow not in manifest.files
+                or not isinstance(required_checks, list) or "Check" not in required_checks
+                or not manifest or workflow not in manifest.files
                 or manifest.files[workflow] != template.file_entry(root / workflow)):
-            return None
+            return False
         parents = plan.git(root, "rev-list", "--parents", "-n", "1", "HEAD").decode().split()
+        # GitHub can report an empty or previous merge_commit_sha in the PR payload.
+        # The CI planner checks the actual merge parents if the target branch advanced.
+        event_base = pr["base"]["sha"]
         if (parents != [revision, base, pr["head"]["sha"]]
-                or pr["merge_commit_sha"] != revision
+                or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", event_base)
+                or (event_base != base and not plan.ancestor(root, event_base, base))
                 or plan.git(root, "diff", "--name-only", base, revision, "--", workflow, ".chrono-harness/pr-policy.json")
                 or plan.git(root, "status", "--porcelain", "-z", "--untracked-files=normal")):
-            return None
+            return False
     except (KeyError, OSError, ValueError, TypeError, template.TemplateError, subprocess.CalledProcessError):
-        return None
-    return revision
+        return False
+    print("Required PR Check owns the selected unit tests, browser regressions, visualization suites and layer "
+          f"manifests for {base}..{revision}. See that Check for execution results.", flush=True)
+    return True
 
 
 def local(args):
@@ -267,17 +280,15 @@ def local(args):
     root = Path(__file__).resolve().parents[2]
     old, current, changed = working_changes(root, args.base)
     repo = template._origin_repo(root)
+    from ci import file_shards
+    if not (args.list or args.full or args.slow) and (
+            pr_check_owns_tests(root, old.sha, repo) or file_shards.owns(root, old.sha, repo)):
+        return 0
     selected = plan.impact(current, old, changed, full=args.full, repo=repo)
     print(json.dumps(dict(paths=changed, **selected), ensure_ascii=False, indent=2), flush=True)
     if args.list:
         return 0
     browser_tests, suites = selected["browser_tests"], selected["suites"]
-    if (browser_tests or suites) and not args.full and not args.slow:
-        matrix = pr_browser_matrix(root, old.sha, repo)
-        if matrix:
-            print(f"PR Check owns {len(browser_tests)} browser selectors and {len(suites)} visualization suites "
-                  f"for {old.sha}..{matrix}. See the CI matrix for their execution results.", flush=True)
-            browser_tests, suites = [], []
     if os.environ.get("CHRONO_CHECK_SOURCE") == "ci":
         # Native file checks run this entry point after resolving the FILEMAP.
         # Python unit fixtures use Node packages too, e.g. KaTeX for HTML tests.
@@ -288,11 +299,6 @@ def local(args):
         if browser:
             subprocess.run(["./node_modules/.bin/playwright", "install", "--with-deps", "chromium"],
                            cwd=root, check=True)
-    if sys.platform == "darwin" and os.environ.pop("TBOOK_MACOS_REGISTERED", None) == "1":
-        import runpy
-        runtime = runpy.run_path(str(root / ".chrono-harness/verification/macos-book-runtime.py"))
-        runtime["verify_selected"](python_tests=selected["unit_tests"], browser_tests=bool(browser_tests),
-                                   node_tests=bool(suites))
     check_layer_manifests(root, selected["layer_manifests"])
     run_tests(selected["unit_tests"])
     run_tests(browser_tests, required=True)
