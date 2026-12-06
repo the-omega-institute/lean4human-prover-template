@@ -158,7 +158,7 @@
             ".chrono-harness/verification/proof-runtime.sh",
             "copier-install",
             "-ec",
-            "stage=$(mktemp -d)\ntrap 'rm -rf -- \"$stage\"' EXIT\n\"${TBOOK_PYTHON:-.venv/bin/python}\" -m venv \"$stage\"\n\"$stage/bin/python\" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r .chrono-harness/verification/copier-requirements.txt\n\"$stage/bin/python\" -B .chrono-harness/verification/check-copier.py"
+            "stage=$(mktemp -d)\ntrap 'rm -rf -- \"$stage\"' EXIT\n\"${TBOOK_PYTHON:-.venv/bin/python}\" -m venv \"$stage\"\n\"$stage/bin/python\" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r .chrono-harness/verification/copier-requirements.txt\n\"$stage/bin/python\" -B lean/engineering/paper_workflows.py\n\"$stage/bin/python\" -B .chrono-harness/verification/check-copier.py"
           ]
         }
       }
