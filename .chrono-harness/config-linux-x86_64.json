@@ -1975,7 +1975,8 @@
       },
       "publication": {
         "tests": [
-          "test:harness-projections"
+          "test:harness-projections",
+          "test:paper-policy-tests"
         ],
         "report_path": ".chrono-harness/state/publication/check.json"
       }
