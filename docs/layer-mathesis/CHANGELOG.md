@@ -2,7 +2,7 @@
 
 ## [0.8.9] - 2026-12-06
 
-- The paper layout recognizes the ignored local tool links installed by host setup. Git-tracked entries still receive the layout checks.
+- The paper layout recognizes the ignored local tool links and evidence directories written by host setup and checks. Git-tracked entries still receive the layout checks.
 - The native fill, layout, tidy, paper release and historical-file restore commands now share their production decisions with strict Verus contracts. The published checker verifies the decision given the observed catalog, inventory, path classification and file digests. The native tests exercise those observations and command side effects.
 
 ## [0.8.8] - 2026-12-02
