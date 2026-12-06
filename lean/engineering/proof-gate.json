@@ -20,7 +20,7 @@
         "proof-output/receipt.json",
         "proof-output/kernel.log"
       ],
-      "cost": "One standard proof run for an eligible submission. Wall time varies with the environment."
+      "cost": "One fork precheck for a pushed solution, one admission lookup per eligible PR event and one formal topic verification for an admitted revision. Wall time varies with the environment."
     },
     {
       "path": "lean/engineering/proof-gate.json",

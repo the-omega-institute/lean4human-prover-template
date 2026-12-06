@@ -46,7 +46,7 @@ The first verified proof or disproof PR merged into protected `main` makes its a
 
 The protected registry sets `allow_solution_updates` for Lean4Human topics. New repositories get that setting and the pinned proof and publication workflows from this template. For an existing topic, keep the App's required status enabled throughout migration. The older checker rejects the new registry field. Update the checker pin and both matching workflows before enabling `allow_solution_updates` in the protected registry. Each migration PR needs the portal App's required status. Retain the existing target, toolchain and original receipt links. Verify the workflow on the landed `main`.
 
-For a topic already using `allow_solution_updates`, enable fork prechecks after the portal recognizes the new Mathesis pin. Use a maintenance PR to update the registry pin, install the matching proof and publication workflows. The proof workflow includes the **Fork proof precheck** job. Start the next contribution from the landed default branch. Contributors with an older fork can fetch upstream and rebase their proof branch on that commit before pushing. The fork must have Actions enabled for the push to start the precheck.
+This template selects Mathesis’s optional `paper-init --fork-precheck` profile when generating the two installed workflows. For a topic already using `allow_solution_updates`, enable fork prechecks after the portal recognizes the new Mathesis pin. Use a maintenance PR to update the registry pin, install the matching proof and publication workflows. The proof workflow includes the **Fork proof precheck** job. Start the next contribution from the landed default branch. Contributors with an older fork can fetch upstream and rebase their proof branch on that commit before pushing. The fork must have Actions enabled for the push to start the precheck.
 
 ### Register future proof files
 
@@ -151,7 +151,7 @@ Lean4Human 题仓在 `main` 上启用两条 GitHub 规则集。**Lean4Human proo
 
 Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新题仓从本模板取得该设置及固定的证明与发布工作流。现有题仓迁移时始终保留 App 必需状态。旧检查器拒绝新的登记字段，所以要先升级检查器版本及匹配的两份工作流，再在受保护的登记表启用 `allow_solution_updates`。每次迁移 PR 都需要门户 App 签发必需状态。保留已有命题、工具链及历史回执链接，在落地后的 `main` 核验工作流。
 
-对已启用 `allow_solution_updates` 的题仓，先确认门户已认可新版 Mathesis 检查器，再提维护 PR。更新登记表里的检查器版本，安装与该版本对应的证明和发布工作流。证明工作流包含 **Fork proof precheck** 任务。维护 PR 合入后，新贡献从该默认分支开始。已有 fork 的贡献者可拉取上游，把解答分支变基到这个提交，在自己的 fork 启用 Actions 后再推送。
+本模板在生成两份工作流时显式启用 Mathesis 的 `paper-init --fork-precheck` 选项。对已启用 `allow_solution_updates` 的题仓，先确认门户已认可新版 Mathesis 检查器，再提维护 PR。更新登记表里的检查器版本，安装与该版本对应的证明和发布工作流。证明工作流包含 **Fork proof precheck** 任务。维护 PR 合入后，新贡献从该默认分支开始。已有 fork 的贡献者可拉取上游，把解答分支变基到这个提交，在自己的 fork 启用 Actions 后再推送。
 
 模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，题仓的 **Paper target contribution** 工作流用 Lean 校验证明并保存回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
 
