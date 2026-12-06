@@ -48,6 +48,8 @@ The protected registry sets `allow_solution_updates` for Lean4Human topics. New 
 
 This template selects Mathesis’s optional `paper-init --fork-precheck` profile when generating the two installed workflows. For a topic already using `allow_solution_updates`, enable fork prechecks after the portal recognizes the new Mathesis pin. Use a maintenance PR to update the registry pin, install the matching proof and publication workflows. The proof workflow includes the **Fork proof precheck** job. Start the next contribution from the landed default branch. Contributors with an older fork can fetch upstream and rebase their proof branch on that commit before pushing. The fork must have Actions enabled for the push to start the precheck.
 
+Lean4Human creates a topic with a `preparing` registry entry and a fixed `Target.lean`. An authorized reviewer reads the frozen manuscript and its exact Lean statement through the site review API, then submits the source proposal and a clause-by-clause audit. The site records the audit through a maintenance PR. For an existing preparing topic, first install the portal-supported checker and its generated proof and publication workflows in a maintenance PR. Keep the originally recorded source revision, manuscript digest, Lean file and target digest. Then submit the review for that topic. Once it confirms the admitted bytes and default-branch Lean elaboration, contributors can submit proofs. [Publication and review](https://github.com/the-omega-institute/lean4human/issues/213)
+
 ### Register future proof files
 
 Use this procedure with a template release whose pinned file checks support reservations with native verification classification. In the target repository, add the `reserved_files` member below to the root `.chrono-harness/FILEMAP.json`. Replace `TARGET_ID` in both selectors with the exact key in that repository's `lean/targets.json`. Register the new target, source and admission evidence as ordinary file rows where needed. Keep the solution absent on `main` when merging the admission PR. The portal creates the repository first. Merge both reservations with the fixed target on protected `main` before opening proof submissions.
@@ -152,6 +154,8 @@ Lean4Human 题仓在 `main` 上启用两条 GitHub 规则集。**Lean4Human proo
 Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新题仓从本模板取得该设置及固定的证明与发布工作流。现有题仓迁移时始终保留 App 必需状态。旧检查器拒绝新的登记字段，所以要先升级检查器版本及匹配的两份工作流，再在受保护的登记表启用 `allow_solution_updates`。每次迁移 PR 都需要门户 App 签发必需状态。保留已有命题、工具链及历史回执链接，在落地后的 `main` 核验工作流。
 
 本模板在生成两份工作流时显式启用 Mathesis 的 `paper-init --fork-precheck` 选项。对已启用 `allow_solution_updates` 的题仓，先确认门户已认可新版 Mathesis 检查器，再提维护 PR。更新登记表里的检查器版本，安装与该版本对应的证明和发布工作流。证明工作流包含 **Fork proof precheck** 任务。维护 PR 合入后，新贡献从该默认分支开始。已有 fork 的贡献者可拉取上游，把解答分支变基到这个提交，在自己的 fork 启用 Actions 后再推送。
+
+Lean4Human 建仓时登记 `preparing` 并固定 `Target.lean`。有审核权限的人通过独立审核接口读取冻结原稿，提交原文与 Lean 的逐项核对。站点通过维护 PR 保存审核记录。已有准备中题仓先通过维护 PR 安装站点支持的判题器及其生成的证明与发布工作流，保留原先的来源提交、原稿摘要、Lean 文件和命题摘要。随后通过同一接口提交该题的核对结果。站点核验准入文件和默认分支的 Lean 演绎后开放证明投稿。[发布与审核](https://github.com/the-omega-institute/lean4human/issues/213)
 
 模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，题仓的 **Paper target contribution** 工作流用 Lean 校验证明并保存回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
 
