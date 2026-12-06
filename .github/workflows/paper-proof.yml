@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 5387791f1d524bd114e7303a2df70f0a4a85bf9d
+          ref: 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
           path: checker
           persist-credentials: false
       - name: Read the fork proof result
@@ -104,7 +104,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 5387791f1d524bd114e7303a2df70f0a4a85bf9d
+          ref: 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -125,7 +125,7 @@ jobs:
             fetch --no-tags --filter=blob:none origin "refs/pull/$PR_NUMBER/head"
           test "$(git -C contribution rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           checker_revision=$(git -C checker rev-parse HEAD)
-          test "$checker_revision" = 5387791f1d524bd114e7303a2df70f0a4a85bf9d
+          test "$checker_revision" = 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-plan \
             contribution "$GITHUB_EVENT_PATH" "$checker_revision" "$RUNNER_TEMP/plan.json"
           echo "maintenance=$(jq -r .maintenance "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
@@ -304,7 +304,7 @@ jobs:
         if: steps.base.outputs.proof == 'true'
         with:
           repository: the-omega-institute/mathesis
-          ref: 5387791f1d524bd114e7303a2df70f0a4a85bf9d
+          ref: 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -319,7 +319,7 @@ jobs:
           set -euo pipefail
           cargo build --locked --release --manifest-path checker/sdk/proof-harness/Cargo.toml --package mathesis-proof-harness
           harness=checker/sdk/proof-harness/target/release/mathesis-proof-harness
-          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 5387791f1d524bd114e7303a2df70f0a4a85bf9d "$RUNNER_TEMP/input.json"
+          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 2902e03cd84c8b2489a5fbbd1887559faf51ba1d "$RUNNER_TEMP/input.json"
           "$harness" paper-foundation contribution "$BASE_SHA" "$RUNNER_TEMP/proof-image"
       - name: Prepare the pinned offline environment
         if: steps.base.outputs.proof == 'true'
