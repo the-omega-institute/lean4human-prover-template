@@ -76,11 +76,10 @@ for the branch and commit you pushed and open its **Fork proof precheck** job. I
 rejected solution, then push the correction. Once the precheck succeeds, open
 a PR against the topic’s registered default branch.
 
-If you opened a PR before the precheck finished, keep working in that PR. When
-the current commit passes, mark the draft **Ready for review**, or paste the
-successful fork run URL into the description of an open PR and save it. The
-topic checks GitHub’s result for the current commit and starts its own proof
-verification. If the topic’s base has advanced, sync your branch with the
+If you opened a PR early, wait for the precheck to pass on your latest commit.
+Then close the old PR and open a new one from the same branch, or click
+**Reopen pull request** on the closed PR to keep its discussion. The topic
+looks up the fork run on GitHub automatically. If the topic’s base has advanced, sync your branch with the
 upstream default branch, then push and check the new run.
 
 Use the commit summary as the PR title. For a disproof, use
