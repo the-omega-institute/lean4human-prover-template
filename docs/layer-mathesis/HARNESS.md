@@ -187,26 +187,26 @@ approval after source/policy admission. Existing required book checks remain.
 
 ## Engineering tools and template acceptance
 
-The engineering reference is **Chrono Harness template v0.1.9** at
-`7c8b0875776262b7004401285bac738c83e284df`. The official existing-project
-Copier adapter is **v0.1.59** at
-`707bdb974fb34b35e4e0c8ff571d10dec0f72d41`, the same adapter generation already
-adopted by Mathesis core. The runner-only assets were actually rendered from
-that fixed recipe with `copier==9.19.1`, `features=[harness]`, pinned installation,
-and business workflow/roadmap/instruction/release generation disabled. The
-installer and Mise download/checksum projections are original rendered bytes.
+The engineering reference is **Chrono Harness template v0.1.14** at
+`63875355d190ad0095bec1e3e547bf6f1e10de61`. The official existing-project
+Copier adapter is **v0.1.73** at
+`0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac`. The runner-only installer was rendered
+with `copier==9.19.1`, `features=[harness]`, English and pinned installation.
+The profile disables business workflow, roadmap, instruction and release generation.
+Mise pins the published stable Runner v0.1.40 on Linux and macOS.
 Repository/branch answers are filled during native setup. The selected runner
 version and both platform SHA-256 values are in the tracked Mise configuration;
 `harness.lock.json` binds the complete payload. No rule refresh or extra
 formal-verification project is required by this layer.
 
-After installing Mise, the actual official setup interface is:
+Run these commands from the paper root. The ceiling keeps the engineering
+profile's Mise configuration separate from the book repository's configuration.
 
 ```sh
-mise -C lean/engineering trust
-mise -C lean/engineering run harness-setup
+MISE_CEILING_PATHS="$PWD" mise -C lean/engineering trust
+MISE_CEILING_PATHS="$PWD" mise -C lean/engineering run harness-setup
 # Run this line from the paper root; Mise executes in lean/engineering/.
-mise -C lean/engineering exec -- chrono-harness run-command-v1 < lean/engineering/paper-layout.json
+MISE_CEILING_PATHS="$PWD" mise -C lean/engineering exec -- chrono-harness run-command-v1 < lean/engineering/paper-layout.json
 ```
 
 The declaration resolves the installed layer relative to `lean/engineering/`.

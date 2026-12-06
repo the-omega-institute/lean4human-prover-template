@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+from types import SimpleNamespace
 import copy
 import importlib.util
 import os
@@ -317,6 +319,44 @@ class PostBuildSelectionTest(unittest.TestCase):
                 self.assertTrue(selected["exports"])
 
 
+class HarnessToolsActionTest(unittest.TestCase):
+    def test_install_change_selects_its_tests_and_explicit_book_readers(self):
+        import json
+        from types import SimpleNamespace
+
+        action = ".github/actions/harness-tools/action.yml"
+        reader = "books/demo/viz/tests/reader.test.mjs"
+        files = {
+            "books/demo/book.toml": "", reader: "", "books/demo/viz/tests/other.test.mjs": "",
+            "books/demo/films/demo/film.json": "{}",
+            "books/demo/viz/tests/dependencies.json": json.dumps({
+                "schema": planner.DEPENDENCIES, "suites": {"reader.test.mjs": [action], "other.test.mjs": []},
+            }),
+            "tools/tests/test_harness.py": "class FilemapTests(TestCase): pass",
+            "tools/tests/test_other.py": "class UnrelatedTest(TestCase): pass",
+            action: "",
+        }
+        tree = SimpleNamespace(files=set(files), _blob_ids=files, read=files.__getitem__,
+                               json=lambda p: json.loads(files[p]), toml=lambda p: {})
+        selected = planner.impact(tree, tree, [action], repo="owner/books")
+        self.assertEqual(selected["unit_tests"], ["test_harness.FilemapTests"])
+        self.assertEqual(selected["suites"], [reader])
+        self.assertFalse(selected["exports"])
+        self.assertFalse(selected["films"])
+        self.assertFalse(selected["site"])
+
+    def test_coverage_keeps_publication_setup_and_excludes_the_judge_installer(self):
+        from types import SimpleNamespace
+
+        def signature(action, oid):
+            entry = f"100644 blob {oid}\t.github/actions/{action}/action.yml\0".encode()
+            with mock.patch.object(planner, "git", return_value=entry):
+                return planner.signature(SimpleNamespace(root="tree", sha="head"), "runtime")
+
+        self.assertEqual(signature("harness-tools", "a" * 40), signature("harness-tools", "b" * 40))
+        self.assertNotEqual(signature("setup", "a" * 40), signature("setup", "b" * 40))
+
+
 class FilmShardsTest(unittest.TestCase):
     def test_every_film_of_every_book_runs_once_even_with_empty_shards(self):
         for size in (0, 1, 3, 8, 19):
@@ -376,6 +416,117 @@ class FilmBuildTest(unittest.TestCase):
 
 
 planner = ci_module("plan")
+
+
+class SourceAdmissionTests(unittest.TestCase):
+    fragment = ".chrono-harness/filemap.research.json"
+    publication = ["books/*/zh/*.md", "books/*/figures/**", "books/*/viz/**", ".chrono-harness/filemap.*.json",
+                   "site.toml", "template.toml", "template-manifest.json"]
+
+    def tree(self, *, files=(), fragment=None, policy=None, contents=None):
+        managed = {"tools/tbook/cli.py": {"sha256": "a" * 64, "mode": "100644"}}
+        data = {
+            "site.toml": "",
+            "template.toml": '[template]\nversion="1"\n[managed]\npaths=["tools/", "docs/"]\nexclude=["docs/project/"]',
+            "template-manifest.json": json.dumps({"schema": planner.template_metadata.MANIFEST_SCHEMA, "files": managed}),
+            "tools/tbook/cli.py": "",
+            self.fragment: json.dumps(fragment if fragment is not None else {"files": []}),
+            **dict.fromkeys(files, ""),
+        }
+        data.update(contents or {})
+        tree = SimpleNamespace(files=set(data), read=data.__getitem__, json=lambda name: json.loads(data[name]),
+                               toml=lambda name: {"ci": {"source_admission": policy}} if name == "site.toml" else {})
+        return tree
+
+    def test_plan_rejects_script_and_self_registration_together(self):
+        script = "docs/project/native-three-query/parallel_probe.py"
+        tree = self.tree(files=[script], fragment={"files": [{"path": script}], "scripts": [{"id": "probe"}]},
+                         policy={"host_paths": self.publication, "files_only_fragments": True})
+        with self.assertRaises(ValueError) as rejected:
+            planner.impact(tree, tree, [script, self.fragment])
+        self.assertIn(script, str(rejected.exception))
+        self.assertIn(self.fragment + ": /scripts", str(rejected.exception))
+
+    def test_moving_project_to_an_admitted_publication_directory_does_not_admit_its_plan(self):
+        path = "books/one/viz/a/model.py"
+        for key in ("projects", "execution_plans", "unit_tests"):
+            with self.subTest(field=key):
+                tree = self.tree(files=[path], fragment={"files": [{"path": path}], key: {"other": {}}},
+                                 policy={"host_paths": self.publication, "files_only_fragments": True})
+                with self.assertRaisesRegex(ValueError, "/" + key):
+                    planner.check_source_admission(tree, [path, self.fragment])
+
+    def test_publication_inputs_and_retirement_are_admitted(self):
+        files = ["books/one/zh/ch.md", "books/one/figures/chart.py", "books/one/viz/tests/chart.test.mjs"]
+        tree = self.tree(files=files, policy={"host_paths": self.publication, "files_only_fragments": True})
+        planner.check_source_admission(tree, ["docs/project/old/replay.py", *files, self.fragment])
+        planner.check_source_admission(tree, ["site.toml"])
+
+    def test_raw_inputs_outside_book_and_root_registration_are_rejected(self):
+        research = ["renamed/probe.py", "lab/input.npz", "elsewhere/requirements.txt"]
+        root = ".chrono-harness/projects.json"
+        tree = self.tree(files=[*research, root], policy={"host_paths": self.publication, "files_only_fragments": True})
+        with self.assertRaises(ValueError) as rejected:
+            planner.check_source_admission(tree, [*research, root])
+        for name in [*research, root]:
+            self.assertIn(name, str(rejected.exception))
+
+    def test_visualization_payload_requires_a_registered_card(self):
+        path = "books/one/viz/renamed/model.js"
+        policy = {"host_paths": self.publication, "registered_visualizations": True}
+        tree = self.tree(files=[path], policy=policy)
+        with self.assertRaisesRegex(ValueError, "absent from the book"):
+            planner.check_source_admission(tree, [path])
+        tree.files.add("books/one/viz/visualizations.json")
+        tree.json = lambda name: {"visualizations": [{"id": "renamed"}]}
+        planner.check_source_admission(tree, [path])
+
+    def test_visualization_test_requires_a_real_card_or_an_import_from_its_suite(self):
+        directory = "books/one/viz/tests/"
+        test, helper, other = [directory + name for name in ("chart.test.mjs", "axes.mjs", "research.test.mjs")]
+        tree = self.tree(files=[helper, other], policy={"registered_visualizations": True}, contents={
+            "books/one/viz/visualizations.json": json.dumps({"visualizations": [{"id": "chart"}]}),
+            test: "import './axes.mjs';",
+        })
+        planner.check_source_admission(tree, [test, helper])
+        with self.assertRaisesRegex(ValueError, "no registered visualization suite"):
+            planner.check_source_admission(tree, [other])
+
+    def test_cited_figure_and_imported_helper_are_admitted_and_orphan_programs_are_rejected(self):
+        directory = "books/one/figures/"
+        chart, helper, orphan = (directory + name for name in ("chart.py", "_axes.py", "verify_parallel.py"))
+        tree = self.tree(files=[helper, orphan], policy={"cited_figures": True}, contents={
+            "books/one/zh/SUMMARY.md": "# Summary\n- [Chapter](ch.md)\n",
+            "books/one/zh/ch.md": '::: {.figure src="chart"}\nCaption\n:::\n',
+            "books/one/zh/orphan.md": '::: {.figure src="verify_parallel"}\n:::\n',
+            chart: "from _axes import draw\n",
+        })
+        planner.check_source_admission(tree, [chart, helper])
+        with self.assertRaisesRegex(ValueError, "no published chapter"):
+            planner.check_source_admission(tree, [orphan])
+
+    def test_retirement_metadata_remains_available_to_registration(self):
+        tree = self.tree(fragment={"files": [], "retirements": [{"test": "old", "replacement": None}]},
+                         policy={"files_only_fragments": True})
+        planner.check_source_admission(tree, [self.fragment])
+        planner.check_source_admission(tree, ["books/one/zh/ch.md"])
+
+    def test_recursive_publishing_paths_retain_the_required_extension(self):
+        tree = self.tree(files=["books/one/en/nested/notes.md", "books/one/en/nested/probe.py"],
+                         policy={"host_paths": ["books/*/en/**/*.md"]})
+        planner.check_source_admission(tree, ["books/one/en/nested/notes.md"])
+        with self.assertRaisesRegex(ValueError, "probe.py"):
+            planner.check_source_admission(tree, ["books/one/en/nested/probe.py"])
+
+    def test_opt_in_and_delta(self):
+        script = "renamed/foo.py"
+        unrestricted = self.tree(files=[script], fragment={"files": [], "scripts": []})
+        planner.check_source_admission(unrestricted, None)
+        restricted = self.tree(files=[script], policy={"host_paths": self.publication})
+        planner.check_source_admission(restricted, ["books/one/zh/ch.md"])
+        with self.assertRaisesRegex(ValueError, script):
+            planner.check_source_admission(restricted, ["site.toml"])
+
 
 
 class AffectedPlanTest(unittest.TestCase):

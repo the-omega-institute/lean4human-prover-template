@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Select host operations with Chrono FILEMAP and delegate book checks to tbook."""
 import argparse
 import json
@@ -10,7 +11,10 @@ import tempfile
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from ci import plan, testing
+from tbook import PY_MIN, require_python
+require_python()
+
+from ci import file_shards, plan, testing
 from tbook import template
 
 ROOT = TOOLS.parent
@@ -48,7 +52,7 @@ def filemap_view(tree, siblings, *, reserved):
     return json.loads(result.stdout)
 
 
-def registry(tree, *, required, endpoint="candidate"):
+def registry(tree, *, required, endpoint="candidate", defer_missing=False):
     if REGISTRY not in tree.files:
         if required:
             raise ValueError(f"missing {REGISTRY}")
@@ -75,7 +79,7 @@ def registry(tree, *, required, endpoint="candidate"):
         rows[path] = row
     if required:
         missing_rows = tree.files - rows.keys()
-        if missing_rows:
+        if missing_rows and not defer_missing:
             raise ValueError(f"{REGISTRY}: unregistered path in {endpoint}: {min(missing_rows)}")
         missing_files = rows.keys() - tree.files
         if missing_files:
@@ -99,11 +103,59 @@ def edges(rows):
     return [{"from": "file:" + path, **edge} for path, row in rows.items() for edge in row["edges"]]
 
 
+def forward_registration(old, current, before, after, changed):
+    """Admit only complete missing-row repairs; retain the actual historical rows."""
+    missing = old.files - before.keys()
+    if not missing:
+        return set()
+    original = f"{REGISTRY}: unregistered path in base: {min(missing)}"
+    def reject(reason):
+        raise ValueError(f"{original}; forward registration denied: {reason}")
+    if old.files != current.files:
+        reject("tracked path set changed")
+    if any(path != REGISTRY and not sibling(path) for path in changed):
+        reject("non-FILEMAP bytes changed")
+    old_objects = getattr(old, "objects", None)
+    new_objects = getattr(current, "objects", None)
+    if old_objects is None or new_objects is None:
+        reject("repair requires fixed Git object identities")
+    if any(not old_objects.get(path) or old_objects.get(path) != new_objects.get(path)
+           for path in old.files if path != REGISTRY and not sibling(path)):
+        reject("non-FILEMAP Git object changed or is unknown")
+    if old.file_modes != current.file_modes:
+        reject("file modes changed")
+    if any(old.file_modes.get(path) not in {"100644", "100755"} for path in missing):
+        reject("missing historical file is not regular")
+    if any(after.get(path) != row for path, row in before.items()):
+        reject("existing file row changed or was removed")
+    if after.keys() - before.keys() != missing or after.keys() != current.files:
+        reject("candidate does not cover exactly the missing file rows")
+    for path in sorted(p for p in old.files if p == REGISTRY or sibling(p)):
+        historical = dict(old.json(path))
+        candidate = dict(current.json(path))
+        old_paths = {r["path"] for r in historical.pop("files", [])}
+        new_paths = {r["path"] for r in candidate.pop("files", [])}
+        if old_paths - new_paths:
+            reject("existing file row moved from " + path)
+        if historical != candidate:
+            reject("non-file FILEMAP declaration changed")
+    return missing
+
+
 def selection(old, current, changed):
     # Releases before native file checks shipped a partial (or no) base registry.
+    native_base = ".chrono-harness/ci/check.json" in old.files
     before, old_sources, old_reservations, old_reserved = registry(
-        old, required=".chrono-harness/ci/check.json" in old.files, endpoint="base")
-    after, new_sources, new_reservations, new_reserved = registry(current, required=True)
+        old, required=native_base, endpoint="base", defer_missing=native_base)
+    try:
+        after, new_sources, new_reservations, new_reserved = registry(current, required=True)
+    except ValueError as error:
+        missing = old.files - before.keys() if native_base else set()
+        if missing:
+            raise ValueError(f"{REGISTRY}: unregistered path in base: {min(missing)}; "
+                             f"candidate validation failed: {error}") from error
+        raise
+    repaired = forward_registration(old, current, before, after, changed) if native_base else set()
     paths = set(changed)
     changed_reserved_paths = paths & (old_reserved | new_reserved)
     if changed_reserved_paths and old_reservations != new_reservations:
@@ -115,7 +167,11 @@ def selection(old, current, changed):
              "seeds": [{"id": p, "node": "file:" + p, "reference": p, "reason": "changed"} for p in sorted(paths)]}
     run = subprocess.run(["chrono-judge-filemap", "closure-v1"], input=json.dumps(query),
                          stdout=subprocess.PIPE, text=True, check=True)
-    return json.loads(run.stdout)
+    result = json.loads(run.stdout)
+    if repaired:
+        result["forward_file_registration"] = {"original_unregistered_files": sorted(repaired),
+                                               "inventory_only": True, "candidate_inventory_complete": True}
+    return result
 
 
 def fixed_book_command(root, base, candidate, repo, command):
@@ -156,6 +212,7 @@ def fixed_book_command(root, base, candidate, repo, command):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="tbook harness-check 1")
     parser.add_argument("--base", default="origin/main")
     parser.add_argument("--book-action", choices=("test", "inspect", "node-suite"),
                         help="run the selected registered publication operation at the fixed candidate")
@@ -164,6 +221,9 @@ def main():
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--ci", action="store_true", help="book units run in the existing CI matrix")
     args = parser.parse_args()
+    if args.book_action:
+        minimum = ".".join(map(str, PY_MIN))
+        print(f"Book check Python {sys.version.split()[0]} at {sys.executable} (requires >= {minimum})", file=sys.stderr)
     os.chdir(ROOT)
     if args.book_action:
         if not args.head or args.ci or args.list:
@@ -175,6 +235,9 @@ def main():
             parser.error("registered book actions require a full base OID and the checked-out candidate OID")
         repo = template._origin_repo(ROOT)
         if args.book_action == "test":
+            # The fixed Linux runtime receives only Git objects and command arguments.
+            if testing.pr_check_owns_tests(ROOT, args.base, repo) or file_shards.owns(ROOT, args.base, repo):
+                return
             command = ["./tbook", "test", "--base", args.base]
         elif args.book_action == "inspect":
             command = ["./tbook", "template", "list", "--json"]
@@ -188,10 +251,10 @@ def main():
         if sys.platform.startswith("linux"):
             fixed_book_command(ROOT, args.base, head, repo, command)
         elif sys.platform == "darwin":
-            role = {"inspect": "template-manifest", "test": "book", "node-suite": "node-suite"}[args.book_action]
-            subprocess.run(["/opt/homebrew/bin/python3", "-I", "-S", "-B", "-X", "pycache_prefix=/dev/null",
-                            ".chrono-harness/verification/macos-runtime.py", role, *command],
-                           cwd=ROOT, check=True)
+            # Ordinary book checks select Python through the same tbook launcher as authors.
+            # The native proof operations have their own registered replay entry.
+            env = dict(os.environ, TBOOK_NATIVE_BOOK_CHECK="1")
+            subprocess.run(command, cwd=ROOT, env=env, check=True)
         else:
             subprocess.run(command, cwd=ROOT, check=True)
         return

@@ -20,6 +20,7 @@ class Tree:
                                       "execution_plans": {"test:tbook": {}, "test:template-manifest": {}}}}
         self.files = {check.REGISTRY, *files}
         self.file_modes = dict.fromkeys(self.files, "100644")
+        self.objects = dict.fromkeys(self.files, "fixed-blob")
 
     def json(self, path):
         return self.data[path]
@@ -34,100 +35,81 @@ def row(path, target="test:tbook"):
 
 
 class ProofRuntimeTests(unittest.TestCase):
-    def test_apple_node_suite_verifies_only_the_browser_and_node_inputs(self):
-        module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-book-runtime.py"))
-        verify = module["verify_selected"]
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            folders = {"node_modules": root / "modules", "chromium": root / "cache/chromium"}
-            values = {}
-            for name, directory in folders.items():
-                directory.mkdir(parents=True)
-                (directory / "member").write_bytes(name.encode())
-                values[name] = hashlib.sha256(b"member\0F" + hashlib.sha256(name.encode()).digest()).hexdigest()
-            (root / "macos-book-runtime.json").write_text(json.dumps({
-                "npm": values["node_modules"], "browsers": {"chromium": values["chromium"], "full": "absent"},
-                "browser_programs": {"headless": "chromium/member", "full": "full/member"}, "fonts": {},
-                "stdlib_only": ["fixed.CodeTests"]}))
-            with patch.dict(verify.__globals__, HERE=root, font_paths=set), \
-                    patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH=str(root / "cache"), PW_CHROMIUM_PATH=""), \
-                    patch.object(Path, "cwd", return_value=root):
-                with patch.dict(verify.__globals__, Path=lambda value: folders.get(value, Path(value))):
-                    verify(python_tests=(), browser_tests=False, node_tests=True)
-                    with patch.dict(os.environ, PW_CHROMIUM_PATH=str(root / "cache/full/member")):
-                        with self.assertRaisesRegex(ValueError, "missing installed directory.*full"):
-                            verify(python_tests=(), browser_tests=False, node_tests=True)
-                    local_cache = folders["node_modules"] / "playwright-core/.local-browsers"
-                    local_cache.mkdir(parents=True)
-                    (local_cache / "chromium").mkdir()
-                    (local_cache / "chromium/member").write_bytes(b"chromium")
-                    with patch.dict(os.environ, PLAYWRIGHT_BROWSERS_PATH="0"):
-                        verify(python_tests=(), browser_tests=False, node_tests=True)
-                        (local_cache / "chromium/member").write_bytes(b"changed")
-                        with self.assertRaisesRegex(ValueError, "chromium: expected SHA-256"):
-                            verify(python_tests=(), browser_tests=False, node_tests=True)
-                    (folders["node_modules"] / "member").write_bytes(b"damaged")
-                    with self.assertRaisesRegex(ValueError, "expected SHA-256"):
-                        verify(python_tests=(), browser_tests=False, node_tests=True)
-                    verify(python_tests=["fixed.CodeTests"], browser_tests=False, node_tests=False)
+    def test_tbook_requires_the_documented_minimum_python_before_loading_the_cli(self):
+        import tbook
+        with patch.object(tbook.sys, "version_info", (3, 10, 19)):
+            with self.assertRaisesRegex(SystemExit, "requires Python 3.11 or newer"):
+                tbook.require_python()
+        for version in ((3, 11, 0), (3, 13, 1)):
+            with self.subTest(version=version), patch.object(tbook.sys, "version_info", version):
+                tbook.require_python()
 
-    def test_apple_runtime_checks_the_selected_stdlib_and_program(self):
-        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
-        verify = runtime["verify"]
-        with tempfile.TemporaryDirectory() as directory, patch.dict(verify.__globals__, shared_cache=lambda: "apple-15"):
-            root = Path(directory).resolve()
-            library = root / "enum.py"
-            library.write_bytes(b"registered source")
-            expected = hashlib.sha256(b"enum.py\0" + hashlib.sha256(library.read_bytes()).digest()).hexdigest()
-            manifest = {"operations": {"template-manifest": {"programs": ["git"], "files": []}},
-                        "programs": {"git": str(root / "git")}, "dyld_shared_cache": "apple-15",
-                        "stdlib": {"path": directory, "sha256": expected}}
-            with patch("shutil.which", return_value=str(root / "git")):
-                verify("template-manifest", manifest)
-                library.write_bytes(b"changed source")
-                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
-                    verify("template-manifest", manifest)
-            with patch("shutil.which", return_value=str(root / "other-git")):
-                with self.assertRaisesRegex(ValueError, "git resolves to"):
-                    verify("template-manifest", manifest)
-
-    def test_macos_standard_library_requires_the_registered_source_bytes(self):
-        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/macos-runtime.py"))
+    def test_proof_runtime_uses_the_selected_python_and_replays_across_installations(self):
+        module = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/proof-python.py"))
+        run = module["run"]
+        import io
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            module = root / "module.py"
-            module.write_bytes(b"original")
-            expected = hashlib.sha256(b"module.py\0" + hashlib.sha256(b"original").digest()).hexdigest()
-            manifest = {
-                "operations": {"template-manifest": {"programs": [], "files": []}},
-                "stdlib": {"path": str(root), "sha256": expected},
-                "dyld_shared_cache": "known",
-            }
-            verify = runtime["verify"]
-            with patch.dict(verify.__globals__, shared_cache=lambda: "known"):
-                verify("template-manifest", manifest)
-                module.write_bytes(b"Original")
-                with self.assertRaisesRegex(ValueError, "expected SHA-256"):
-                    verify("template-manifest", manifest)
+            expected = None
+            for prefix in (root / "first", root / "different prefix"):
+                stdlib = prefix / "stdlib"
+                stdlib.mkdir(parents=True)
+                binary = prefix / "python"
+                library = prefix / "libpython"
+                binary.write_bytes(b"selected interpreter")
+                library.write_bytes(b"loaded CPython")
+                member = stdlib / "enum.py"
+                member.write_bytes(b"contents")
+                with (patch("sys.executable", str(binary)), patch("sysconfig.get_path", return_value=str(stdlib)),
+                      patch.dict(run.__globals__, python_library=lambda: library),
+                      patch("venv.EnvBuilder.create"), patch("sys.stderr", new_callable=io.StringIO) as stderr,
+                      patch("subprocess.run", return_value=SimpleNamespace(returncode=0)) as child,
+                      patch.dict(os.environ, PATH=str(prefix), clear=True)):
+                    if expected:
+                        os.environ["TBOOK_REPLAY_PYTHON_SHA256"] = expected
+                    self.assertEqual(run("filemap-inventory", ["sh", "proof"]), 0)
+                    self.assertEqual(child.call_args.args[0], ["sh", "proof"])
+                    self.assertTrue(child.call_args.kwargs["env"]["TBOOK_PYTHON"].endswith("/bin/python"))
+                    actual = stderr.getvalue().split("TBOOK_REPLAY_PYTHON_SHA256=")[-1].strip()
+                    self.assertRegex(actual, "^[a-f0-9]{64}$")
+                    if expected:
+                        self.assertEqual(actual, expected)
+                        for path in (member, library, binary):
+                            original = path.read_bytes()
+                            path.write_bytes(original + b" drift")
+                            child.reset_mock()
+                            with self.assertRaisesRegex(ValueError, "expected SHA-256"):
+                                run("filemap-inventory", ["sh", "proof"])
+                            child.assert_not_called()
+                            path.write_bytes(original)
+                    expected = actual
 
-    def test_selected_rust_component_rejects_changed_installed_bytes(self):
-        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/ubuntu-proof-runtime.py"))
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, RUSTUP_HOME=directory):
-            rustlib = Path(directory) / "toolchains/test-toolchain/lib/rustlib"
-            rustlib.mkdir(parents=True)
-            installed = rustlib / "libstd.rlib"
-            installed.write_bytes(b"original")
-            member = "lib/rustlib/libstd.rlib"
-            (rustlib / "manifest-rust-std-x86_64-unknown-linux-gnu").write_text("file:" + member + "\n")
-            expected = hashlib.sha256(member.encode() + b"\0" + hashlib.sha256(b"original").digest()).hexdigest()
-            manifest = {
-                "rust_toolchain": "test-toolchain", "rust": {"rust-std": expected},
-                "operations": {"setup-proof": {"programs": {}, "packages": [], "rust": ["rust-std"], "files": []}},
-            }
-            runtime["verify"]("setup-proof", manifest)
-            installed.write_bytes(b"Original")
-            with self.assertRaisesRegex(SystemExit, "setup-proof: rust-std: expected SHA-256"):
-                runtime["verify"]("setup-proof", manifest)
+    def test_proof_rejects_unsupported_interpreter_before_starting_child(self):
+        runtime = runpy.run_path(str(check.ROOT / ".chrono-harness/verification/proof-python.py"))
+        with patch("sys.version_info", (3, 10)), patch("subprocess.run") as child:
+            with self.assertRaisesRegex(ValueError, "requires Python 3.11"):
+                runtime["run"]("filemap-inventory", ["proof"])
+            child.assert_not_called()
+
+
+class XcodeRegistrationTests(unittest.TestCase):
+    def test_shipped_apple_inputs_follow_the_selected_xcode(self):
+        config = json.loads((check.ROOT / ".chrono-harness/config-macos-aarch64.json").read_text())
+        inputs = {entry["id"]: entry for entry in config["environment"]["inputs"]}
+        for name in ("clang", "ld"):
+            tool = inputs["apple-" + name]
+            self.assertIs(tool.get("xcrun_tool"), True, name)
+            self.assertEqual(tool["location"], name)
+
+        aliases = [entry for entry in inputs.values() if "sdk_alias" in entry]
+        self.assertTrue(aliases)
+        for entry in aliases:
+            alias = entry["sdk_alias"]
+            members = [entry["location"], alias["sdk_root"], alias["resolved"]]
+            members.extend(link["path"] for link in alias["links"])
+            for member in members:
+                with self.subTest(input=entry["id"], member=member):
+                    self.assertFalse(Path(member).is_absolute(), "the selected SDK supplies the installation root")
 
 
 class FilemapTests(unittest.TestCase):
@@ -274,7 +256,7 @@ git() {
                     self.assertEqual(commands[-1][:2], ["node", "tools/node/viz-test.mjs"])
                 self.assertEqual(tests.call_args_list, [call(units), call(browsers, required=True)])
 
-    def test_browser_matrix_ownership_requires_the_managed_workflow_and_exact_pr_tree(self):
+    def test_registered_book_action_defers_only_to_the_matching_required_pr_check(self):
         repo, base, head, merge = "owner/books", "a" * 40, "b" * 40, "c" * 40
         workflow = ".github/workflows/ci.yml"
         with tempfile.TemporaryDirectory() as directory:
@@ -287,22 +269,89 @@ git() {
             policy.parent.mkdir()
             policy.write_text('{"required_checks":["Check"]}')
             event = root / "event"
-            event.write_text(json.dumps({"pull_request": {"merge_commit_sha": merge, "base": {"repo": {"full_name": repo}},
-                                                         "head": {"sha": head}}}))
+            pr = {"base": {"sha": base, "repo": {"full_name": repo}},
+                  "head": {"sha": head, "repo": {"full_name": "fork/books"}}}
+            event.write_text(json.dumps({"pull_request": pr}))
             env = {"CHRONO_CHECK_SOURCE": "ci", "GITHUB_EVENT_NAME": "pull_request", "GITHUB_REPOSITORY": repo,
                    "GITHUB_EVENT_PATH": str(event), "CHRONO_WORKFLOW_REVISION": merge}
             parents = f"{merge} {base} {head}".encode()
-            for outputs, expected in (([parents, b"", b""], merge), ([b"wrong tree"], None),
-                                      ([parents, b"changed workflow"], None), ([parents, b"", b"dirty"], None)):
-                with patch.dict(os.environ, env), patch.object(check.plan, "git", side_effect=outputs):
-                    self.assertEqual(testing.pr_browser_matrix(root, base, repo), expected)
-            with patch.dict(os.environ, env), patch.object(check.plan, "git") as git:
-                (root / workflow).write_text("custom workflow")
-                self.assertIsNone(testing.pr_browser_matrix(root, base, repo))
-                (root / workflow).write_text("managed workflow")
-                policy.write_text('{"required_checks":[]}')
-                self.assertIsNone(testing.pr_browser_matrix(root, base, repo))
-                git.assert_not_called()
+
+            def check_action(delegated, git_outputs=(), platform="linux", ancestor=False, **changes):
+                with (patch.dict(os.environ, {**env, **changes}, clear=True), patch.object(check, "ROOT", root),
+                      patch.object(check.os, "chdir"), patch.object(check.plan, "ancestor", return_value=ancestor) as ancestry,
+                      patch.object(check.plan, "git", side_effect=[merge.encode(), *git_outputs]),
+                      patch.object(check.sys, "argv", ["harness-check", "--base", base, "--head", merge, "--book-action", "test"]),
+                      patch.object(check.sys, "platform", platform), patch.object(check, "fixed_book_command") as command,
+                      patch.object(check.subprocess, "run") as native, patch("builtins.print") as output):
+                    check.main()
+                    if ancestor:
+                        ancestry.assert_called_once_with(root, pr["base"]["sha"], base)
+                    if platform == "darwin":
+                        command.assert_not_called()
+                        native.assert_called_once()
+                        self.assertEqual(native.call_args.args[0], ["./tbook", "test", "--base", base])
+                        self.assertEqual(native.call_args.kwargs["env"]["TBOOK_NATIVE_BOOK_CHECK"], "1")
+                    elif delegated:
+                        command.assert_not_called()
+                        self.assertIn(f"{base}..{merge}", output.call_args.args[0])
+                        self.assertIn("Check", output.call_args.args[0])
+                    else:
+                        command.assert_called_once_with(root, base, merge, repo, ["./tbook", "test", "--base", base])
+
+            for reported_merge in (merge, None, "d" * 40):
+                pr["merge_commit_sha"] = reported_merge
+                event.write_text(json.dumps({"pull_request": pr}))
+                check_action(True, [parents, b"", b""])
+            pr["base"]["sha"] = "e" * 40
+            event.write_text(json.dumps({"pull_request": pr}))
+            check_action(True, [parents, b"", b""], ancestor=True)
+            check_action(False, [parents])
+            del pr["base"]["sha"]
+            event.write_text(json.dumps({"pull_request": pr}))
+            check_action(False, [parents])
+            pr["base"]["sha"] = base
+            event.write_text(json.dumps({"pull_request": pr}))
+            check_action(False, [parents, b"", b""], platform="darwin")
+            check_action(False, [b"wrong parents"])
+            check_action(False, [parents], CHRONO_WORKFLOW_REVISION=head)
+            check_action(False, [parents, b"changed workflow or policy"])
+            check_action(False, [parents, b"", b"dirty"])
+            check_action(False, GITHUB_EVENT_NAME="push")
+            check_action(False, GITHUB_EVENT_NAME="workflow_dispatch")
+            check_action(False, CHRONO_CHECK_SOURCE="local")
+            check_action(False, GITHUB_EVENT_PATH="")
+            (root / workflow).write_text("custom workflow")
+            check_action(False)
+            (root / workflow).write_text("managed workflow")
+            policy.write_text('{"required_checks":[]}')
+            check_action(False)
+
+    def test_native_test_entry_runs_explicit_requests_and_defers_ordinary_pr_tests(self):
+        selected = dict(unit_tests=["unit"], browser_tests=["browser"], suites=["scene"], layer_manifests=["layer"])
+        for request in ("auto", "list", "full", "slow"):
+            args = SimpleNamespace(base="base", list=request == "list", full=request == "full", slow=request == "slow")
+            with (self.subTest(request=request), patch.dict(os.environ, clear=True),
+                  patch.object(testing, "working_changes", return_value=(SimpleNamespace(sha="base"), None, [])),
+                  patch.object(testing.template, "_origin_repo", return_value="owner/books"),
+                  patch.object(check.plan, "impact", return_value=selected) as select,
+                  patch.object(testing, "pr_check_owns_tests", return_value=True) as owns,
+                  patch.object(testing, "check_layer_manifests") as layers,
+                  patch.object(testing, "run_tests") as tests, patch.object(testing.subprocess, "run") as run):
+                self.assertEqual(testing.local(args), 0)
+                if request == "auto":
+                    owns.assert_called_once()
+                    select.assert_not_called()
+                else:
+                    owns.assert_not_called()
+                    select.assert_called_once()
+                if request in ("slow", "full"):
+                    layers.assert_called_once()
+                    self.assertEqual(tests.call_args_list, [call(["unit"]), call(["browser"], required=True)])
+                    self.assertEqual("--slow" in run.call_args.args[0], args.slow)
+                else:
+                    layers.assert_not_called()
+                    tests.assert_not_called()
+                    run.assert_not_called()
 
     def test_manual_harness_recovery_requires_the_open_pull_request_merge_tree(self):
         workflow = (check.ROOT / ".github/workflows/check.yml").read_text()
@@ -435,6 +484,80 @@ mise() { printf '%s\n' "$*"; }
                     check.selection(old, new, changes)
             run.assert_not_called()
 
+    def test_forward_registration_repair_keeps_edges_and_seeds_both_added_rows(self):
+        profile = ".chrono-harness/ci/check.json"
+        source = ".chrono-harness/filemap.publication.json"
+        en, zh = "books/title/en/appendix.md", "books/title/zh/appendix.md"
+        old = Tree([row(profile), row(source)], profile, source, en, zh)
+        new = Tree([row(profile), row(source)], profile, source, en, zh)
+        old.data[source] = {"files": []}
+        new.data[source] = {"files": [row(en), row(zh)]}
+        def execute(argv, *, input, **kwargs):
+            query = json.loads(input)
+            if argv == ["chrono-judge-registration", "filemap-view-v1"]:
+                docs = query["documents"]
+                return subprocess.CompletedProcess(argv, 0, stdout=json.dumps({
+                    "filemap": {**docs[check.REGISTRY], "files": docs[check.REGISTRY]["files"] + docs[source]["files"]},
+                    "file_origins": {p: {"path": source, "pointer": "/files/0"} for p in (en, zh)}}))
+            self.assertEqual(argv, ["chrono-judge-filemap", "closure-v1"])
+            self.assertEqual({seed["id"] for seed in query["seeds"]}, {source, en, zh})
+            self.assertEqual(query["base"], check.edges({r["path"]: r for r in old.data[check.REGISTRY]["files"]}))
+            for path in (en, zh):
+                self.assertIn({"from": "file:" + path, **row(path)["edges"][0]}, query["candidate"])
+            self.assertTrue(kwargs["check"])
+            return subprocess.CompletedProcess(argv, 0, stdout='{"selected_tests":["test:tbook"]}')
+        with patch.object(check.subprocess, "run", side_effect=execute) as run:
+            result = check.selection(old, new, [source])
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(result["selected_tests"], ["test:tbook"])
+        self.assertEqual(result["forward_file_registration"]["original_unregistered_files"], [en, zh])
+
+    def test_forward_registration_preserves_existing_row_shards(self):
+        first = ".chrono-harness/filemap.first.json"
+        second = ".chrono-harness/filemap.second.json"
+        tracked = [first, second, "listed.md", "missing.md"]
+        old = Tree([row(first), row(second)], *tracked)
+        new = Tree([row(first), row(second)], *tracked)
+        old.data[first] = {"files": [row("listed.md")]}
+        old.data[second] = {"files": []}
+        new.data[first] = {"files": []}
+        new.data[second] = {"files": [row("listed.md"), row("missing.md")]}
+        before = {p: row(p) for p in old.files - {"missing.md"}}
+        after = {**before, "missing.md": row("missing.md")}
+        with self.assertRaisesRegex(ValueError, "unregistered path in base: missing.md.*existing file row moved"):
+            check.forward_registration(old, new, before, after, [first, second])
+
+    def test_forward_registration_rejects_incomplete_or_noninventory_repairs(self):
+        profile = ".chrono-harness/ci/check.json"
+        en, zh = "missing.en.md", "missing.zh.md"
+        def inputs():
+            old = Tree([row(profile)], profile, en, zh)
+            new = Tree([row(profile), row(en), row(zh)], profile, en, zh)
+            return old, new
+        for case in ("incomplete", "row-edit", "metadata", "content", "add", "delete", "mode", "symlink", "identity", "oid-content", "missing-oid"):
+            old, new = inputs()
+            before = {r["path"]: r for r in old.data[check.REGISTRY]["files"]}
+            after = {r["path"]: r for r in new.data[check.REGISTRY]["files"]}
+            changed = {check.REGISTRY}
+            if case == "incomplete": del after[zh]
+            if case == "row-edit": after[profile] = row(profile, "test:template-manifest")
+            if case == "metadata": new.data[check.REGISTRY]["execution_plans"]["test:extra"] = {}
+            if case == "content": changed.add(en)
+            if case == "add": new.files.add("added")
+            if case == "delete": new.files.remove(zh)
+            if case == "mode": new.file_modes[profile] = "100755"
+            if case == "symlink": old.file_modes[en] = new.file_modes[en] = "120000"
+            if case == "identity": del new.objects
+            if case == "oid-content": new.objects[en] = "different-blob"
+            if case == "missing-oid": del new.objects[en]
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, "unregistered path in base: missing.en.md"):
+                check.forward_registration(old, new, before, after, changed)
+        old, new = inputs()
+        new.data[check.REGISTRY]["files"] = old.data[check.REGISTRY]["files"]
+        with patch.object(check.subprocess, "run") as run, self.assertRaisesRegex(ValueError, "unregistered path in candidate"):
+            check.selection(old, new, [check.REGISTRY])
+        run.assert_not_called()
+
     def test_native_baseline_requires_registration_but_legacy_adoption_accepts_partial_map(self):
         profile = ".chrono-harness/ci/check.json"
         old = Tree([], "old-book.md")
@@ -560,6 +683,16 @@ class AcceptanceTests(unittest.TestCase):
 
 def inventory_observations():
     """Exercise the Python adapter for the decisions checked by the Verus proof."""
+    import tbook
+    for major, minor in ((2, 99), (3, 10), (3, 11), (3, 13), (4, 0)):
+        with patch.object(tbook.sys, "version_info", (major, minor)):
+            try:
+                tbook.require_python()
+            except SystemExit:
+                supported = False
+            else:
+                supported = True
+            print("python", f"{major}.{minor}", str(supported).lower())
     for required in (False, True):
         for extra_file in (False, True):
             for extra_row in (False, True):

@@ -106,10 +106,12 @@ fn verify_boundary() {
     // Run the real test modules only after comparing their live inputs with
     // the bytes read by this compilation. The native dep-info binds these
     // same inputs to the fixed candidate.
-    let sources: [(&str, &[u8]); 9] = [
+    let sources: [(&str, &[u8]); 11] = [
         (PROJECTION, include_bytes!("../../tools/tbook/publication_boundary.py")),
         (PRODUCER, include_bytes!("../../tools/tbook/site.py")),
         (SITE_TEST, include_bytes!("../../tools/tests/test_site.py")),
+        ("tools/filters/typst-compat.lua", include_bytes!("../../tools/filters/typst-compat.lua")),
+        ("tools/tests/test_pandoc.py", include_bytes!("../../tools/tests/test_pandoc.py")),
         ("tools/tests/test_template.py", include_bytes!("../../tools/tests/test_template.py")),
         ("tools/tbook/config.py", include_bytes!("../../tools/tbook/config.py")),
         ("theme/site/site.js", include_bytes!("../../theme/site/site.js")),
@@ -123,13 +125,7 @@ fn verify_boundary() {
     let expected = python_projection();
     assert_eq!(expected.as_bytes(), sources[0].1, "{PROJECTION} differs from its verified projection");
 
-    let interpreter = if cfg!(target_os = "macos") {
-        "python3"
-    } else if std::path::Path::new(".venv/bin/python").is_file() {
-        ".venv/bin/python"
-    } else {
-        "python3"
-    };
+    let interpreter = std::env::var_os("TBOOK_PYTHON").unwrap_or_else(|| "python3".into());
     let executable = std::env::current_exe().expect("locate publication check");
     let cache = executable.parent().unwrap().join("pycache");
     let status = std::process::Command::new(interpreter)
@@ -146,6 +142,7 @@ fn verify_boundary() {
             "test_site.SiteBuildTest.test_single_language_site_has_no_localized_catalogues",
             "test_site.SiteBuildTest.test_reader_language_links_use_relative_chapter_paths",
             "test_template.NoBooksTests.test_empty_library_discards_the_host_lock",
+            "test_pandoc.TypstSymbolTest.test_renamed_symbols",
             "test_site.SiteBuildTest.test_post_build_receives_catalogue_digests_before_changes",
             "test_site.SiteBuildTest.test_only_rebuilds_media",
         ])

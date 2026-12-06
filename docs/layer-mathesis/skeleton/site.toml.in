@@ -3,6 +3,7 @@ repo = {{REPOSITORY}}
 base_url = {{SITE_BASE}}
 post_build = {{SITE_POST_BUILD}}
 languages = ["zh", "en"]
+default_language = "en"
 [site.title]
 zh = {{TITLE_ZH}}
 en = {{TITLE_EN}}

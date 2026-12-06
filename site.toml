@@ -5,8 +5,9 @@
 repo = ""
 # Pages base URL for absolute links in PDF and EPUB. An empty value is inferred from repo.
 base_url = ""
-# The first language is the default. Each book can enable a subset.
+# Each book can enable a subset of the site languages.
 languages = ["en", "zh"]
+default_language = "en"
 # Offer the Nyx assistant on the home page, book landing pages and HTML chapters.
 nyx_assistant = true
 # Publish book and slide PDFs as Release assets and link to them from Pages.

@@ -1,5 +1,10 @@
 # Mathesis layer changelog
 
+## [0.8.10] - 2026-12-06
+
+- Upgrade the runner-only engineering template to Copier v0.1.73 and pin stable Runner v0.1.40.
+- Open a newly imported paper's site in English by default while offering its Chinese and English editions.
+
 ## [0.8.9] - 2026-12-06
 
 - The paper layout recognizes the ignored local tool links and evidence directories written by host setup and checks. Git-tracked entries still receive the layout checks.

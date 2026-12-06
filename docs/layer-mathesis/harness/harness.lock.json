@@ -9,13 +9,13 @@
   },
   "engineering_reference": {
     "repository": "chrono-harness/chrono-harness-template",
-    "version": "v0.1.9",
-    "revision": "7c8b0875776262b7004401285bac738c83e284df"
+    "version": "v0.1.14",
+    "revision": "63875355d190ad0095bec1e3e547bf6f1e10de61"
   },
   "adapter": {
     "repository": "chrono-harness/chrono-harness-copier",
-    "version": "v0.1.59",
-    "revision": "707bdb974fb34b35e4e0c8ff571d10dec0f72d41"
+    "version": "v0.1.73",
+    "revision": "0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac"
   },
   "files": {
     "demo/.gitignore": "f3227b2b740a2dcb3f41e9c5995aa85fef0ddc3b31252ea1ee82c17d4d6c455c",
@@ -28,10 +28,10 @@
     "demo/lake-manifest.json": "1bb9bfa56d042f2064d7a53a80f643e9cb1c9104bc1447a26153c267179922ed",
     "demo/lakefile.toml": "8a38a2b7a0e47c7770b014ef92fac9f1e85794c4d3ab7bdf47d64d757bfdf53c",
     "demo/lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
-    "engineering/.chrono-harness/install-tools.sh": "5834d134d3c807ddc1be3a3b398e24be405595bfa9c11d372c6195f5d0bdf7bd",
-    "engineering/.chrono-harness/template-answers.yml": "8d4bfc9fe76261a7fef66373f739575b3128b50dd8255404f301b66790c917c0",
+    "engineering/.chrono-harness/install-tools.sh": "715c8fd14b5b451c896181d1fac609ec7decfc32a2344b780a9fb3660e294a60",
+    "engineering/.chrono-harness/template-answers.yml": "4bb80b47cd1e5692fb908a000401d751d9ab49b92f00a0a9128dcdaa78c08b71",
     "engineering/.config/mise/conf.d/.gitignore": "9fe8240316c14929a10375b0cea122ac59954786819ef27dc3ebb98e5c6f979b",
-    "engineering/.config/mise/conf.d/chrono-harness.toml": "9ee41aaa4a8aa299ca8ab4c4a3af5fc94b9a701311b388a6ccefec4a5d780acc",
+    "engineering/.config/mise/conf.d/chrono-harness.toml": "43b57e9fda8b7a3a828c488dbfca1213a0b7ff58ef865eef05aaa3e8942f8877",
     "engineering/.config/mise/conf.d/selected-chrono-harness.toml": "6e95dd135c898527448fba27bee09ae18b2766be09facacedaa3af78039c4d57",
     "engineering/.gitignore": "20c491d28562b599f390d9c38c7ed0764e80609ef391e3b4e1cd5c6006a369c3",
     "engineering/paper-layout.json": "4f90784cdca03574d3725d3f063ba2a91171c797f032125d921d0dd9fac8dd4c",

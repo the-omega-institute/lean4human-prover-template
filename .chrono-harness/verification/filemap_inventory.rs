@@ -100,6 +100,12 @@ fn release_allowed(cancelled: bool, verified: bool, built: bool, ci_passed: bool
     !cancelled && verified && built && (ci_passed || ci_skipped && prior_ci)
 }
 
+fn supported_python(major: u32, minor: u32) -> (supported: bool)
+    ensures supported == (major > 3 || (major == 3 && minor >= 11)),
+{
+    major > 3 || (major == 3 && minor >= 11)
+}
+
 fn expectations() {
     let accepted = inventory(true, false, false);
     assert(accepted is Accept);
@@ -152,9 +158,15 @@ fn main() {
         (".github/workflows/release.yml", include_bytes!("../../.github/workflows/release.yml").as_slice()),
         (".chrono-harness/verification/check.sh", include_bytes!("check.sh").as_slice()),
         (".chrono-harness/verification/proof-runtime.sh", include_bytes!("proof-runtime.sh").as_slice()),
-        (".chrono-harness/verification/ubuntu-proof-runtime.py", include_bytes!("ubuntu-proof-runtime.py").as_slice()),
-        (".chrono-harness/verification/macos-runtime.py", include_bytes!("macos-runtime.py").as_slice()),
-        (".chrono-harness/verification/macos-book-runtime.py", include_bytes!("macos-book-runtime.py").as_slice()),
+        (".chrono-harness/verification/proof-python.py", include_bytes!("proof-python.py").as_slice()),
+        (".github/workflows/book-exports.yml", include_bytes!("../../.github/workflows/book-exports.yml").as_slice()),
+        ("tools/ci/book_exports.py", include_bytes!("../../tools/ci/book_exports.py").as_slice()),
+        ("tools/tests/test_ci_book_exports.py", include_bytes!("../../tools/tests/test_ci_book_exports.py").as_slice()),
+        ("tools/ci/file_shards.py", include_bytes!("../../tools/ci/file_shards.py").as_slice()),
+        ("tools/tests/test_file_shards.py", include_bytes!("../../tools/tests/test_file_shards.py").as_slice()),
+        ("tools/tbook/__init__.py", include_bytes!("../../tools/tbook/__init__.py").as_slice()),
+        ("tools/tbook/__main__.py", include_bytes!("../../tools/tbook/__main__.py").as_slice()),
+        ("tools/tbook/doctor.py", include_bytes!("../../tools/tbook/doctor.py").as_slice()),
         ("tools/ci/harness_check.py", include_bytes!("../../tools/ci/harness_check.py").as_slice()),
         ("tools/ci/run.py", include_bytes!("../../tools/ci/run.py").as_slice()),
         ("tools/tests/test_ci_transport.py", include_bytes!("../../tools/tests/test_ci_transport.py").as_slice()),
@@ -171,6 +183,9 @@ fn main() {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), compiled, "{path} changed since compilation");
     }
     let mut expected = Vec::new();
+    for (major, minor) in [(2, 99), (3, 10), (3, 11), (3, 13), (4, 0)] {
+        expected.push(format!("python {major}.{minor} {}", supported_python(major, minor)));
+    }
     for required in [false, true] {
         for extra_file in [false, true] {
             for extra_row in [false, true] {
@@ -224,7 +239,7 @@ fn main() {
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().collect::<Vec<_>>(), expected);
     let impact = std::process::Command::new("python3")
         .args(["-B", "-m", "unittest", "test_ci_performance.AffectedPlanTest.test_collaboration_ownership_additions_do_not_select_publication_outputs",
-            "test_ci_performance.PostBuildSelectionTest", "test_ci_transport.BrowserShardTests",
+            "test_ci_performance.PostBuildSelectionTest", "test_ci_transport.BrowserShardTests", "test_file_shards", "test_ci_book_exports",
             "test_template.NoBooksTests.test_release_plan_skips_only_the_current_repository_layer_version",
             "test_verification.ExportRegressionWorkflowTests"])
         .env("PYTHONPATH", "tools:tools/tests")
