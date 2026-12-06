@@ -94,17 +94,19 @@ the protected branch before retrying. A previous head's green check is insuffici
 
 ## Use a theorem from trureturing
 
-Import the upstream Lean module in `Solution.lean` or one of the target’s helpers. Apply its qualified theorem to the fixed proposition. For example, the Mathesis fixture imports `D5.S3.Arith.Lattices.Klartag.Contact.Lemma43` and applies `D5.S3.Arith.Lattices.Klartag.neg_sq_half_add_mul` to the two real variables in its target. [Worked solution](https://github.com/the-omega-institute/mathesis/blob/5387791f1d524bd114e7303a2df70f0a4a85bf9d/infra/verifier/library-proof.json)
+The default proof environment uses Mathlib. To enable official trureturing for one proof, put `-- trureturing-ref: dev` on the first line of `Solution.lean`. You can replace `dev` with another official branch, tag or full commit. Import each upstream module on its own line in the solution or a helper. The fork precheck records the resolved commit, and the topic checks the submitted proof against that same commit.
 
-The default proof environment uses Mathlib. To enable the official trureturing library for one proof, put `-- trureturing-ref: dev` on the first line of `Solution.lean`. You can replace `dev` with another official branch, tag or full commit. Import each upstream module on its own line in the solution or helpers. A fork precheck records the resolved commit. The topic workflow uses that same commit when checking the submitted proof.
-
-To reproduce a result after a ref moves, use the full commit from the original proof plan. For example, the following first line selects a revision containing the worked solution’s theorem.
+This example proves Euclid’s lemma for natural numbers. The admitted target says that when a prime divides a product, it divides at least one factor. The solution imports one D5 module and uses the OmegaMath definition of primality that the module brings into scope. [Upstream theorem](https://github.com/the-omega-institute/trureturing/blob/8ec9d308d732c0a05e77de302dd3a39139443d17/D5/S3/Arith/EuclidLemma.lean)
 
 ```lean
--- trureturing-ref: 9a12ecfdbdc4a5dd38c5f121a576c0e1b88624e6
+-- trureturing-ref: dev
 import Target
-import D5.S3.Arith.Lattices.Klartag.Contact.Lemma43
+import D5.S3.Arith.EuclidLemma
+theorem wishpool_solution : wishpool_target_prop :=
+  fun p a b hp h => D5.S3.Arith.EuclidLemma.euclid_prime_dvd_mul (Omega.Nat.prime_def.mpr hp) h
 ```
+
+To reproduce the verified run, replace `dev` with `8ec9d308d732c0a05e77de302dd3a39139443d17` on the first line. The original fork input includes the full target and solution. [Linux verification](https://github.com/the-omega-institute/mathesis/actions/runs/47692429437)
 
 ## Copy to your own AI
 
@@ -183,7 +185,7 @@ receipt bindings. The examples here are not records of running those checks.
 
 ### 使用 trureturing 定理
 
-题仓默认使用 Mathlib。在本题 `Solution.lean` 的第一行写 `-- trureturing-ref: dev`，即可为这份证明启用官方 trureturing 的 `dev` 分支。也可以将 `dev` 替换为官方分支、标签或完整提交 SHA。把要用的模块导入本题解答或辅助文件。Fork 预检解析上游提交，题仓正式验证使用同一提交。要复验旧证明，可填入原始证明计划中的完整 SHA。[上游定理调用样例](https://github.com/the-omega-institute/mathesis/blob/5387791f1d524bd114e7303a2df70f0a4a85bf9d/infra/verifier/library-proof.json)
+题仓默认使用 Mathlib。在本题 `Solution.lean` 的第一行写 `-- trureturing-ref: dev`，即可为这份证明启用官方 trureturing 的 `dev` 分支。也可以将 `dev` 替换为官方分支、标签或完整提交 SHA。把要用的模块导入本题解答或辅助文件。Fork 预检解析上游提交，题仓正式验证使用同一提交。要复验旧证明，可填入原始证明计划中的完整 SHA。上面的欧几里得引理示例只需导入 `D5.S3.Arith.EuclidLemma`，其中用到的素数定义来自 OmegaMath。[完整解答](#use-a-theorem-from-trureturing)
 
 中文：选择一个已就绪的目标，阅读完整命题、用途和原始来源。可使用自己的
 编辑器或 AI，只修改该目标的 Solution.lean 和 Modules 辅助证明文件，然后
