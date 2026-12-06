@@ -5,20 +5,22 @@
     {
       "path": ".github/workflows/paper-proof.yml",
       "operation": "Paper target contribution",
-      "location": "Protected default branch of the generated topic repository",
+      "location": "Contributor fork on branch push or dispatch; protected topic default branch for PR verification",
       "consumer": "Proof contributors and the Lean4Human portal",
       "inputs": [
         "One admitted target, source and environment at the protected base revision",
         "PR contributor, head revision, solution and permitted Lean helpers",
         "Mathesis proof harness pinned by lean/targets.json",
-        "Protected registry opt-in for updating an existing solution"
+        "Protected registry opt-in for updating an existing solution",
+        "Successful fork proof precheck for an external proof PR at its current base and head"
       ],
       "outputs": [
+        "Fork proof precheck job and the upstream base revision it verified",
         "plan.json",
         "proof-output/receipt.json",
         "proof-output/kernel.log"
       ],
-      "cost": "One standard proof run for an eligible submission. Wall time varies with the environment."
+      "cost": "One fork precheck for a pushed solution, one admission lookup per eligible PR event and one formal topic verification for an admitted revision. Wall time varies with the environment."
     },
     {
       "path": "lean/engineering/proof-gate.json",
