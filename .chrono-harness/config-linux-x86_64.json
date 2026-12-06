@@ -1131,6 +1131,83 @@
         "inputs": [
           "input:ubuntu-native-proof-runtime"
         ]
+      },
+      {
+        "id": "paper-policy-tests-toolchain",
+        "consumer": "test:paper-policy-tests",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "input:installed-verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "tool:sh",
+          "input:proof-shell",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
+        ]
+      },
+      {
+        "id": "paper-policy-tests-linux-link",
+        "consumer": "test:paper-policy-tests",
+        "kind": "native-projection-link-inputs",
+        "inputs": [
+          "input:proof-link-scrt1-o",
+          "input:proof-link-crti-o",
+          "input:proof-link-crtbegins-o",
+          "input:rust-libstd-7d3c8b3343c9c95a",
+          "input:rust-libpanic_unwind-ff93ac03b0a682c8",
+          "input:rust-libobject-a7ba6115ade4b705",
+          "input:rust-libmemchr-1ba61398ed2c734a",
+          "input:rust-libaddr2line-7b0f6e97825481e2",
+          "input:rust-libgimli-1a6fc8b0208bb8fc",
+          "input:rust-libcfg_if-9c6f2168fa87763d",
+          "input:rust-librustc_demangle-472a59a7b73a19f5",
+          "input:rust-libstd_detect-401278cbbb34fdda",
+          "input:rust-libhashbrown-4ff56eecd226607f",
+          "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8",
+          "input:rust-libminiz_oxide-a7264d6b6be47ce0",
+          "input:rust-libadler2-e2ce665ff67b57c0",
+          "input:rust-libunwind-340d0bf6f5821f74",
+          "input:rust-liblibc-7d5a06a231119d28",
+          "input:rust-librustc_std_workspace_core-dfb2205f94d45e38",
+          "input:rust-liballoc-85247acc020adff6",
+          "input:rust-libcore-5cc9b44b3cc93987",
+          "input:rust-libcompiler_builtins-ea8da5fbd1b77660",
+          "input:proof-link-libgcc-s-so",
+          "input:proof-link-libgcc-s-so-1",
+          "input:proof-link-libgcc-a",
+          "input:proof-link-libutil-a",
+          "input:proof-link-librt-a",
+          "input:proof-link-libpthread-a",
+          "input:proof-link-libm-so",
+          "input:proof-link-libm-so-6",
+          "input:proof-link-libmvec-so-1",
+          "input:proof-link-libdl-a",
+          "input:proof-link-libc-so",
+          "input:proof-link-libc-so-6",
+          "input:proof-link-libc-nonshared-a",
+          "input:proof-link-ld-linux-x86-64-so-2",
+          "input:proof-link-crtends-o",
+          "input:proof-link-crtn-o",
+          "tool:node",
+          "tool:python3",
+          "tool:git"
+        ]
+      },
+      {
+        "id": "paper-policy-tests-ubuntu-runtime",
+        "consumer": "test:paper-policy-tests",
+        "kind": "verified-native-proof-runtime",
+        "inputs": [
+          "input:ubuntu-native-proof-runtime"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -1241,6 +1318,14 @@
             "copier-install-toolchain",
             "execution-environment",
             "copier-installer-wheels"
+          ]
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domains": [
+            "paper-policy-tests-toolchain",
+            "paper-policy-tests-linux-link",
+            "execution-environment"
           ]
         }
       ],
@@ -1478,6 +1563,33 @@
             "copier-installer-wheels"
           ],
           "reason": "Pip verifies each permitted binary distribution against the registered lock."
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domain": "paper-policy-tests-toolchain",
+          "state": "bound",
+          "bindings": [
+            "paper-policy-tests-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domain": "paper-policy-tests-linux-link",
+          "state": "bound",
+          "bindings": [
+            "paper-policy-tests-linux-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "paper-policy-tests-ubuntu-runtime"
+          ],
+          "reason": "The registered runtime preparation verifies the publication environment before both strict compiler operations."
         }
       ]
     }

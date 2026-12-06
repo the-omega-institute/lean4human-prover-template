@@ -258,6 +258,16 @@
       "path": "docs/layer-mathesis/native/src/lib.rs",
       "test_script": "paper-policy-tests",
       "actions": {
+        "prepare_runtime": {
+          "operation": "prepare.paper-policy-runtime",
+          "tool": "sh",
+          "argv": [
+            ".chrono-harness/verification/proof-runtime.sh",
+            "harness-projections",
+            "-c",
+            ":"
+          ]
+        },
         "verify": {
           "operation": "verify.paper-policy",
           "tool": "verus",
