@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       admitted: ${{ steps.gate.outputs.admitted }}
+      upstream_binding: ${{ steps.gate.outputs.upstream_binding }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -41,7 +42,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
+          ref: 6a95a4b647fe66128e2057b8e31444b8da2e7bee
           path: checker
           persist-credentials: false
       - name: Read the fork proof result
@@ -57,12 +58,13 @@ jobs:
           ADMITTED: ${{ steps.gate.outputs.admitted }}
           DETAIL: ${{ steps.gate.outputs.detail }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          UPSTREAM_BINDING: ${{ steps.gate.outputs.upstream_binding }}
           CHECK_BINDING: paper-proof:${{ github.event.pull_request.number }}:${{ github.event.pull_request.base.sha }}:${{ github.event.pull_request.head.sha }}:${{ github.run_id }}:${{ github.run_attempt }}
         run: |
           set -euo pipefail
           conclusion=action_required
           if [ "$ADMITTED" = true ]; then conclusion=success; fi
-          jq -n --arg head "$HEAD_SHA" --arg binding "$CHECK_BINDING" --arg conclusion "$conclusion" \
+          jq -n --arg head "$HEAD_SHA" --arg binding "${CHECK_BINDING}${UPSTREAM_BINDING:+:$UPSTREAM_BINDING}" --arg conclusion "$conclusion" \
             --arg detail "${DETAIL:-The fork precheck could not be read. Open the admission run for the error.}" \
             --arg url "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             '{name:"Fork proof precheck",external_id:$binding,head_sha:$head,status:"completed",conclusion:$conclusion,details_url:$url,output:{title:"Fork proof admission",summary:$detail}}' | \
@@ -71,6 +73,9 @@ jobs:
   check:
     name: Paper contribution checks
     needs: admission
+    env:
+      FORK_PROOF_ADMITTED: ${{ needs.admission.outputs.admitted }}
+      FORK_UPSTREAM_BINDING: ${{ needs.admission.outputs.upstream_binding }}
     if: >-
       !cancelled() &&
       ((github.event_name == 'pull_request_target' && !github.event.pull_request.draft &&
@@ -104,7 +109,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
+          ref: 6a95a4b647fe66128e2057b8e31444b8da2e7bee
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -125,9 +130,11 @@ jobs:
             fetch --no-tags --filter=blob:none origin "refs/pull/$PR_NUMBER/head"
           test "$(git -C contribution rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           checker_revision=$(git -C checker rev-parse HEAD)
-          test "$checker_revision" = 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
+          test "$checker_revision" = 6a95a4b647fe66128e2057b8e31444b8da2e7bee
+          upstream=()
+          if [ "${FORK_PROOF_ADMITTED:-}" = true ]; then upstream+=("$FORK_UPSTREAM_BINDING"); fi
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-plan \
-            contribution "$GITHUB_EVENT_PATH" "$checker_revision" "$RUNNER_TEMP/plan.json"
+            contribution "$GITHUB_EVENT_PATH" "$checker_revision" "$RUNNER_TEMP/plan.json" "${upstream[@]}"
           echo "maintenance=$(jq -r .maintenance "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
       - name: Extract the pinned foundation from Git data
         id: environment
@@ -139,8 +146,10 @@ jobs:
           set -euo pipefail
           revision="$BASE_SHA"
           if [ "$MAINTENANCE" = true ]; then revision="$HEAD_SHA"; fi
+          proof_input=()
+          if [ "$MAINTENANCE" = false ]; then proof_input+=("$RUNNER_TEMP/plan.json"); fi
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-foundation \
-            contribution "$revision" "$RUNNER_TEMP/proof-image"
+            contribution "$revision" "$RUNNER_TEMP/proof-image" "${proof_input[@]}"
           key=$(sha256sum "$RUNNER_TEMP/proof-image"/environment/* checker/sdk/proof-harness/templates/Dockerfile \
             checker/sdk/proof-harness/templates/paper/Dockerfile | sha256sum | cut -d' ' -f1)
           echo "key=paper-proof-foundation-linux-amd64-$key" >> "$GITHUB_OUTPUT"
@@ -304,7 +313,7 @@ jobs:
         if: steps.base.outputs.proof == 'true'
         with:
           repository: the-omega-institute/mathesis
-          ref: 2902e03cd84c8b2489a5fbbd1887559faf51ba1d
+          ref: 6a95a4b647fe66128e2057b8e31444b8da2e7bee
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -312,6 +321,7 @@ jobs:
         with:
           toolchain: 1.95.0
       - name: Build the pinned checker and prepare the exact solution
+        id: input
         if: steps.base.outputs.proof == 'true'
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
@@ -319,8 +329,14 @@ jobs:
           set -euo pipefail
           cargo build --locked --release --manifest-path checker/sdk/proof-harness/Cargo.toml --package mathesis-proof-harness
           harness=checker/sdk/proof-harness/target/release/mathesis-proof-harness
-          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 2902e03cd84c8b2489a5fbbd1887559faf51ba1d "$RUNNER_TEMP/input.json"
-          "$harness" paper-foundation contribution "$BASE_SHA" "$RUNNER_TEMP/proof-image"
+          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 6a95a4b647fe66128e2057b8e31444b8da2e7bee "$RUNNER_TEMP/input.json"
+          "$harness" paper-foundation contribution "$BASE_SHA" "$RUNNER_TEMP/proof-image" "$RUNNER_TEMP/input.json"
+          marker=$(jq -er '
+            if .upstream_mode == "disabled" and .upstream == null then "without trureturing"
+            elif .upstream_mode == "trureturing" then
+              .upstream.revision | select(test("^[0-9a-f]{40}$")) | "with trureturing " + .
+            else error("invalid fork proof upstream mode") end' "$RUNNER_TEMP/input.json")
+          echo "upstream_marker=$marker" >> "$GITHUB_OUTPUT"
       - name: Prepare the pinned offline environment
         if: steps.base.outputs.proof == 'true'
         run: |
@@ -333,7 +349,7 @@ jobs:
             docker build -f checker/sdk/proof-harness/templates/paper/Dockerfile -t mathesis-proof-environment "$image"
           fi
           bash checker/sdk/proof-harness/templates/configure-sandbox.sh
-      - name: Verified against ${{ steps.base.outputs.sha }}
+      - name: Verified against ${{ steps.base.outputs.sha }} ${{ steps.input.outputs.upstream_marker }}
         if: steps.base.outputs.proof == 'true'
         run: |
           set -euo pipefail

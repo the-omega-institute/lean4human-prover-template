@@ -82,7 +82,7 @@ FORK_STEPS = {
     "dtolnay/rust-toolchain": "prior && solution_delta",
     "Build the pinned checker and prepare the exact solution": "prior && solution_delta",
     "Prepare the pinned offline environment": "prior && solution_delta",
-    'Verified against ${{ steps.base.outputs.sha }}': "prior && solution_delta",
+    'Verified against ${{ steps.base.outputs.sha }} ${{ steps.input.outputs.upstream_marker }}': "prior && solution_delta",
 }
 
 class WorkflowLoader(yaml.BaseLoader):
@@ -154,8 +154,13 @@ def source(proof, publish):
     admission, check, fork = (jobs[k] for k in ("admission", "check", "fork_precheck"))
     preserve = publish["jobs"]["preserve"]
     require(check["needs"] == "admission" and all("needs" not in j for j in (fork, admission, preserve)) and
-            admission["outputs"] == {"admitted": '${{ steps.gate.outputs.admitted }}'},
-            "incorrect admission dependency")
+            admission["outputs"] == {
+                "admitted": '${{ steps.gate.outputs.admitted }}',
+                "upstream_binding": '${{ steps.gate.outputs.upstream_binding }}',
+            } and check["env"] == {
+                "FORK_PROOF_ADMITTED": '${{ needs.admission.outputs.admitted }}',
+                "FORK_UPSTREAM_BINDING": '${{ needs.admission.outputs.upstream_binding }}',
+            }, "incorrect fork admission or upstream revision binding")
     require(fork["permissions"] == {"contents": "read"} and
             all("uses" not in s or "upload-artifact" not in s["uses"] for s in fork["steps"]),
             "unexpected fork privilege or evidence upload")
