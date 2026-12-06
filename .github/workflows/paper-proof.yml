@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 24b379018529c912f0359754e8cdbb2c49616234
+          ref: 66556b0dfdcccd410e160362aab8b2c16217be07
           path: checker
           persist-credentials: false
       - name: Read the fork proof result
@@ -109,7 +109,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 24b379018529c912f0359754e8cdbb2c49616234
+          ref: 66556b0dfdcccd410e160362aab8b2c16217be07
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -121,16 +121,15 @@ jobs:
         id: plan
         if: github.event_name == 'pull_request_target'
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git -C contribution -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
-            fetch --no-tags --filter=blob:none origin "refs/pull/$PR_NUMBER/head"
+            fetch --no-tags --filter=blob:none origin "$HEAD_SHA"
           test "$(git -C contribution rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           checker_revision=$(git -C checker rev-parse HEAD)
-          test "$checker_revision" = 24b379018529c912f0359754e8cdbb2c49616234
+          test "$checker_revision" = 66556b0dfdcccd410e160362aab8b2c16217be07
           upstream=()
           if [ "${FORK_PROOF_ADMITTED:-}" = true ]; then upstream+=("$FORK_UPSTREAM_BINDING"); fi
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-plan \
@@ -313,7 +312,7 @@ jobs:
         if: steps.base.outputs.proof == 'true'
         with:
           repository: the-omega-institute/mathesis
-          ref: 24b379018529c912f0359754e8cdbb2c49616234
+          ref: 66556b0dfdcccd410e160362aab8b2c16217be07
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -329,7 +328,7 @@ jobs:
           set -euo pipefail
           cargo build --locked --release --manifest-path checker/sdk/proof-harness/Cargo.toml --package mathesis-proof-harness
           harness=checker/sdk/proof-harness/target/release/mathesis-proof-harness
-          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 24b379018529c912f0359754e8cdbb2c49616234 "$RUNNER_TEMP/input.json"
+          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 66556b0dfdcccd410e160362aab8b2c16217be07 "$RUNNER_TEMP/input.json"
           "$harness" paper-foundation contribution "$BASE_SHA" "$RUNNER_TEMP/proof-image" "$RUNNER_TEMP/input.json"
           marker=$(jq -er '
             if .upstream_mode == "disabled" and .upstream == null then "without trureturing"
