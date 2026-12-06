@@ -115,10 +115,17 @@
     "worktree_origin": {
       "retained_inputs": ".chrono-harness/state/inputs/retained.json",
       "baseline_tool_recipe": ".config/mise/conf.d/chrono-harness.toml",
-      "source": "github-branch-publication"
+      "source": "github-branch-publication",
+      "initial_publication": {
+        "owner_id": 363726305,
+        "template_id": 1479728351,
+        "actor_id": 363727369,
+        "registration_path": "lean/targets.json"
+      }
     }
   },
   "standalone_profile": ".chrono-harness/ci/check.json",
+  "generated_template_baseline": true,
   "reusable_caller": {
     "workflow": ".github/workflows/file-checks.yml",
     "job": "Native file checks"
