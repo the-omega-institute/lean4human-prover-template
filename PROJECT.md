@@ -89,7 +89,7 @@ Before undertaking extended research, such as developing a proof or searching fo
 
 ### Branches and pull requests
 
-Create a branch from the latest `origin/main`. Use `<type>/<topic>`, with lowercase letters, digits and single hyphens in the topic. For example, `docs/17-proof-guide` is a documentation branch. The regular types are `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`. Dependabot uses `dependabot/`. Template updates use `template-update/<version>` or `template-update/<layer>/<version>`, and trureturing pin updates use `trureturing-bump/<sha12>`.
+Create a branch from the latest `origin/main`. Use `<type>/<topic>`, with lowercase letters, digits and single hyphens in the topic. For example, `docs/17-proof-guide` is a documentation branch. The regular types are `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`. Template updates use `template-update/<version>` or `template-update/<layer>/<version>`, and trureturing pin updates use `trureturing-bump/<sha12>`.
 
 Use `type(scope): summary` for commits and the PR title. The scope is optional. A breaking change can add `!` before the colon and explain the migration in the body. Open the PR against `main` with a title of at most 100 characters. Describe the problem, changes, checks run and migration. Link the issue with `Closes #123` when merging completes it. Use `Refs` and the full URL for work in another repository. A small fix can explain in the PR why it has no issue.
 
@@ -101,7 +101,7 @@ Wait for the applicable CI checks and reviews. Use squash merge for ordinary cha
 
 ### Repository settings
 
-Each repository configures its own branch protection and variables. Protect `main`, require PRs for administrators as well, keep the bypass list empty, and disable force-pushes and branch deletion. Once installed, require **Check**, **PR conventions** and **Harness setup**. Enable **Allow auto-merge** for eligible Dependabot PRs. The PR conventions check reads the title and branch name. To grandfather existing PR names, set `PR_CONVENTIONS_SINCE` once to the UTC cutoff. New repositories can leave it unset.
+Each repository configures its own branch protection and variables. Protect `main`, require PRs for administrators as well, keep the bypass list empty, and disable force-pushes and branch deletion. Once installed, require **Check**, **PR conventions** and **Harness setup**. Dependabot version update PRs are disabled in this template and in new topics created from it. The PR conventions check reads the title and branch name. To grandfather existing PR names, set `PR_CONVENTIONS_SINCE` once to the UTC cutoff. New repositories can leave it unset.
 
 For Lean4Human topics, the proof merge rule takes effect after the proposition is admitted. [Merge rules for proof PRs](#merge-rules-for-proof-prs)
 
@@ -154,5 +154,7 @@ Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新�
 本模板在生成两份工作流时显式启用 Mathesis 的 `paper-init --fork-precheck` 选项。对已启用 `allow_solution_updates` 的题仓，先确认门户已认可新版 Mathesis 检查器，再提维护 PR。更新登记表里的检查器版本，安装与该版本对应的证明和发布工作流。证明工作流包含 **Fork proof precheck** 任务。维护 PR 合入后，新贡献从该默认分支开始。已有 fork 的贡献者可拉取上游，把解答分支变基到这个提交，在自己的 fork 启用 Actions 后再推送。
 
 模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，题仓的 **Paper target contribution** 工作流用 Lean 校验证明并保存回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
+
+本模板及从它新建的题仓默认关闭 Dependabot 版本更新 PR。
 
 贡献者可查阅[中文贡献规范](CONTRIBUTING.md)或[英文贡献说明](#contributing)。

@@ -2,58 +2,14 @@ _commit: v0.1.73
 _src_path: gh:chrono-harness/chrono-harness-copier
 dependabot_auto_merge: true
 dependabot_updates:
--   commit-message:
-        prefix: ci(deps)
-    directories:
-    - /
-    - /.github/actions/**
-    exclude-paths:
-    - .github/workflows/paper-proof.yml
-    - .github/workflows/paper-publish.yml
-    groups:
-        chrono-host-bootstrap:
-            patterns:
-            - chrono-harness/chrono-harness-host-bootstrap
-        chrono-host-release:
-            patterns:
-            - chrono-harness/chrono-harness-host-release
-        chrono-pr:
-            patterns:
-            - chrono-harness/chrono-harness-pr
-        github-actions:
-            patterns:
-            - '*'
-    package-ecosystem: github-actions
-    schedule:
-        interval: daily
--   commit-message:
-        prefix: build(deps)
+  - package-ecosystem: github-actions
     directory: /
-    groups:
-        node:
-            patterns:
-            - '*'
-    package-ecosystem: npm
+    exclude-paths:
+      - ".github/workflows/paper-proof.yml"
+      - ".github/workflows/paper-publish.yml"
     schedule:
-        interval: daily
--   commit-message:
-        prefix: build(deps)
-    directories:
-    - /
-    - /theme/film
-    groups:
-        python:
-            patterns:
-            - '*'
-    package-ecosystem: pip
-    schedule:
-        interval: daily
--   commit-message:
-        prefix: build(deps)
-    directory: /tools/container
-    package-ecosystem: docker
-    schedule:
-        interval: daily
+      interval: monthly
+    open-pull-requests-limit: 0
 dev_branch: "main"
 features:
 - cache
