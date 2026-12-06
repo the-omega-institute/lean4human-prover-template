@@ -6,7 +6,7 @@
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
   },
-  "harness_revision": "5387791f1d524bd114e7303a2df70f0a4a85bf9d",
+  "harness_revision": "2902e03cd84c8b2489a5fbbd1887559faf51ba1d",
   "repository": "the-omega-institute/lean4human-prover-template",
   "schema": "mathesis.paper-targets.v1",
   "targets": {}
