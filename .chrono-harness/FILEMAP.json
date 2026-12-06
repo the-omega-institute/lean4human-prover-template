@@ -193,7 +193,7 @@
     {"path": "docs/layer-mathesis/CHANGELOG.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "docs/layer-mathesis/CONTRIBUTE.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/HARNESS.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
-    {"path": "docs/layer-mathesis/LAYOUT.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "docs/layer-mathesis/LAYOUT.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "docs/layer-mathesis/MANUSCRIPT.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/PIPELINE.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "docs/layer-mathesis/PREPARATION_CHECKLIST.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}]},
@@ -249,13 +249,14 @@
     {"path": "docs/layer-mathesis/native/legacy-site-hooks.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/src/book.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/src/harness.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "docs/layer-mathesis/native/src/history.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "docs/layer-mathesis/native/src/layout.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "docs/layer-mathesis/native/src/lib.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "docs/layer-mathesis/native/src/history.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "program", "roots": [{"path": "docs/layer-mathesis/native/src/lib.rs", "operation": "verify.paper-policy"}]}},
+    {"path": "docs/layer-mathesis/native/src/layout.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "program", "roots": [{"path": "docs/layer-mathesis/native/src/lib.rs", "operation": "verify.paper-policy"}]}},
+    {"path": "docs/layer-mathesis/native/src/lib.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "program", "roots": [{"path": "docs/layer-mathesis/native/src/lib.rs", "operation": "verify.paper-policy"}]}},
     {"path": "docs/layer-mathesis/native/src/main.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/src/media.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/src/migration.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
-    {"path": "docs/layer-mathesis/native/src/paper.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "docs/layer-mathesis/native/src/paper.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "program", "roots": [{"path": "docs/layer-mathesis/native/src/lib.rs", "operation": "verify.paper-policy"}]}},
+    {"path": "docs/layer-mathesis/native/src/policy.rs", "owner": "mathesis-paper-policy", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "program", "roots": [{"path": "docs/layer-mathesis/native/src/lib.rs", "operation": "verify.paper-policy"}]}},
     {"path": "docs/layer-mathesis/native/src/proof.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/src/requests.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/src/site.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
@@ -263,6 +264,7 @@
     {"path": "docs/layer-mathesis/native/tests/contracts.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/tests/fixtures/film-page.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/tests/harness_assets.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "docs/layer-mathesis/native/tests/paper_policy.rs", "owner": "paper-policy-tests", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "specification", "roots": [{"path": "docs/layer-mathesis/native/tests/paper_policy.rs", "operation": "verify.paper-policy-expectations"}]}},
     {"path": "docs/layer-mathesis/native/tests/site_media.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
     {"path": "docs/layer-mathesis/native/tests/support/mod.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
     {"path": "docs/layer-mathesis/native/tests/upstream.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/mathesis.manifest.json"}, {"kind": "runtime-input", "to": "file:.github/workflows/layer-mathesis-check.yml"}, {"kind": "test-execution", "to": "test:tbook"}]},
@@ -1357,6 +1359,81 @@
       "from": "tool:python3",
       "kind": "test-execution",
       "to": "test:template-manifest"
+    },
+    {
+      "from": "file:docs/layer-mathesis/native/src/policy.rs",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "file:docs/layer-mathesis/native/tests/paper_policy.rs",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "file:docs/layer-mathesis/native/src/history.rs",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "file:docs/layer-mathesis/native/src/paper.rs",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "file:docs/layer-mathesis/native/src/layout.rs",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "file:docs/layer-mathesis/native/src/lib.rs",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "test-execution",
+      "to": "test:paper-policy-tests"
     }
   ],
   "configuration_edges": {
@@ -2079,7 +2156,52 @@
             "from": "input:copier-replay-wheels",
             "kind": "test-execution",
             "to": "test:copier-install"
-          }
+          },
+          {"from": "input:ubuntu-native-proof-runtime", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:installed-verus", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-shell", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-scrt1-o", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-crti-o", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-crtbegins-o", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libstd-7d3c8b3343c9c95a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libpanic_unwind-ff93ac03b0a682c8", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libobject-a7ba6115ade4b705", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libmemchr-1ba61398ed2c734a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libaddr2line-7b0f6e97825481e2", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libgimli-1a6fc8b0208bb8fc", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libcfg_if-9c6f2168fa87763d", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-librustc_demangle-472a59a7b73a19f5", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libstd_detect-401278cbbb34fdda", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libhashbrown-4ff56eecd226607f", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-librustc_std_workspace_alloc-d8ea523cfa8887c8", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libminiz_oxide-a7264d6b6be47ce0", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libadler2-e2ce665ff67b57c0", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libunwind-340d0bf6f5821f74", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-liblibc-7d5a06a231119d28", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-librustc_std_workspace_core-dfb2205f94d45e38", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-liballoc-85247acc020adff6", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libcore-5cc9b44b3cc93987", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libcompiler_builtins-ea8da5fbd1b77660", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libgcc-s-so", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libgcc-s-so-1", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libgcc-a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libutil-a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-librt-a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libpthread-a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libm-so", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libm-so-6", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libmvec-so-1", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libdl-a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libc-so", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libc-so-6", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-libc-nonshared-a", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-ld-linux-x86-64-so-2", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-crtends-o", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:proof-link-crtn-o", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "tool:bash", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "tool:node", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "tool:python3", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "tool:git", "kind": "test-execution", "to": "test:paper-policy-tests"}
         ]
       },
       {
@@ -3543,12 +3665,86 @@
             "from": "environment:SDKROOT",
             "kind": "test-execution",
             "to": "test:copier-install"
-          }
+          },
+          {"from": "input:macos-publication-runtime", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libaddr2line-e677dca3e2f8f084", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libadler2-8cf0f3f2f1ca45ef", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-liballoc-c96559a71b457e0d", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libcfg_if-4edb5643e19b9d8c", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libcompiler_builtins-509456429c759ecd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libcore-a6ee5e65cbfb3a82", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libgimli-d2a4493530cdeb33", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libhashbrown-c5394667b213f2c8", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-liblibc-9f0ce7408ee0ef11", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libmemchr-a407e6519bcf1bbb", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libminiz_oxide-e3a27b24d948ffe9", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libobject-e3d0871761a622ea", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libpanic_unwind-446528f4dd58176f", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-librustc_demangle-ce6a87af66ec6ebd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-librustc_std_workspace_core-1d05f239abeb164b", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libstd-5b7294fd1957169d", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libstd_detect-09542c0c94860075", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-libunwind-da52949f5823d29e", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-rustc", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rustc-driver", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:apple-clang", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:apple-ld", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:rust-llvm-dylib", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-libsystem-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-libc-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-libm-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libcache-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libcommoncrypto-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libcompiler-rt-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libcopyfile-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libcorecrypto-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libdispatch-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libdyld-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libkeymgr-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libmacho-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libquarantine-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libremovefile-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-asl-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-blocks-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-c-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-collections-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-configuration-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-containermanager-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-coreservices-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-darwin-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-dnssd-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-eligibility-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-featureflags-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-info-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-kernel-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-m-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-malloc-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-networkextension-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-notify-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-platform-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-pthread-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-sandbox-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-sanitizers-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-secinit-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-symptoms-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libsystem-trace-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libunwind-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"},
+          {"from": "input:sdk-usr-lib-system-libxpc-tbd", "kind": "test-execution", "to": "test:paper-policy-tests"}
         ]
       }
     ]
   },
   "execution_plans": {
+    "test:paper-policy-tests": {
+      "operations": [
+        "verify.paper-policy",
+        "verify.paper-policy-expectations"
+      ],
+      "timeout_seconds": 300,
+      "output_limit_bytes": 2097152
+    },
     "test:copier-install": {
       "operations": ["prepare.setup-proof", "verify.copier-source", "verify.copier-install"],
       "timeout_seconds": 300,
@@ -3626,6 +3822,10 @@
     },
     {
       "test": "filemap-inventory",
+      "cost": "unmeasured"
+    },
+    {
+      "test": "paper-policy-tests",
       "cost": "unmeasured"
     }
   ],

@@ -1,7 +1,26 @@
+#![allow(unexpected_cfgs)]
+#[cfg(verus_keep_ghost)]
+use vstd::prelude::*;
+
+#[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (!present
+    || match actual { Some(digest) => digest@ == expected@, None => false })))]
+pub fn may_restore(present: bool, actual: Option<&str>, expected: &str) -> bool {
+    !present
+        || match actual {
+            Some(digest) => digest == expected,
+            None => false,
+        }
+}
+
+#[cfg(not(verus_keep_ghost))]
 use crate::util::*;
+#[cfg(not(verus_keep_ghost))]
 use serde_json::Value;
+#[cfg(not(verus_keep_ghost))]
 use std::{collections::BTreeSet, fs, path::Path};
+#[cfg(not(verus_keep_ghost))]
 pub const HISTORY: &str = ".mathesis/collection-history.json";
+#[cfg(not(verus_keep_ghost))]
 pub fn files(root: &Path, work: &str) -> Result<Value> {
     let marker = root.join(HISTORY);
     if !present(&marker) {
@@ -68,6 +87,7 @@ pub fn files(root: &Path, work: &str) -> Result<Value> {
 }
 /// A frozen same-version publication can retain the repository's renamed address.
 /// This is routing provenance only; it never replaces the current paper record.
+#[cfg(not(verus_keep_ghost))]
 pub fn repository(root: &Path, work: &Value, repo: &str) -> Result<()> {
     let original = format!("mathesis-papers/{}", string(&work["repository_name"])?);
     if repo == original {
@@ -95,6 +115,7 @@ pub fn repository(root: &Path, work: &Value, repo: &str) -> Result<()> {
 }
 /// Public routing is supplied independently of the tbook registration/source
 /// repository. Both addresses must have the existing publication provenance.
+#[cfg(not(verus_keep_ghost))]
 pub fn routing(root: &Path, work: &Value, base: &str) -> Result<String> {
     let name = base
         .strip_prefix("https://papers.trureturing.org/")
@@ -105,17 +126,22 @@ pub fn routing(root: &Path, work: &Value, base: &str) -> Result<String> {
     repository(root, work, &repo)?;
     Ok(repo)
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn emit(root: &Path, out: &Path, work: &str) -> Result<Value> {
     let hashes = files(root, work)?;
     // Check every collision before copying any historical file.
     for (name, expected) in object(&hashes)? {
         let dest = safe(out, name)?;
-        if present(&dest) {
-            require(
-                dest.is_file() && digest(&dest)? == string(expected)?,
-                "built content conflicts with a historical version",
-            )?;
-        }
+        let exists = present(&dest);
+        let actual = if exists && dest.is_file() {
+            Some(digest(&dest)?)
+        } else {
+            None
+        };
+        require(
+            may_restore(exists, actual.as_deref(), string(expected)?),
+            "built content conflicts with a historical version",
+        )?;
     }
     for name in object(&hashes)?.keys() {
         let dest = safe(out, name)?;

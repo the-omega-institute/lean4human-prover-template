@@ -1,5 +1,45 @@
+#![allow(unexpected_cfgs)]
+#[cfg(verus_keep_ghost)]
+use vstd::prelude::*;
+
+#[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (selected || installed_registry)))]
+pub fn owns_proof_layout(selected: bool, installed_registry: bool) -> bool {
+    selected || installed_registry
+}
+
+#[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (apply && has_moves)))]
+pub fn apply_moves(apply: bool, has_moves: bool) -> bool {
+    apply && has_moves
+}
+
+pub enum Tidy {
+    Preserve,
+    MoveExample,
+    MoveEntry,
+}
+
+#[cfg_attr(verus_keep_ghost, verus_spec(action => ensures
+    (action matches Tidy::MoveExample) <==> present && unowned_example,
+    (action matches Tidy::MoveEntry) <==> present && !unowned_example && !owned,
+    (action matches Tidy::Preserve) <==> !present || (!unowned_example && owned),
+))]
+pub fn tidy_issue(present: bool, unowned_example: bool, owned: bool) -> Tidy {
+    if !present {
+        Tidy::Preserve
+    } else if unowned_example {
+        Tidy::MoveExample
+    } else if owned {
+        Tidy::Preserve
+    } else {
+        Tidy::MoveEntry
+    }
+}
+
+#[cfg(not(verus_keep_ghost))]
 use crate::{history, paper, proof, util::*};
+#[cfg(not(verus_keep_ghost))]
 use serde_json::{json as value, Value};
+#[cfg(not(verus_keep_ghost))]
 use std::{
     collections::BTreeSet,
     fs,
@@ -7,11 +47,14 @@ use std::{
     process::Command,
 };
 
+#[cfg(not(verus_keep_ghost))]
 pub type Issue = (String, String);
 #[derive(Clone)]
+#[cfg(not(verus_keep_ghost))]
 pub struct Layer {
     pub assets: PathBuf,
 }
+#[cfg(not(verus_keep_ghost))]
 impl Layer {
     pub fn new(assets: PathBuf) -> Result<Self> {
         require(
@@ -33,11 +76,13 @@ impl Layer {
         json(&self.assets.join("site-hook.json"))
     }
 }
+#[cfg(not(verus_keep_ghost))]
 fn contains(rules: &Value, key: &str, name: &str) -> bool {
     rules[key]
         .as_array()
         .is_some_and(|a| a.iter().any(|v| v == name))
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn record_path(name: &str, rules: &Value) -> bool {
     contains(rules, "record_files", name)
         || rules["record_directories"].as_array().is_some_and(|a| {
@@ -47,9 +92,11 @@ pub fn record_path(name: &str, rules: &Value) -> bool {
             })
         })
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn catalog_path(name: &str, rules: &Value) -> bool {
     record_path(name, rules) || contains(rules, "catalog_front", name)
 }
+#[cfg(not(verus_keep_ghost))]
 fn under(name: &str, entry: &str) -> bool {
     if entry.ends_with('/') {
         name.starts_with(entry)
@@ -57,6 +104,7 @@ fn under(name: &str, entry: &str) -> bool {
         name == entry
     }
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn machinery(root: &Path) -> Result<(BTreeSet<String>, BTreeSet<String>, BTreeSet<String>)> {
     let mut configs = vec![];
     let mut entries = BTreeSet::from([
@@ -126,6 +174,7 @@ pub fn machinery(root: &Path) -> Result<(BTreeSet<String>, BTreeSet<String>, BTr
         .collect();
     Ok((entries, roots, metadata))
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn tree_entries(root: &Path, rules: &Value) -> Result<Vec<(PathBuf, String)>> {
     let tracked_result = Command::new("git")
         .arg("-C")
@@ -210,6 +259,7 @@ pub fn tree_entries(root: &Path, rules: &Value) -> Result<Vec<(PathBuf, String)>
     }
     Ok(result)
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn review_issues(root: &Path, mapping: &Value) -> Result<Vec<Issue>> {
     let paths: Vec<_> = [
         root.join(".mathesis/REVIEW.md"),
@@ -301,6 +351,7 @@ pub fn review_issues(root: &Path, mapping: &Value) -> Result<Vec<Issue>> {
         Err(e) => vec![(name, format!("zone 1 statement review: {e}"))],
     })
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
     let rules = layer.rules()?;
     let (entries, roots, metadata) = machinery(root)?;
@@ -308,7 +359,7 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
     let selected = root.join("paper.json").exists();
     // The installed registry owns the standalone proof layout. Its presence is
     // not catalog selection, target admission or proof validation.
-    let proof_owner = selected || root.join(proof::REGISTRY).is_file();
+    let proof_owner = owns_proof_layout(selected, root.join(proof::REGISTRY).is_file());
     let p = if selected {
         json(&safe(root, "paper.json")?)?
     } else {
@@ -698,6 +749,7 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
     }
     Ok(issues.into_iter().collect())
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn check(layer: &Layer, root: &Path) -> Result<()> {
     let issues = issues(layer, root)?;
     require(
@@ -714,6 +766,7 @@ pub fn check(layer: &Layer, root: &Path) -> Result<()> {
     println!("Mathesis layout: four zones OK");
     Ok(())
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn tidy(
     layer: &Layer,
     root: &Path,
@@ -733,19 +786,14 @@ pub fn tidy(
     let mut protected = vec![];
     for (name, rule) in issues(layer, root)? {
         let mut path = root.join(&name);
-        if !present(&path) {
-            protected.push((name, rule));
-            continue;
-        }
         let parts: Vec<_> = name.split('/').collect();
-        if parts.len() >= 2
+        let unowned_example = parts.len() >= 2
             && parts[0] == "books"
             && parts[1].starts_with("example-")
             && parts[1] != selected
-            && !contains(&rules, "reference_books", parts[1])
-        {
-            path = root.join("books").join(parts[1]);
-        } else if name == "books"
+            && !contains(&rules, "reference_books", parts[1]);
+
+        let owned = name == "books"
             || name.starts_with("books/")
             || contains(&rules, "record_metadata", &name)
             || name == ".mathesis"
@@ -757,10 +805,14 @@ pub fn tidy(
             || record_path(&name, &rules)
             || entries.contains(&name)
             || contains(&rules, "front", &name)
-            || name.starts_with("template.d/")
-        {
-            protected.push((name, rule));
-            continue;
+            || name.starts_with("template.d/");
+        match tidy_issue(present(&path), unowned_example, owned) {
+            Tidy::Preserve => {
+                protected.push((name, rule));
+                continue;
+            }
+            Tidy::MoveExample => path = root.join("books").join(parts[1]),
+            Tidy::MoveEntry => (),
         }
         if !moves.iter().any(|p| path.starts_with(p)) {
             moves.retain(|p| !p.starts_with(&path));
@@ -803,7 +855,7 @@ pub fn tidy(
     for (n, r) in &protected {
         println!("PRESERVE {n}: {r}; owner repair required");
     }
-    if apply && !moves.is_empty() {
+    if apply_moves(apply, !moves.is_empty()) {
         let dest = match archive {
             Some(p) => {
                 fs::create_dir(&p)?;
