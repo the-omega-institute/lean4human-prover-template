@@ -1,7 +1,7 @@
 {
   "schema": "trureturing-books.template-manifest.v1",
   "template": "mathesis",
-  "version": "0.8.8",
+  "version": "0.8.9",
   "files": {
     ".github/workflows/layer-mathesis-check.yml": {
       "sha256": "a86e658c4ad6b0fd3be4b801682a1aaef4355cc34aad22c7a09138d51c7b32ab",
@@ -16,7 +16,7 @@
       "mode": "100644"
     },
     "docs/layer-mathesis/CHANGELOG.md": {
-      "sha256": "2a12b87690aed0726edec4f98d82b6252afe6778bf772e07978ea89e9d62bf83",
+      "sha256": "ef263f1833380077a8f12ee5fe33edd62c3db374ea5e6efba263d28b9fea1ffe",
       "mode": "100644"
     },
     "docs/layer-mathesis/CONTRIBUTE.md": {
@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     "docs/layer-mathesis/LAYOUT.md": {
-      "sha256": "14ade13b39757ccadfe0de21c51f66e9d74180bd4d637861e769f4d391176e28",
+      "sha256": "7dcb80ccfdab1149c6f142902f0ee94fe99b49c2565e7d1aab30f5864bd5eb79",
       "mode": "100644"
     },
     "docs/layer-mathesis/MANUSCRIPT.md": {
@@ -228,11 +228,11 @@
       "mode": "100644"
     },
     "docs/layer-mathesis/native/Cargo.lock": {
-      "sha256": "93cbde52c3d12fe93d2a5185663c6d37250da1e6a3bc3a9f4e6123145dd6072c",
+      "sha256": "6dc06f0c7c4441b228fed9b40f263e30f585d5af796da1413e535402aa9253d2",
       "mode": "100644"
     },
     "docs/layer-mathesis/native/Cargo.toml": {
-      "sha256": "104c45d98676e6480e85529f70e9977c5b0e7967d11b125f07bd58d0375f9493",
+      "sha256": "74e9c0a0bfbf83b8262d944865166b11cb2563ebd614c3122e79e7acc7740663",
       "mode": "100644"
     },
     "docs/layer-mathesis/native/build.rs": {
@@ -252,15 +252,15 @@
       "mode": "100644"
     },
     "docs/layer-mathesis/native/src/history.rs": {
-      "sha256": "49aaff5e9d942f063dda56c5187a01648ccc0ccabaa35eed487b7dfc09465325",
+      "sha256": "f1987a3e7da80845dbf9ae584bc07139d89c948842a41f381798ab7bd463cffe",
       "mode": "100644"
     },
     "docs/layer-mathesis/native/src/layout.rs": {
-      "sha256": "5810a0c2d93cac809c508305e3702eeabbbffb6eab7b64f895e4c3372aa76eb2",
+      "sha256": "7d04483318fca864cf37fb50702e292ba5825bf61e507f153112793214b3ff40",
       "mode": "100644"
     },
     "docs/layer-mathesis/native/src/lib.rs": {
-      "sha256": "fb2ccd3529332f3624b4b3830b44104accc4494bf5834b062dc226d51c37bbc0",
+      "sha256": "2015af9cbdc9d4bad93cc3e19581f5da19ae516d7b64af883b3c0640bce29cf2",
       "mode": "100644"
     },
     "docs/layer-mathesis/native/src/main.rs": {
@@ -276,7 +276,11 @@
       "mode": "100644"
     },
     "docs/layer-mathesis/native/src/paper.rs": {
-      "sha256": "ca62a05c742a5ac7dc5ad459f2561d7acf0dc41dc29160ee2511ed06e8583777",
+      "sha256": "931a9c7bdd1bf30ff19cb896b58168cd994445fd5a42a40e9c23307516d25d19",
+      "mode": "100644"
+    },
+    "docs/layer-mathesis/native/src/policy.rs": {
+      "sha256": "3d49ef7472d553716ceea0e73df3744419fd2906c2f229f698cf6ebd687ca858",
       "mode": "100644"
     },
     "docs/layer-mathesis/native/src/proof.rs": {
@@ -305,6 +309,10 @@
     },
     "docs/layer-mathesis/native/tests/harness_assets.rs": {
       "sha256": "9b4ec7d28c39c3bb4f231bed9eb4fcaadb620375db7c94599def7d6a7c2abe38",
+      "mode": "100644"
+    },
+    "docs/layer-mathesis/native/tests/paper_policy.rs": {
+      "sha256": "f12b197c16ead9f6f38c4d630d231c6f82d67ea78dead90f5e4c74fecf030134",
       "mode": "100644"
     },
     "docs/layer-mathesis/native/tests/site_media.rs": {

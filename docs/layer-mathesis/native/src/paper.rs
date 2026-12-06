@@ -1,11 +1,31 @@
+#![allow(unexpected_cfgs)]
+#[cfg(verus_keep_ghost)]
+use vstd::prelude::*;
+
+#[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures
+    requested ==> (ok == (complete && !has_pending)),
+    !requested ==> (ok == (!complete || !has_pending)),
+))]
+pub fn complete_enough(requested: bool, complete: bool, has_pending: bool) -> bool {
+    if requested || complete {
+        complete && !has_pending
+    } else {
+        true
+    }
+}
+
+#[cfg(not(verus_keep_ghost))]
 use crate::{
     book, history,
     layout::{self, Layer},
     proof, requests,
     util::*,
 };
+#[cfg(not(verus_keep_ghost))]
 use serde_json::{json as value, Value};
+#[cfg(not(verus_keep_ghost))]
 use std::{collections::BTreeSet, fs, path::Path};
+#[cfg(not(verus_keep_ghost))]
 pub const REQUIRED: [&str; 5] = [
     "paper.json",
     "CITATION.cff",
@@ -14,8 +34,10 @@ pub const REQUIRED: [&str; 5] = [
     "LICENSES/CC-BY-4.0.txt",
 ];
 // A durable framing byte sequence used by existing catalog consumers, not executable Python.
+#[cfg(not(verus_keep_ghost))]
 pub const FRONT_MARKER: &[u8] =
     b"\n<!-- Mathesis generated repository guide; refresh with paper.py front. -->\n";
+#[cfg(not(verus_keep_ghost))]
 pub fn catalog_bytes(root: &Path, name: &str) -> Result<Vec<u8>> {
     let mut bytes = fs::read(safe(root, name)?)?;
     if name == "README.md" {
@@ -28,11 +50,13 @@ pub fn catalog_bytes(root: &Path, name: &str) -> Result<Vec<u8>> {
     }
     Ok(bytes)
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn config(path: &Path) -> Result<Value> {
     Ok(serde_json::to_value(toml::from_str::<toml::Value>(
         &fs::read_to_string(path)?,
     )?)?)
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn citation(path: &Path) -> Result<Value> {
     let mut result = serde_json::Map::new();
     let mut authors = vec![];
@@ -61,11 +85,13 @@ pub fn citation(path: &Path) -> Result<Value> {
     Ok(Value::Object(result))
 }
 #[derive(Debug)]
+#[cfg(not(verus_keep_ghost))]
 pub struct Projection {
     pub paper: Value,
     pub nodes: Vec<Value>,
     pub manifest: Value,
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn projection(layer: &Layer, root: &Path) -> Result<Projection> {
     let manifest = json(&safe(root, ".mathesis/generated.json")?)?;
     let names = strings(&manifest["generated_paths"])?;
@@ -194,6 +220,7 @@ pub fn projection(layer: &Layer, root: &Path) -> Result<Projection> {
         manifest,
     })
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn front_bytes(root: &Path) -> Result<Vec<u8>> {
     let paper = json(&root.join("paper.json"))?;
     let mapping = json(&root.join(".mathesis/book.json"))?;
@@ -251,6 +278,7 @@ pub fn front_bytes(root: &Path) -> Result<Vec<u8>> {
     bytes.extend_from_slice(guide.join("\n").as_bytes());
     Ok(bytes)
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn front(root: &Path) -> Result<()> {
     if !root.join("paper.json").exists() {
         return Ok(());
@@ -264,6 +292,7 @@ pub fn front(root: &Path) -> Result<()> {
     println!("Generated README.md repository front");
     Ok(())
 }
+#[cfg(not(verus_keep_ghost))]
 fn render(path: &Path, values: &Value) -> Result<String> {
     let mut text = fs::read_to_string(path)?;
     for (k, v) in object(values)? {
@@ -275,6 +304,7 @@ fn render(path: &Path, values: &Value) -> Result<String> {
     )?;
     Ok(text)
 }
+#[cfg(not(verus_keep_ghost))]
 pub struct Fill<'a> {
     pub source: &'a Path,
     pub slug: &'a str,
@@ -283,6 +313,7 @@ pub struct Fill<'a> {
     pub repository: &'a str,
     pub short_slug_reason: Option<&'a str>,
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn fill(layer: &Layer, root: &Path, args: Fill<'_>) -> Result<()> {
     let p = projection(layer, args.source)?;
     let work = &p.paper["work"];
@@ -301,7 +332,7 @@ pub fn fill(layer: &Layer, root: &Path, args: Fill<'_>) -> Result<()> {
     )?;
     let book_dir = safe(root, &format!("books/{}", args.slug))?;
     require(
-        !present(&root.join("paper.json")) && !present(&book_dir),
+        crate::policy::fresh_paper(present(&root.join("paper.json")), present(&book_dir)),
         "paper is already populated; import a new publisher projection in a reviewed update",
     )?;
     require(
@@ -312,14 +343,7 @@ pub fn fill(layer: &Layer, root: &Path, args: Fill<'_>) -> Result<()> {
     for name in &names {
         let dest = safe(root, name)?;
         require(
-            !present(&dest)
-                || [
-                    "README.md",
-                    "CONTRIBUTING.md",
-                    "CHANGELOG.md",
-                    "LICENSES/CC-BY-4.0.txt",
-                ]
-                .contains(&name.as_str()),
+            crate::policy::may_import(present(&dest), name),
             format!("publisher import would overwrite {name}"),
         )?;
     }
@@ -401,6 +425,7 @@ pub fn fill(layer: &Layer, root: &Path, args: Fill<'_>) -> Result<()> {
     println!("Imported {} version {}: {} frozen files; created zh/en skeleton, {} claims pending conversion", string(&work["work"])?, work["current_version"], names.len(), p.nodes.len());
     Ok(())
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn check(layer: &Layer, root: &Path, complete: bool) -> Result<Option<Projection>> {
     layout::check(layer, root)?;
     if !root.join("paper.json").exists() {
@@ -482,28 +507,36 @@ pub fn check(layer: &Layer, root: &Path, complete: bool) -> Result<Option<Projec
         "site.post_build must run the Mathesis site postprocessor; apply the layer migration",
     )?;
     book::check(root, selected, &mapping, complete)?;
-    if complete || mapping["stage"] == "complete" {
-        require(
-            mapping["stage"] == "complete" && pending.is_empty(),
-            "book conversion is incomplete; release preparation refused",
-        )?;
-    }
+    require(
+        complete_enough(
+            complete,
+            mapping["stage"] == "complete",
+            !pending.is_empty(),
+        ),
+        "book conversion is incomplete; release preparation refused",
+    )?;
     println!("Mathesis check: {} version {}; {} generated hashes OK; identity/CFF/book OK; {} mapped results, {} pending claims; stage={}", string(&work["work"])?, work["current_version"], array(&p.manifest["generated_paths"])?.len(), results.len(), pending.len(), string(&mapping["stage"]) ?);
     Ok(Some(p))
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn zenodo_payload(root: &Path, output: &Path, tag: &str, p: &Projection) -> Result<()> {
     let work = &p.paper["work"];
-    require(
-        tag == format!("v{}", work["current_version"])
-            || tag
-                == format!(
-                    "{}-v{}",
-                    string(&work["repository_name"])?,
-                    work["current_version"]
-                ),
-        "release tag/version differs",
-    )?;
-    require(!present(output), "Zenodo artifact output already exists")?;
+    match crate::policy::release(
+        tag,
+        &format!("v{}", work["current_version"]),
+        &format!(
+            "{}-v{}",
+            string(&work["repository_name"])?,
+            work["current_version"]
+        ),
+        present(output),
+    ) {
+        crate::policy::Release::WrongTag => return Err(invalid("release tag/version differs")),
+        crate::policy::Release::OutputExists => {
+            return Err(invalid("Zenodo artifact output already exists"))
+        }
+        crate::policy::Release::Prepare => (),
+    }
     let creators: Vec<_> = array(&work["authors"])?
         .iter()
         .map(|a| {
@@ -543,6 +576,7 @@ pub fn zenodo_payload(root: &Path, output: &Path, tag: &str, p: &Projection) -> 
     );
     Ok(())
 }
+#[cfg(not(verus_keep_ghost))]
 pub fn zenodo(layer: &Layer, root: &Path, output: &Path, tag: &str) -> Result<()> {
     let p = check(layer, root, true)?.ok_or_else(|| invalid("no selected paper"))?;
     zenodo_payload(root, output, tag, &p)

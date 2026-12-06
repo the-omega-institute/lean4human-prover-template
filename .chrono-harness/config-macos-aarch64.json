@@ -1905,6 +1905,107 @@
           "input:macos-book-runtime",
           "environment:PW_CHROMIUM_PATH"
         ]
+      },
+      {
+        "id": "paper-policy-tests-toolchain",
+        "consumer": "test:paper-policy-tests",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "tool:sh",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
+        ]
+      },
+      {
+        "id": "paper-policy-tests-mac-link",
+        "consumer": "test:paper-policy-tests",
+        "kind": "native-projection-link-inputs",
+        "inputs": [
+          "input:rust-libaddr2line-e677dca3e2f8f084",
+          "input:rust-libadler2-8cf0f3f2f1ca45ef",
+          "input:rust-liballoc-c96559a71b457e0d",
+          "input:rust-libcfg_if-4edb5643e19b9d8c",
+          "input:rust-libcompiler_builtins-509456429c759ecd",
+          "input:rust-libcore-a6ee5e65cbfb3a82",
+          "input:rust-libgimli-d2a4493530cdeb33",
+          "input:rust-libhashbrown-c5394667b213f2c8",
+          "input:rust-liblibc-9f0ce7408ee0ef11",
+          "input:rust-libmemchr-a407e6519bcf1bbb",
+          "input:rust-libminiz_oxide-e3a27b24d948ffe9",
+          "input:rust-libobject-e3d0871761a622ea",
+          "input:rust-libpanic_unwind-446528f4dd58176f",
+          "input:rust-librustc_demangle-ce6a87af66ec6ebd",
+          "input:rust-librustc_std_workspace_alloc-a8c6c701828a2c18",
+          "input:rust-librustc_std_workspace_core-1d05f239abeb164b",
+          "input:rust-libstd-5b7294fd1957169d",
+          "input:rust-libstd_detect-09542c0c94860075",
+          "input:rust-libunwind-da52949f5823d29e",
+          "input:rust-rustc",
+          "input:rustc-driver",
+          "input:apple-clang",
+          "input:apple-ld",
+          "input:rust-llvm-dylib",
+          "input:sdk-usr-lib-libsystem-tbd",
+          "input:sdk-usr-lib-libc-tbd",
+          "input:sdk-usr-lib-libm-tbd",
+          "input:sdk-usr-lib-system-libcache-tbd",
+          "input:sdk-usr-lib-system-libcommoncrypto-tbd",
+          "input:sdk-usr-lib-system-libcompiler-rt-tbd",
+          "input:sdk-usr-lib-system-libcopyfile-tbd",
+          "input:sdk-usr-lib-system-libcorecrypto-tbd",
+          "input:sdk-usr-lib-system-libdispatch-tbd",
+          "input:sdk-usr-lib-system-libdyld-tbd",
+          "input:sdk-usr-lib-system-libkeymgr-tbd",
+          "input:sdk-usr-lib-system-libmacho-tbd",
+          "input:sdk-usr-lib-system-libquarantine-tbd",
+          "input:sdk-usr-lib-system-libremovefile-tbd",
+          "input:sdk-usr-lib-system-libsystem-asl-tbd",
+          "input:sdk-usr-lib-system-libsystem-blocks-tbd",
+          "input:sdk-usr-lib-system-libsystem-c-tbd",
+          "input:sdk-usr-lib-system-libsystem-collections-tbd",
+          "input:sdk-usr-lib-system-libsystem-configuration-tbd",
+          "input:sdk-usr-lib-system-libsystem-containermanager-tbd",
+          "input:sdk-usr-lib-system-libsystem-coreservices-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwin-tbd",
+          "input:sdk-usr-lib-system-libsystem-darwindirectory-tbd",
+          "input:sdk-usr-lib-system-libsystem-dnssd-tbd",
+          "input:sdk-usr-lib-system-libsystem-eligibility-tbd",
+          "input:sdk-usr-lib-system-libsystem-featureflags-tbd",
+          "input:sdk-usr-lib-system-libsystem-info-tbd",
+          "input:sdk-usr-lib-system-libsystem-kernel-tbd",
+          "input:sdk-usr-lib-system-libsystem-m-tbd",
+          "input:sdk-usr-lib-system-libsystem-malloc-tbd",
+          "input:sdk-usr-lib-system-libsystem-networkextension-tbd",
+          "input:sdk-usr-lib-system-libsystem-notify-tbd",
+          "input:sdk-usr-lib-system-libsystem-platform-tbd",
+          "input:sdk-usr-lib-system-libsystem-pthread-tbd",
+          "input:sdk-usr-lib-system-libsystem-sandbox-tbd",
+          "input:sdk-usr-lib-system-libsystem-sanitizers-tbd",
+          "input:sdk-usr-lib-system-libsystem-secinit-tbd",
+          "input:sdk-usr-lib-system-libsystem-symptoms-tbd",
+          "input:sdk-usr-lib-system-libsystem-trace-tbd",
+          "input:sdk-usr-lib-system-libunwind-tbd",
+          "input:sdk-usr-lib-system-libxpc-tbd",
+          "environment:DEVELOPER_DIR",
+          "environment:SDKROOT"
+        ]
+      },
+      {
+        "id": "paper-policy-tests-macos-runtime",
+        "consumer": "test:paper-policy-tests",
+        "kind": "verified-native-publication-runtime",
+        "inputs": [
+          "input:macos-publication-runtime"
+        ]
       }
     ],
     "scope": "selected-tests",
@@ -2016,6 +2117,14 @@
             "copier-install-toolchain",
             "execution-environment",
             "copier-installer-wheels"
+          ]
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domains": [
+            "paper-policy-tests-toolchain",
+            "paper-policy-tests-mac-link",
+            "execution-environment"
           ]
         }
       ],
@@ -2263,6 +2372,33 @@
             "copier-installer-wheels"
           ],
           "reason": "Pip verifies each permitted binary distribution against the registered lock."
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domain": "paper-policy-tests-toolchain",
+          "state": "bound",
+          "bindings": [
+            "paper-policy-tests-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domain": "paper-policy-tests-mac-link",
+          "state": "bound",
+          "bindings": [
+            "paper-policy-tests-mac-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:paper-policy-tests",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "paper-policy-tests-macos-runtime"
+          ],
+          "reason": "The registered runtime preparation verifies the publication environment before both strict compiler operations."
         }
       ]
     }
@@ -2750,7 +2886,8 @@
       },
       "publication": {
         "tests": [
-          "test:harness-projections"
+          "test:harness-projections",
+          "test:paper-policy-tests"
         ],
         "report_path": ".chrono-harness/state/publication/check.json"
       }

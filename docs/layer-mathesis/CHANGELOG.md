@@ -1,5 +1,10 @@
 # Mathesis layer changelog
 
+## [0.8.9] - 2026-12-06
+
+- The paper layout recognizes the ignored local tool links and evidence directories written by host setup and checks. Git-tracked entries still receive the layout checks.
+- The native fill, layout, tidy, paper release and historical-file restore commands now share their production decisions with strict Verus contracts. The published checker verifies the decision given the observed catalog, inventory, path classification and file digests. The native tests exercise those observations and command side effects.
+
 ## [0.8.8] - 2026-12-02
 
 - Preserve collected reading URLs when the book publisher records the SHA-256 of its localized catalogue. An existing redirect remains valid. If the language digest is absent or differs, a conflicting page is preserved and the build reports its original error.
