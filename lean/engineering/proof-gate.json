@@ -10,12 +10,13 @@
       "inputs": [
         "One admitted target, source and environment at the protected base revision",
         "PR contributor, head revision, solution and permitted Lean helpers",
+        "The solution's optional official trureturing ref, resolved to a full commit for this proof",
         "Mathesis proof harness pinned by lean/targets.json",
         "Protected registry opt-in for updating an existing solution",
         "Successful fork proof precheck for an external proof PR at its current base and head"
       ],
       "outputs": [
-        "Fork proof precheck job and the upstream base revision it verified",
+        "Fork proof precheck job with the topic base commit and disabled or resolved trureturing selection",
         "plan.json",
         "proof-output/receipt.json",
         "proof-output/kernel.log"
