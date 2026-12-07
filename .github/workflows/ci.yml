@@ -44,7 +44,7 @@ permissions:
 
 concurrency:
   group: >-
-    ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{
+    ci-${{ github.workflow }}-${{ github.event.pull_request.draft && format('deferred-{0}-', github.run_id) || '' }}${{ github.event.pull_request.number || github.ref }}${{
       github.event_name == 'push' && format('-{0}', github.sha) ||
       github.event_name == 'schedule' && '-schedule' || '' }}
   # Push plans compare the event's before and after commits. Give each push its own
@@ -808,7 +808,7 @@ jobs:
           retention-days: 1
 
   check:
-    name: Check
+    name: ${{ github.event.pull_request.draft && 'Deferred ' || '' }}Check
     needs: [plan, validate, browser, stills, build, viz, viz-slow, media, films]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
