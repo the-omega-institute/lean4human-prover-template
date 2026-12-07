@@ -29,7 +29,11 @@ concurrency:
 
 jobs:
   native:
-    if: github.event.deleted != true
+    needs: plan
+    if: >-
+      !cancelled() && github.event.deleted != true &&
+      (github.event_name == 'pull_request' || needs.plan.result == 'success') &&
+      needs.plan.outputs.reuse_pr != 'true'
     name: Native file checks
     uses: ./.github/workflows/native-file-checks.yml
 
@@ -38,6 +42,7 @@ jobs:
     if: github.event.deleted != true && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     outputs:
+      reuse_pr: ${{ steps.topic.outputs.reuse_pr }}
       active: ${{ steps.plan.outputs.active }}
       matrix: ${{ steps.plan.outputs.matrix }}
       attempt: ${{ steps.plan.outputs.attempt }}
@@ -48,7 +53,36 @@ jobs:
           ref: ${{ github.event.inputs.candidate || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Reuse the PR file check for an unchanged topic merge
+        id: topic
+        if: >-
+          github.event_name == 'push' && !github.event.created && github.repository_owner_id == '363726305' &&
+          github.event.sender.id == 363727369 && github.ref_name == github.event.repository.default_branch &&
+          startsWith(github.event.head_commit.message, 'Merge pull request #')
+        env:
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          read -r base head extra <<< "$(git show -s --format=%P "$GITHUB_SHA")"
+          [[ "$base" == "$BEFORE" && -n "$head" && -z "$extra" ]] || exit 0
+          git diff --quiet "$head" "$GITHUB_SHA" || exit 0
+          # A source review or proof must change topic content. Retain maintenance and mixed pushes.
+          git diff --quiet "$base" "$head" -- lean/preparation/proposition lean/proofs/proposition && exit 0
+          git diff --quiet "$base" "$head" -- . ':(exclude).chrono-harness/FILEMAP.json' \
+            ':(exclude)lean/targets.json' ':(exclude)lean/preparation/proposition/audit.json' \
+            ':(exclude)lean/preparation/proposition/proposal.json' ':(exclude)lean/proofs/proposition/Solution.lean' \
+            ':(exclude,glob)lean/proofs/proposition/Modules/**/*.lean' || exit 0
+          subject=$(git show -s --format=%s "$GITHUB_SHA")
+          if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/file-checks.yml/runs?event=pull_request&head_sha=$head" |
+              jq -e --arg source "${subject#* from }" '
+                .total_count == 1 and (.workflow_runs[0] |
+                  (.head_repository.owner.login + "/" + .head_branch) == $source and
+                  (.status == "queued" or .status == "in_progress" or .conclusion == "success"))' >/dev/null; then
+            echo 'reuse_pr=true' >> "$GITHUB_OUTPUT"
+          fi
       - id: plan
+        if: steps.topic.outputs.reuse_pr != 'true'
         env:
           CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
           PYTHONPATH: tools
@@ -108,7 +142,7 @@ jobs:
   check:
     name: check
     needs: [native, plan, shard]
-    if: always() && github.event.deleted != true
+    if: always() && github.event.deleted != true && needs.plan.outputs.reuse_pr != 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Require native result and assigned shard jobs
