@@ -41,6 +41,9 @@ hide = ["example-*"]
 # Report labels under 10 px in a 358 px text column as a "warning" (default) or an "error".
 # phone_labels = "warning"
 
+[template]
+defer_draft_pr_checks = true
+
 [template.workflows]
 harness_setup = "the-omega-institute/lean4human-prover-template"
 pages = "the-omega-institute/lean4human-prover-template"

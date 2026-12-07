@@ -3,6 +3,7 @@ on:
   push:
     branches: [dev, main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]  # tbook: draft PRs
     branches: [dev, main]
   workflow_dispatch:
     inputs:
@@ -31,7 +32,7 @@ jobs:
   native:
     needs: plan
     if: >-
-      !cancelled() && github.event.deleted != true &&
+      !cancelled() && !(true && github.event.pull_request.draft) && github.event.deleted != true &&
       (github.event_name == 'pull_request' || needs.plan.result == 'success') &&
       needs.plan.outputs.reuse_pr != 'true'
     name: Native file checks
@@ -142,7 +143,7 @@ jobs:
   check:
     name: check
     needs: [native, plan, shard]
-    if: always() && github.event.deleted != true && needs.plan.outputs.reuse_pr != 'true'
+    if: always() && !(true && github.event.pull_request.draft) && github.event.deleted != true && needs.plan.outputs.reuse_pr != 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Require native result and assigned shard jobs

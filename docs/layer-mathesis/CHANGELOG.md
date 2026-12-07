@@ -1,5 +1,9 @@
 # Mathesis layer changelog
 
+## [0.8.11] - 2026-12-07
+
+- Hosts with a Books updater that supports `[template] defer_draft_pr_checks = true` can defer the paper consistency and layout check until a pull request is ready for review. Unconfigured hosts keep the ordinary pull request events.
+
 ## [0.8.10] - 2026-12-06
 
 - Upgrade the runner-only engineering template to Copier v0.1.73 and pin stable Runner v0.1.40.
