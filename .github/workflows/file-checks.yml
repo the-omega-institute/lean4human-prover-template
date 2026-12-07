@@ -56,7 +56,7 @@ jobs:
       - name: Reuse the PR file check for an unchanged topic merge
         id: topic
         if: >-
-          github.event_name == 'push' && github.repository_owner_id == '363726305' &&
+          github.event_name == 'push' && !github.event.created && github.repository_owner_id == '363726305' &&
           github.event.sender.id == 363727369 && github.ref_name == github.event.repository.default_branch &&
           startsWith(github.event.head_commit.message, 'Merge pull request #')
         env:
@@ -73,8 +73,12 @@ jobs:
             ':(exclude)lean/targets.json' ':(exclude)lean/preparation/proposition/audit.json' \
             ':(exclude)lean/preparation/proposition/proposal.json' ':(exclude)lean/proofs/proposition/Solution.lean' \
             ':(exclude,glob)lean/proofs/proposition/Modules/**/*.lean' || exit 0
-          if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/file-checks.yml/runs?event=pull_request&head_sha=$head" \
-              --jq '.workflow_runs | any(.status == "in_progress" or .status == "queued" or .conclusion == "success")' | grep -qx true; then
+          subject=$(git show -s --format=%s "$GITHUB_SHA")
+          if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/file-checks.yml/runs?event=pull_request&head_sha=$head" |
+              jq -e --arg source "${subject#* from }" '
+                .total_count == 1 and (.workflow_runs[0] |
+                  (.head_repository.owner.login + "/" + .head_branch) == $source and
+                  (.status == "queued" or .status == "in_progress" or .conclusion == "success"))' >/dev/null; then
             echo 'reuse_pr=true' >> "$GITHUB_OUTPUT"
           fi
       - id: plan
