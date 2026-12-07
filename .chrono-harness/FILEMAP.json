@@ -1,6 +1,12 @@
 {
   "schema_version": 2,
   "status": "active",
+  "reserved_files": [
+    {"cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}], "owner": "verification", "selector": {"path": "lean/proofs/proposition/Solution.lean"}, "surface": "product", "verification": {"role": "data", "roots": []}},
+    {"cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}], "owner": "verification", "selector": {"directory": "lean/proofs/proposition/Modules", "suffix": ".lean"}, "surface": "product", "verification": {"role": "data", "roots": []}},
+    {"selector": {"path": "lean/preparation/proposition/proposal.json"}, "owner": "verification", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"selector": {"path": "lean/preparation/proposition/audit.json"}, "owner": "verification", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/paper-proof.yml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}}
+  ],
   "files": [
     {"path": ".chrono-harness/.gitignore", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}], "verification": {"role": "data", "roots": []}},
     {"path": ".chrono-harness/FILEMAP.json", "owner": "maintenance", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/harness_check.py"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:template-manifest"}, {"kind": "test-execution", "to": "test:setup-proof"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
