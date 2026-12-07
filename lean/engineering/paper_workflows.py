@@ -19,6 +19,7 @@ ATOMS = {
     "github.event_name != 'pull_request_target'": "!pr",
     "github.event_name == 'push'": "push",
     "github.event_name == 'workflow_dispatch'": "manual",
+    "github.event_name != 'workflow_dispatch'": "!manual",
     "github.event_name == 'workflow_run'": "completion",
     "github.event_name != 'workflow_run'": "!completion",
     "github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id": "same_repo",
@@ -30,6 +31,9 @@ ATOMS = {
     "github.event.repository.fork": "fork",
     "github.ref_type == 'branch'": "branch",
     "github.event.deleted": "deleted",
+    "github.event.created": "created",
+    "needs.initial.result != 'failure'": "!initial_failed",
+    "needs.initial.outputs.empty_copy != 'true'": "!empty_copy",
     "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)": "default_branch",
     "needs.admission.result == 'success'": "gate_success",
     "needs.admission.outputs.admitted == 'true'": "admitted",
@@ -55,7 +59,8 @@ ATOMS = {
 # Independent postconditions for the business decisions. 'prior' models the
 # implicit success() inserted by Actions in the absence of a status function.
 ADMISSION = "prior && pr && !draft && !same_repo && (!edited || (run_link && body_changed))"
-OFFICIAL = """!cancelled && (if pr { !draft && ((!edited && same_repo) || (admitted && gate_success)) }
+INITIAL = "prior && push && created && !fork && default_branch"
+OFFICIAL = """!cancelled && !initial_failed && !empty_copy && (if pr { !draft && ((!edited && same_repo) || (admitted && gate_success)) }
     else { default_branch && !fork })"""
 FORK = "prior && fork && branch && !deleted && (push || manual)"
 PRESERVE = "prior && (manual || merged || (completion && origin_success && (origin_pr || origin_push || origin_manual)))"
@@ -149,11 +154,15 @@ def source(proof, publish):
             set(publish["on"]["workflow_dispatch"]["inputs"]) == {"pull_request", "elaboration_run", "elaboration_attempt"},
             "unexpected receipt producer, terminal event or manual recovery inputs")
     jobs = proof["jobs"]
-    require(set(jobs) == {"admission", "check", "fork_precheck"} and set(publish["jobs"]) == {"preserve"},
+    require(set(jobs) == {"initial", "admission", "check", "fork_precheck"} and set(publish["jobs"]) == {"preserve"},
             "unclassified workflow job")
     admission, check, fork = (jobs[k] for k in ("admission", "check", "fork_precheck"))
     preserve = publish["jobs"]["preserve"]
-    require(check["needs"] == "admission" and all("needs" not in j for j in (fork, admission, preserve)) and
+    initial = jobs["initial"]
+    require(initial["permissions"] == {"contents": "read"} and
+            initial["outputs"] == {"empty_copy": '${{ steps.registry.outputs.empty_copy }}'} and
+            initial["steps"][0]["id"] == "registry", "unexpected initial registry input or permissions")
+    require(check["needs"] == ["initial", "admission"] and all("needs" not in j for j in (initial, fork, admission, preserve)) and
             admission["outputs"] == {
                 "admitted": '${{ steps.gate.outputs.admitted }}',
                 "upstream_binding": '${{ steps.gate.outputs.upstream_binding }}',
@@ -174,17 +183,28 @@ def source(proof, publish):
             } and evidence_step["with"]["if-no-files-found"] == "error", "unexpected original evidence files")
     origin = preserve["steps"][0]
     require(origin["id"] == "origin" and origin["env"]["ORIGIN_RUN"] == '${{ github.event.workflow_run.id }}'
-            and origin["env"]["ORIGIN_ATTEMPT"] == '${{ github.event.workflow_run.run_attempt }}',
+            and origin["env"]["ORIGIN_ATTEMPT"] == '${{ github.event.workflow_run.run_attempt }}'
+            and origin["env"]["ORIGIN_EVENT"] == '${{ github.event.workflow_run.event }}'
+            and origin["env"]["PR_NUMBER"] == '${{ github.event.pull_request.number }}',
             "publisher uses a different run or attempt")
-    query = (f'any(.jobs[]; .name == "{check["name"]}" and .conclusion == "success" and '
-             f'any(.steps[]; .name == "{evidence_step["name"]}" and .conclusion == "success"))')
     script = origin["run"].splitlines()
-    require(script == [
-        "set -euo pipefail",
-        'produced=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGIN_RUN/attempts/$ORIGIN_ATTEMPT/jobs?per_page=100" ' + chr(92),
-        f"  --jq '{query}')", 'echo "produced=$produced" >> "$GITHUB_OUTPUT"',
-    ], "publisher no longer observes the original successful job and upload")
+    require(script[0] == "set -euo pipefail" and script[1] == 'if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then'
+            and script[script.index("fi") + 1:] == [
+        'case "$ORIGIN_EVENT" in',
+        "  pull_request_target) evidence_step='Check the exact proof in the offline sandbox' ;;",
+        "  push|workflow_dispatch) evidence_step='Extract target statements for maintenance validation' ;;",
+        "  *) exit 1 ;;",
+        "esac",
+        'produced=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGIN_RUN/attempts/$ORIGIN_ATTEMPT/jobs?per_page=100" |',
+        """  jq -r --arg step "$evidence_step" 'any(.jobs[];""",
+        f'    .name == "{check["name"]}" and .conclusion == "success" and',
+        '    any(.steps[]; .name == $step and .conclusion == "success") and',
+        f"""    any(.steps[]; .name == "{evidence_step["name"]}" and .conclusion == "success"))')""",
+        'echo "produced=$produced" >> "$GITHUB_OUTPUT"',
+    ], "publisher must select successful original proof or elaboration and upload")
     policies = [
+        guard("initial", initial, INITIAL),
+        *step_guards("initial", initial, {"Identify an empty copy of the generating template": "prior"}),
         guard("admission", admission, ADMISSION), guard("official", check, OFFICIAL),
         guard("fork_precheck", fork, FORK), guard("preserve", preserve, PRESERVE),
         *step_guards("admission", admission, {
@@ -198,11 +218,11 @@ def source(proof, publish):
         }),
         *step_guards("fork", fork, FORK_STEPS),
         *step_guards("preserve", preserve, {
-            "Select a run that produced paper evidence": "prior && completion",
-            "actions/checkout": "prior && (!completion || has_evidence)",
-            "dtolnay/rust-toolchain": "prior && (!completion || has_evidence)",
-            "": "prior && (!completion || has_evidence)",
-            "Preserve the original receipt with exact execution provenance": "prior && (!completion || has_evidence)",
+            "Select a run that produced paper evidence": "prior && !manual",
+            "actions/checkout": "prior && (manual || has_evidence)",
+            "dtolnay/rust-toolchain": "prior && (manual || has_evidence)",
+            "": "prior && (manual || has_evidence)",
+            "Preserve the original receipt with exact execution provenance": "prior && (manual || has_evidence)",
         }),
     ]
     return "use vstd::prelude::*;\nverus! {\n" + "\n".join(policies) + "}\n"
