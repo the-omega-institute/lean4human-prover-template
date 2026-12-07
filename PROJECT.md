@@ -54,7 +54,7 @@ Pages publishes a topic after a successful default-branch run of **Paper target 
 
 ### Register future proof files
 
-Use this procedure with a template release whose pinned file checks support reservations with native verification classification. In the target repository, add the `reserved_files` member below to the root `.chrono-harness/FILEMAP.json`. Replace `TARGET_ID` in both selectors with the exact key in that repository's `lean/targets.json`. Register the new target, source and admission evidence as ordinary file rows where needed. Keep the solution absent on `main` when merging the admission PR. The portal creates the repository first. Merge both reservations with the fixed target on protected `main` before opening proof submissions.
+The template reserves four paths for the portal's fixed target ID, `proposition`. They cover the proposal, audit, solution and Lean helpers. The portal can admit a source without rewriting the root FILEMAP. For a manually registered target with another ID, add both proof selectors below to the existing `reserved_files` array, replacing `TARGET_ID` with that target's key. Register its source and admission evidence before opening proof submissions. Keep its solution absent until the first proof PR.
 
 ```json
 {
@@ -161,7 +161,7 @@ Lean4Human 建仓时登记 `preparing` 并固定 `Target.lean`。有审核权限
 
 题仓在默认分支的准入提交通过 **Paper target contribution** 后发布 Pages。Pages 核对原始运行尝试、命题演绎和证据上传步骤。手动发布也要读取所选默认分支提交成功的推送验证。计划执行的书库维护、引用声明验证和预发布留在证明模板仓库。模板仓库也自动运行 Pages 和 Harness 安装验收，派生题仓维护时可手动运行安装验收。
 
-模板固定的文件检查支持带原生验证分类的预留登记后，在受保护的目标准入 PR 中，按示例向根目录的 `.chrono-harness/FILEMAP.json` 添加 `reserved_files`，将两处 `TARGET_ID` 替换为本仓 `lean/targets.json` 中的实际目标键。新增的命题、原文和准入证据按需用普通文件行登记。准入时保持 `main` 上没有解答。确认两条预留已合入受保护的 `main` 后，再开放证明提交或公开题目。首次证明 PR 可新增该目标的 `Solution.lean` 及 `Modules/` 内任意层级的 Lean 辅助文件。**Template file checks** 校验登记，题仓的 **Paper target contribution** 工作流用 Lean 校验证明并保存回执。升级模板时保留根登记表中的预留条目。[登记示例](#register-future-proof-files)
+模板为门户使用的固定目标键 `proposition` 预留四项登记，涵盖来源提案、审阅记录、解答和 Lean 辅助文件。门户准入时可以直接使用这些登记。手动登记其他目标键时，将示例中的两项证明预留追加到已有的 `reserved_files`，并用实际目标键替换 `TARGET_ID`。先登记原文和准入证据，首次证明 PR 再提交解答。**Template file checks** 核对文件登记，**Paper target contribution** 用 Lean 核验证明并保存回执。[登记示例](#register-future-proof-files)
 
 本模板及从它新建的题仓默认关闭 Dependabot 版本更新 PR。
 
