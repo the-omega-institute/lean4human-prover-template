@@ -67,6 +67,97 @@ def tree_snapshot(root: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
+def unscoped_workflow(data: bytes) -> bytes:
+    """Build the upstream fixture from either a source checkout or an installed host."""
+    data = data.replace(template.PR_EVENT + template.READY_EVENTS, template.PR_EVENT).replace(template.DRAFT_DEFERRED, template.DRAFT_CONTROL)
+    gate = template.WORKFLOW_GATE.search(data)
+    if gate is None:
+        return data
+    return data[:gate.start(1)] + data[gate.end(1):]
+
+
+class TestWorkflowSelection(unittest.TestCase):
+    def test_draft_selection_events_and_layer_round_trip(self):
+        root = ".github/workflows/layer-paper-check.yml"
+        body = b"name: Paper\non:\n  pull_request:\n  workflow_dispatch:\njobs:\n  check:\n    if: ${{ " + template.DRAFT_CONTROL + b" }}\n"
+        for path in [root, *TemplateConfig.load(REAL_ROOT).draft_pr_workflows]:
+            source = body if path == root else unscoped_workflow((REAL_ROOT / path).read_bytes())
+            chosen = template.render_workflow(source, path, b"", draft_control=True, defer=True)
+            self.assertIn(template.READY_EVENTS, chosen)
+            self.assertIn(template.DRAFT_DEFERRED, chosen)
+            self.assertNotIn(template.DRAFT_CONTROL, chosen)
+            self.assertEqual(template.render_workflow(chosen, path, b"", draft_control=True, defer=True), chosen)
+            self.assertEqual(template.render_workflow(chosen, path, b"", draft_control=True, defer=False), source)
+        with self.assertRaises(TemplateError):
+            template.render_workflow(body.replace(b"  pull_request:\n", b"  pull_request:\n    types: [closed]\n"), root,
+                                     b"", draft_control=True, defer=True)
+        with self.assertRaises(TemplateError):
+            TemplateConfig.from_bytes(b'[template]\nversion="1"\n[managed]\npaths=["docs/"]\ndraft_pr_workflows=["../x"]')
+
+    def test_scheduled_gates_preserve_source_manual_tag_and_pull_request_paths(self):
+        from test_verification import gha_if
+
+        def job_if(text, job):
+            section = text.split(f"  {job}:\n", 1)[1].split("    runs-on:", 1)[0]
+            return " ".join(section.split("    if: ", 1)[1].split("\n    name:", 1)[0].strip().removeprefix(">-").split())
+
+        gates = {
+            "ci_schedule": "plan", "lean_verify": "verify", "trureturing_bump": "bump",
+            "release_preview": "preview-settings", "template_sync": "discover",
+        }
+        for key, job in gates.items():
+            text = unscoped_workflow((REAL_ROOT / template.WORKFLOW_OPTIONS[key]).read_bytes()).decode()
+            expression = job_if(text, job)
+            for repo, event, expected in (
+                ("org/books", "schedule", True), ("other/topic", "schedule", False),
+                ("someone/fork", "schedule", False), ("other/topic", "workflow_dispatch", True),
+            ):
+                with self.subTest(workflow=key, repo=repo, event=event):
+                    source_scope = "startsWith(format('{0}/', github.repository), '')"
+                    self.assertIn(source_scope, expression)
+                    # Evaluate the source selector projected for the declared template.
+                    expr = expression.replace(source_scope, "selected.host")
+                    context = {"github.event.pull_request.draft": False, "github.repository": repo, "selected.host": (repo + "/").startswith("org/books/")}
+                    self.assertEqual(gha_if(expr, event=event, ref="refs/heads/main", context=context), expected)
+            if key == "ci_schedule":
+                self.assertTrue(gha_if(expression.replace(source_scope, "false"), event="pull_request", ref="refs/pull/1/merge", context={"github.event.pull_request.draft": False}))
+                aggregate = job_if(text, "check")
+                for event, result, expected in (("schedule", "skipped", False), ("schedule", "failure", True),
+                                                 ("pull_request", "success", True), ("pull_request", "failure", True)):
+                    self.assertEqual(gha_if(aggregate, event=event, ref="refs/heads/main",
+                                            context={"needs.plan.result": result}), expected)
+
+    def test_upgrade_reconfigures_only_the_selected_repository_gate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "topic"
+            src = Path(directory) / "books"
+            path = template.WORKFLOW_OPTIONS["harness_setup"]
+            original = unscoped_workflow((REAL_ROOT / path).read_bytes()).decode()
+            old = write(root / path, original)
+            new = write(src / path, original + "\n# New release\n")
+            cfg = TemplateConfig(name="books", repo="org/books", version="1", managed=[".github/workflows/"])
+            base = Manifest("books", "1", {path: template.file_entry(old)})
+            up = template.Upstream(src, str(src), "", "", cfg, Manifest("books", "2", {path: template.file_entry(new)}), None)
+            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/proof-template"\n')
+
+            def update(baseline):
+                actions = template.plan_update(root, cfg, baseline, up)
+                template.select_workflow_hosts(root, baseline, up, actions)
+                self.assertEqual(template.apply_plan(root, up, actions), [])
+                return actions[0].kind
+
+            self.assertEqual(update(base), UPDATE)
+            self.assertIn("'org/proof-template/'", old.read_text())
+            self.assertIn("# New release", old.read_text())
+            self.assertEqual(update(up.manifest), SAME)
+            write(old, old.read_text() + "# locally selected proof producer\n")
+            write(root / "site.toml", "")
+            self.assertEqual(update(up.manifest), UPDATE)
+            self.assertEqual(old.read_text(), new.read_text() + "# locally selected proof producer\n")
+            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/invalid repo"\n')
+            with self.assertRaises(TemplateError):
+                update(up.manifest)
+
 class GitEnv:
     """Isolate git from the user's global configuration (signing, hooks …)."""
 
@@ -131,6 +222,8 @@ def copy_real_managed(dest: Path, *, example: bool = True) -> None:
             os.symlink(os.readlink(src), dst)
         elif src.is_file():
             shutil.copy2(src, dst)
+            if rel in template.WORKFLOW_OPTIONS.values() or rel in cfg.draft_pr_workflows:
+                dst.write_bytes(unscoped_workflow(src.read_bytes()))
     if example and example_fixture():
         for rel in ("books/example-monograph/book.toml", "books/example-monograph/zh/SUMMARY.md"):
             if (REAL_ROOT / rel).exists():
@@ -1347,7 +1440,13 @@ class WorkflowTests(unittest.TestCase):
 
     def test_reader(self):
         _, jobs = read_workflow(WORKFLOWS / "pages.yml")
-        self.assertEqual(set(jobs), {"plan", "admit", "probe", "films", "build", "deploy", "coverage"})
+        core = {"plan", "admit", "probe", "films", "build", "deploy", "coverage"}
+        import tomllib
+        policy = tomllib.loads((REAL_ROOT / "site.toml").read_text()).get("template", {})
+        if policy.get("workflows", {}).get("pages"):
+            self.assertTrue(core.issubset(jobs), core.difference(jobs))
+        else:
+            self.assertEqual(set(jobs), core)
         self.assertEqual(jobs["deploy"]["permissions"], {"contents": "read", "deployments": "write",
                                                       "pages": "write", "id-token": "write"})
         self.assertEqual(jobs["probe"]["permissions"], {"contents": "read", "pages": "read"})

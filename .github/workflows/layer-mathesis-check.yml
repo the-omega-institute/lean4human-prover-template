@@ -1,6 +1,7 @@
 name: Mathesis paper consistency
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]  # tbook: draft PRs
   push:
     branches: [main]
   workflow_dispatch:
@@ -9,7 +10,7 @@ permissions:
 jobs:
   harness-assets:
     name: Runnable paper harness assets
-    if: github.repository_id == '1455220077'
+    if: ${{ !(true && github.event.pull_request.draft) && github.repository_id == '1455220077' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -82,6 +83,7 @@ jobs:
         shell: bash
         run: rm -rf "$RUNNER_TEMP/mathesis-engineering-mise" "$RUNNER_TEMP/mathesis-engineering-evidence"
   check:
+    if: ${{ !(true && github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:

@@ -50,6 +50,10 @@ This template selects Mathesis’s optional `paper-init --fork-precheck` profile
 
 Lean4Human creates a topic with a `preparing` registry entry and a fixed `Target.lean`. An authorized reviewer reads the frozen manuscript and its exact Lean statement through the site review API, then submits the source proposal and a clause-by-clause audit. The site records the audit through a maintenance PR. For an existing preparing topic, first install the portal-supported checker and its generated proof and publication workflows in a maintenance PR. Keep the originally recorded source revision, manuscript digest, Lean file and target digest. Then submit the review for that topic. Once it confirms the admitted bytes and default-branch Lean elaboration, contributors can submit proofs. [Publication and review](https://github.com/the-omega-institute/lean4human/issues/213)
 
+The Books and Mathesis paper layers defer book, file and layout checks on draft PRs. Marking a PR ready starts these checks on the bound head.
+
+Pages publishes a topic after a successful default-branch run of **Paper target contribution** at the admitted revision. The Pages workflow checks the original run attempt and its elaboration and upload steps. A manual Pages run uses the successful push for the selected default-branch revision. Scheduled Books maintenance, including declaration verification and preview releases, runs in the prover template. The prover template also keeps its automatic Pages and Harness installation checks. Generated topics can run installation acceptance manually for maintenance.
+
 ### Register future proof files
 
 The template reserves four paths for the portal's fixed target ID, `proposition`. They cover the proposal, audit, solution and Lean helpers. The portal can admit a source without rewriting the root FILEMAP. For a manually registered target with another ID, add both proof selectors below to the existing `reserved_files` array, replacing `TARGET_ID` with that target's key. Register its source and admission evidence before opening proof submissions. Keep its solution absent until the first proof PR.
@@ -103,7 +107,7 @@ Wait for the applicable CI checks and reviews. Use squash merge for ordinary cha
 
 ### Repository settings
 
-Each repository configures its own branch protection and variables. Protect `main`, require PRs for administrators as well, keep the bypass list empty, and disable force-pushes and branch deletion. Once installed, require **Check**, **PR conventions** and **Harness setup**. Dependabot version update PRs are disabled in this template and in new topics created from it. The PR conventions check reads the title and branch name. To grandfather existing PR names, set `PR_CONVENTIONS_SINCE` once to the UTC cutoff. New repositories can leave it unset.
+Each repository configures its own branch protection and variables. Protect `main`, require PRs for administrators as well, keep the bypass list empty, and disable force-pushes and branch deletion. The prover template requires **Check**, **PR conventions** and **Harness setup**. Generated topics use the portal proof gate and the checks selected for that repository. Dependabot version update PRs are disabled in this template and in new topics created from it. The PR conventions check reads the title and branch name. To grandfather existing PR names, set `PR_CONVENTIONS_SINCE` once to the UTC cutoff. New repositories can leave it unset.
 
 For Lean4Human topics, the proof merge rule takes effect after the proposition is admitted. [Merge rules for proof PRs](#merge-rules-for-proof-prs)
 
@@ -156,6 +160,10 @@ Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新�
 本模板在生成两份工作流时显式启用 Mathesis 的 `paper-init --fork-precheck` 选项。对已启用 `allow_solution_updates` 的题仓，先确认门户已认可新版 Mathesis 检查器，再提维护 PR。更新登记表里的检查器版本，安装与该版本对应的证明和发布工作流。证明工作流包含 **Fork proof precheck** 任务。维护 PR 合入后，新贡献从该默认分支开始。已有 fork 的贡献者可拉取上游，把解答分支变基到这个提交，在自己的 fork 启用 Actions 后再推送。
 
 Lean4Human 建仓时登记 `preparing` 并固定 `Target.lean`。有审核权限的人通过独立审核接口读取冻结原稿，提交原文与 Lean 的逐项核对。站点通过维护 PR 保存审核记录。已有准备中题仓先通过维护 PR 安装站点支持的判题器及其生成的证明与发布工作流，保留原先的来源提交、原稿摘要、Lean 文件和命题摘要。随后通过同一接口提交该题的核对结果。站点核验准入文件和默认分支的 Lean 演绎后开放证明投稿。[发布与审核](https://github.com/the-omega-institute/lean4human/issues/213)
+
+书库与 Mathesis 论文层在草稿 PR 上暂缓书库、文件和布局检查。PR 转为可审时，这些检查验证已绑定的提交。
+
+题仓在默认分支的准入提交通过 **Paper target contribution** 后发布 Pages。Pages 核对原始运行尝试、命题演绎和证据上传步骤。手动发布也要读取所选默认分支提交成功的推送验证。计划执行的书库维护、引用声明验证和预发布留在证明模板仓库。模板仓库也自动运行 Pages 和 Harness 安装验收，派生题仓维护时可手动运行安装验收。
 
 模板为门户使用的固定目标键 `proposition` 预留四项登记，涵盖来源提案、审阅记录、解答和 Lean 辅助文件。门户准入时可以直接使用这些登记。手动登记其他目标键时，将示例中的两项证明预留追加到已有的 `reserved_files`，并用实际目标键替换 `TARGET_ID`。先登记原文和准入证据，首次证明 PR 再提交解答。**Template file checks** 核对文件登记，**Paper target contribution** 用 Lean 核验证明并保存回执。[登记示例](#register-future-proof-files)
 

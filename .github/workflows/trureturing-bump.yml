@@ -36,6 +36,7 @@ env:
 
 jobs:
   bump:
+    if: github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), 'the-omega-institute/lean4human-prover-template/')
     name: Pin the latest trureturing commit
     runs-on: ubuntu-24.04
     timeout-minutes: 45

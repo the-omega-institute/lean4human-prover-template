@@ -26,6 +26,7 @@ permissions:
 
 jobs:
   verify:
+    if: github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), 'the-omega-institute/lean4human-prover-template/')
     name: Re-check cited declarations
     runs-on: ubuntu-24.04
     timeout-minutes: 360
