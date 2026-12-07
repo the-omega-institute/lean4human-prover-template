@@ -25,7 +25,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: book-file-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  group: book-file-checks-${{ github.event_name }}-${{ github.event.pull_request.draft && format('deferred-{0}-', github.run_id) || '' }}${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -144,7 +144,7 @@ jobs:
           retention-days: 1
 
   check:
-    name: check
+    name: ${{ github.event.pull_request.draft && 'Deferred ' || '' }}check
     needs: [native, plan, shard]
     if: always() && !(true && github.event.pull_request.draft) && github.event.deleted != true && needs.plan.outputs.reuse_pr != 'true'
     runs-on: ubuntu-24.04
