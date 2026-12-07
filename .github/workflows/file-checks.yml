@@ -74,10 +74,13 @@ jobs:
             ':(exclude)lean/targets.json' ':(exclude)lean/preparation/proposition/audit.json' \
             ':(exclude)lean/preparation/proposition/proposal.json' ':(exclude)lean/proofs/proposition/Solution.lean' \
             ':(exclude,glob)lean/proofs/proposition/Modules/**/*.lean' || exit 0
+          # The same head can have a skipped draft run before its ready-for-review run.
           subject=$(git show -s --format=%s "$GITHUB_SHA")
           if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/file-checks.yml/runs?event=pull_request&head_sha=$head" |
               jq -e --arg source "${subject#* from }" '
-                .total_count == 1 and (.workflow_runs[0] |
+                select(.total_count == (.workflow_runs | length)) |
+                [.workflow_runs[] | select(.conclusion != "skipped")] |
+                length == 1 and (.[0] |
                   (.head_repository.owner.login + "/" + .head_branch) == $source and
                   (.status == "queued" or .status == "in_progress" or .conclusion == "success"))' >/dev/null; then
             echo 'reuse_pr=true' >> "$GITHUB_OUTPUT"
