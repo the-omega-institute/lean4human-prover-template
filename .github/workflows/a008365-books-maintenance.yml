@@ -1,11 +1,5 @@
-name: Verify reviewed A008365 Books maintenance
-on:
-  pull_request:
-  push:
-    branches: [policy/a008365-books-v200-maintenance]
-    paths:
-      - .github/a008365-books/**
-      - .github/workflows/a008365-books-maintenance.yml
+name: Reviewed A008365 Books bridge maintenance
+on: pull_request
 permissions:
   contents: read
   pull-requests: read
@@ -15,6 +9,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
+      - name: Select the two first-stage Books maintenance PRs
+        run: |
+          case "$GITHUB_REPOSITORY_ID/$GITHUB_REF" in
+            1479996813/refs/pull/12/merge|1480085668/refs/pull/8/merge) ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/lean4human-prover-template
@@ -72,6 +72,19 @@ jobs:
             cp "$case_dir/maintenance.json" "$case_dir/plan.json" "$output/"
             printf '%s #%s at %s replayed %s\n' "$id" "$pr" "$merge" "$actual" >> "$GITHUB_STEP_SUMMARY"
           done < <(jq -r '.[] | [.repository_id,.pr,.outcome,.merge] | @tsv' "$root/selected.json")
+      - name: Recheck the current PR after the kernel run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          selected="$RUNNER_TEMP/review/selected.json"
+          number=$(jq -er 'if length == 1 then .[0].pr else error("expected one candidate") end' "$selected")
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$number" |
+            jq -e --slurpfile reviewed "$selected" --arg sha "$GITHUB_SHA" '
+              $reviewed[0][0] as $r | .state == "open" and .base.ref == "main"
+              and .number == $r.pr and .base.repo.id == $r.repository_id and .head.repo.id == $r.repository_id
+              and .base.sha == $r.base and .head.sha == $r.head and .merge_commit_sha == $r.merge and $sha == $r.merge
+            ' > /dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ always() }}
         with:
