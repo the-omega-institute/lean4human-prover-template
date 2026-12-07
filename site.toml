@@ -45,7 +45,6 @@ hide = ["example-*"]
 defer_draft_pr_checks = true
 
 [template.workflows]
-harness_setup = "the-omega-institute/lean4human-prover-template"
 pages = "the-omega-institute/lean4human-prover-template"
 ci_schedule = "the-omega-institute/lean4human-prover-template"
 lean_verify = "the-omega-institute/lean4human-prover-template"

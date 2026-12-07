@@ -85,6 +85,20 @@ jobs:
                   (.status == "queued" or .status == "in_progress" or .conclusion == "success"))' >/dev/null; then
             echo 'reuse_pr=true' >> "$GITHUB_OUTPUT"
           fi
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && github.repository == 'the-omega-institute/lean4human-prover-template'
+        with:
+          cache: false
+          install: false
+      - name: Verify the prover publisher installation
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && github.repository == 'the-omega-institute/lean4human-prover-template'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          mise run harness-setup
+          sh .chrono-harness/check-template-host.sh "$GITHUB_REPOSITORY" "$DEFAULT_BRANCH" "$(mise which chrono-pr)"
       - id: plan
         if: steps.topic.outputs.reuse_pr != 'true'
         env:
