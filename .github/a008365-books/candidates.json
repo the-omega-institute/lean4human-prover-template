@@ -1,0 +1,114 @@
+[
+  {
+    "repository": "the-omega-institute/lean4human-prover-example-a008365",
+    "repository_id": 1479996813,
+    "pr": 12,
+    "base": "43a516f2a862799b08d0d07a7b3a9d935c088e53",
+    "head": "a9e5faedae418cf16d95321a8fa15e18b25b0d56",
+    "merge": "78a142cdc8158711e9192d6d6b65645a0955e270",
+    "tree": "d62870f158632df493d1cb29412e68da611176b5",
+    "harness": "55048672a6a06975ea8b588e2d4e93f374581cda",
+    "proof_head": "bf0d8f8e5c27235e68877a78d4a7d2500accb6fd",
+    "target": "detlefs-a008365",
+    "outcome": "disproved",
+    "release": "paper-proof-pr-4-bf0d8f8e5c27235e68877a78d4a7d2500accb6fd",
+    "assets": {
+      "plan.json": "ebe0f7a7c3acbc0996c977b57ad744862f6761d3265504870fc293a3ae70b42e",
+      "record.json": "e15c5e1b43d1d91eced56955121910cf63b16cf0f5d80e46bee6c56e6216512f",
+      "kernel.log": "8b5734a99704b8b4a43501f32cf615b820809e63fffe0185a9659dfa67950316",
+      "receipt.json": "324ff48e9ae3e06704dd99c8ecd3b0f9632588ea6c8ee8045f413723d8a3619b"
+    },
+    "protected": [
+      "lean/environment",
+      "lean/targets",
+      "lean/targets.json",
+      "lean/proofs",
+      ".github/workflows/paper-proof.yml",
+      ".github/workflows/paper-publish.yml"
+    ]
+  },
+  {
+    "repository": "the-omega-institute/lean4human-prover-example-a008365",
+    "repository_id": 1479996813,
+    "pr": 11,
+    "base": "43a516f2a862799b08d0d07a7b3a9d935c088e53",
+    "head": "4ddfde66be022497c76d9fbf64456c4c2c9b95ac",
+    "merge": "cb2f6a693ac083f192008a44d105b5faee32e224",
+    "tree": "0080c9e39b6e0194372e0cfe5095070489b28819",
+    "harness": "55048672a6a06975ea8b588e2d4e93f374581cda",
+    "proof_head": "bf0d8f8e5c27235e68877a78d4a7d2500accb6fd",
+    "target": "detlefs-a008365",
+    "outcome": "disproved",
+    "release": "paper-proof-pr-4-bf0d8f8e5c27235e68877a78d4a7d2500accb6fd",
+    "assets": {
+      "plan.json": "ebe0f7a7c3acbc0996c977b57ad744862f6761d3265504870fc293a3ae70b42e",
+      "record.json": "e15c5e1b43d1d91eced56955121910cf63b16cf0f5d80e46bee6c56e6216512f",
+      "kernel.log": "8b5734a99704b8b4a43501f32cf615b820809e63fffe0185a9659dfa67950316",
+      "receipt.json": "324ff48e9ae3e06704dd99c8ecd3b0f9632588ea6c8ee8045f413723d8a3619b"
+    },
+    "protected": [
+      "lean/environment",
+      "lean/targets",
+      "lean/targets.json",
+      "lean/proofs",
+      ".github/workflows/paper-proof.yml",
+      ".github/workflows/paper-publish.yml"
+    ]
+  },
+  {
+    "repository": "the-omega-institute/lean4human-prover-example-a008365-counterexample",
+    "repository_id": 1480085668,
+    "pr": 8,
+    "base": "4906059391ba6e4263b57e669ae40e2f3940c24d",
+    "head": "34bf2bb26eb7a470081c1e0720ac86ae0dfaf4d3",
+    "merge": "81cf717ce9bc2fc1f37e37b027089e9b9ccfd732",
+    "tree": "9d639502dcda6777cb2f34246bbe4933e0ec2e1f",
+    "harness": "55048672a6a06975ea8b588e2d4e93f374581cda",
+    "proof_head": "00e771ef69145c1ac29712c76ff76d143b51c760",
+    "target": "detlefs-counterexample",
+    "outcome": "proved",
+    "release": "paper-proof-pr-2-00e771ef69145c1ac29712c76ff76d143b51c760",
+    "assets": {
+      "plan.json": "5e63134bb1545879b10ffeeaede2027014594afcbd0f9bdab77466bb60ee44a9",
+      "record.json": "2094eb76da0a3a66eb76f607a97c490d2fdff20ebf3af5838a93e39a6d510626",
+      "kernel.log": "b59aea6f14b2eb9483c886e79291da153a7762c833fcc439269dabbfbbc05abc",
+      "receipt.json": "162a51632b0325524809245a8da388210225d92f0bf5ec2161420dadc0419d26"
+    },
+    "protected": [
+      "lean/environment",
+      "lean/targets",
+      "lean/targets.json",
+      "lean/proofs",
+      ".github/workflows/paper-proof.yml",
+      ".github/workflows/paper-publish.yml"
+    ]
+  },
+  {
+    "repository": "the-omega-institute/lean4human-prover-example-a008365-counterexample",
+    "repository_id": 1480085668,
+    "pr": 7,
+    "base": "4906059391ba6e4263b57e669ae40e2f3940c24d",
+    "head": "6b579dcea14651ae3ec3161c7ad1a71a1d8796ca",
+    "merge": "2838f578285a77e49433a51b276a99d31a267065",
+    "tree": "032cf97921864a639f07ef53c4ae1f90df8b174d",
+    "harness": "55048672a6a06975ea8b588e2d4e93f374581cda",
+    "proof_head": "00e771ef69145c1ac29712c76ff76d143b51c760",
+    "target": "detlefs-counterexample",
+    "outcome": "proved",
+    "release": "paper-proof-pr-2-00e771ef69145c1ac29712c76ff76d143b51c760",
+    "assets": {
+      "plan.json": "5e63134bb1545879b10ffeeaede2027014594afcbd0f9bdab77466bb60ee44a9",
+      "record.json": "2094eb76da0a3a66eb76f607a97c490d2fdff20ebf3af5838a93e39a6d510626",
+      "kernel.log": "b59aea6f14b2eb9483c886e79291da153a7762c833fcc439269dabbfbbc05abc",
+      "receipt.json": "162a51632b0325524809245a8da388210225d92f0bf5ec2161420dadc0419d26"
+    },
+    "protected": [
+      "lean/environment",
+      "lean/targets",
+      "lean/targets.json",
+      "lean/proofs",
+      ".github/workflows/paper-proof.yml",
+      ".github/workflows/paper-publish.yml"
+    ]
+  }
+]
