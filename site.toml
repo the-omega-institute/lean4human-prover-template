@@ -44,3 +44,8 @@ hide = ["example-*"]
 [template.workflows]
 harness_setup = "the-omega-institute/lean4human-prover-template"
 pages = "the-omega-institute/lean4human-prover-template"
+ci_schedule = "the-omega-institute/lean4human-prover-template"
+lean_verify = "the-omega-institute/lean4human-prover-template"
+release_preview = "the-omega-institute/lean4human-prover-template"
+template_sync = "the-omega-institute/lean4human-prover-template"
+trureturing_bump = "the-omega-institute/lean4human-prover-template"
