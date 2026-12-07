@@ -43,42 +43,15 @@ fn working_path(regular_file: bool, symlink: bool) -> (listed: bool)
 }
 
 #[derive(Clone, Copy)]
-enum Workflow { FileChecks, HarnessSetup, Pages, Unknown }
+enum Workflow { FileChecks, Pages, Unknown }
 
 fn maintenance_workflow(workflow: Workflow) -> (maintenance: bool)
-    ensures maintenance == ((workflow is FileChecks) || (workflow is HarnessSetup)),
+    ensures maintenance == (workflow is FileChecks),
 {
     match workflow {
-        Workflow::FileChecks | Workflow::HarnessSetup => true,
+        Workflow::FileChecks => true,
         Workflow::Pages | Workflow::Unknown => false,
     }
-}
-
-#[derive(Debug)]
-enum Baseline {
-    FirstParent,
-    MergeBase,
-    Before,
-}
-
-fn workflow_base(pr: bool, empty: bool, forced_branch: bool, present: bool) -> (base: Baseline)
-    ensures
-        (base is FirstParent) == pr,
-        (base is MergeBase) == (!pr && (empty || (forced_branch && !present))),
-        (base is Before) == (!pr && !empty && (!forced_branch || present)),
-{
-    if pr { Baseline::FirstParent }
-    else if empty || (forced_branch && !present) { Baseline::MergeBase }
-    else { Baseline::Before }
-}
-
-// The composite action attempts links in order and publishes recipes only after the final success.
-fn recipe_result(count: usize, first_failure: usize) -> (result: (usize, bool))
-    requires first_failure <= count,
-    ensures result.0 == (if first_failure < count { first_failure as int + 1 } else { count as int }),
-            result.1 == (first_failure == count),
-{
-    if first_failure < count { (first_failure + 1, false) } else { (count, true) }
 }
 
 // The image build installs the npm lock and launches the browser shipped in FROM.
@@ -142,14 +115,37 @@ fn main() {
     let (package, locked) = versions.trim_end().split_once(' ').expect("two npm versions");
     assert!(matching_driver(&image, &package.to_owned(), &locked.to_owned()),
         "Playwright image {image}, npm package {package}, and npm lock {locked} must match");
+    // These managed programs pass through the Books template updater. Check the bytes
+    // classified by its status command and include them in the native compiler receipt.
+    let managed_programs = [
+        (".chrono-harness/check-template-host.sh", include_bytes!("../check-template-host.sh").as_slice()),
+        (".chrono-harness/ci/bootstrap.sh", include_bytes!("../ci/bootstrap.sh").as_slice()),
+        (".chrono-harness/install-tools.sh", include_bytes!("../install-tools.sh").as_slice()),
+        (".chrono-harness/setup.sh", include_bytes!("../setup.sh").as_slice()),
+        (".chrono-harness/verification/check-copier.py", include_bytes!("check-copier.py").as_slice()),
+        (".chrono-harness/verification/template_setup.rs", include_bytes!("template_setup.rs").as_slice()),
+        (".config/mise/conf.d/selected-chrono-harness.toml", include_bytes!("../../.config/mise/conf.d/selected-chrono-harness.toml").as_slice()),
+        (".config/mise/conf.d/template-bootstrap.toml", include_bytes!("../../.config/mise/conf.d/template-bootstrap.toml").as_slice()),
+        (".github/roadmap.cjs", include_bytes!("../../.github/roadmap.cjs").as_slice()),
+        (".github/workflows/dependabot-auto-merge.yml", include_bytes!("../../.github/workflows/dependabot-auto-merge.yml").as_slice()),
+        (".github/workflows/stable-dependencies.yml", include_bytes!("../../.github/workflows/stable-dependencies.yml").as_slice()),
+        ("tools/ci/harness_release.py", include_bytes!("../../tools/ci/harness_release.py").as_slice()),
+        ("tools/tests/test_stable_dependencies.py", include_bytes!("../../tools/tests/test_stable_dependencies.py").as_slice()),
+    ];
+    let mut observation = std::process::Command::new("python3");
+    observation.args(["-B", "tools/tests/test_harness.py", "--managed-program-status"]);
+    for (path, compiled) in managed_programs {
+        assert_eq!(std::fs::read(path).expect(path).as_slice(), compiled, "{path} changed since compilation");
+        observation.arg(path);
+    }
+    let status = observation.env("PYTHONPATH", "tools").output().expect("inspect managed book programs");
+    assert!(status.status.success(), "{}", String::from_utf8_lossy(&status.stderr));
     for (path, compiled) in [
         ("package.json", include_bytes!("../../package.json").as_slice()),
         ("package-lock.json", include_bytes!("../../package-lock.json").as_slice()),
         ("tools/container/Dockerfile", recipe.as_bytes()),
         ("tools/container/prepare.py", include_bytes!("../../tools/container/prepare.py").as_slice()),
-        (".github/actions/harness-tools/action.yml", include_bytes!("../../.github/actions/harness-tools/action.yml").as_slice()),
         (".github/actions/setup/action.yml", include_bytes!("../../.github/actions/setup/action.yml").as_slice()),
-        (".github/workflows/check.yml", include_bytes!("../../.github/workflows/check.yml").as_slice()),
         (".github/workflows/toolchain-image.yml", include_bytes!("../../.github/workflows/toolchain-image.yml").as_slice()),
         (".github/workflows/ci.yml", include_bytes!("../../.github/workflows/ci.yml").as_slice()),
         (".github/workflows/lean-verify.yml", include_bytes!("../../.github/workflows/lean-verify.yml").as_slice()),
@@ -211,21 +207,7 @@ fn main() {
         ("absent", false, false)] {
         expected.push(format!("working {name} {}", working_path(file, link)));
     }
-    for pr in [false, true] {
-        for empty in [false, true] {
-            for forced_branch in [false, true] {
-                for present in [false, true] {
-                    let base = workflow_base(pr, empty, forced_branch, present);
-                    expected.push(format!("workflow {pr} {empty} {forced_branch} {present} {base:?}"));
-                }
-            }
-        }
-    }
-    for limit in 0..=3 {
-        let (attempts, published) = recipe_result(3, limit);
-        expected.push(format!("recipes {limit} {attempts} {published}"));
-    }
-    for (name, workflow) in [("file-checks", Workflow::FileChecks), ("check", Workflow::HarnessSetup),
+    for (name, workflow) in [("file-checks", Workflow::FileChecks),
         ("pages", Workflow::Pages), ("unrecognized-workflow", Workflow::Unknown)] {
         expected.push(format!("maintenance {name} {}", maintenance_workflow(workflow)));
     }

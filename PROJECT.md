@@ -54,7 +54,7 @@ For the two portal pushes that freeze the manuscript and register its preparing 
 
 The Books and Mathesis paper layers defer book, file and layout checks on draft PRs. Marking a PR ready starts these checks on the bound head.
 
-Pages publishes a topic after a successful default-branch run of **Paper target contribution** at the admitted revision. The Pages workflow checks the original run attempt and its elaboration and upload steps. A manual Pages run uses the successful push for the selected default-branch revision. Scheduled Books maintenance, including declaration verification and preview releases, runs in the prover template. The prover template also keeps its automatic Pages and Harness installation checks. Generated topics can run installation acceptance manually for maintenance.
+Pages publishes a topic after a successful default-branch run of **Paper target contribution** at the admitted revision. The Pages workflow checks the original run attempt and its elaboration and upload steps. A manual Pages run uses the successful push for the selected default-branch revision. Scheduled Books maintenance, including declaration verification and preview releases, runs in the prover template. The prover template verifies installation on its own default-branch pushes in Template file checks. Its acceptance command checks that installation and Pages deployment for the landed revision. Topic contributors use the paper proof and publication workflows.
 
 ### Register future proof files
 
@@ -109,7 +109,7 @@ Wait for the applicable CI checks and reviews. Use squash merge for ordinary cha
 
 ### Repository settings
 
-Each repository configures its own branch protection and variables. Protect `main`, require PRs for administrators as well, keep the bypass list empty, and disable force-pushes and branch deletion. The prover template requires **Check**, **PR conventions** and **Harness setup**. Generated topics use the portal proof gate and the checks selected for that repository. Dependabot version update PRs are disabled in this template and in new topics created from it. The PR conventions check reads the title and branch name. To grandfather existing PR names, set `PR_CONVENTIONS_SINCE` once to the UTC cutoff. New repositories can leave it unset.
+Each repository configures its own branch protection and variables. Protect `main`, require PRs for administrators as well, keep the bypass list empty, and disable force-pushes and branch deletion. The prover template registers **Check**, **PR conventions** and **check**. Generated topics use the portal proof gate and the checks selected for that repository. Dependabot version update PRs are disabled in this template and in new topics created from it. The PR conventions check reads the title and branch name. To grandfather existing PR names, set `PR_CONVENTIONS_SINCE` once to the UTC cutoff. New repositories can leave it unset.
 
 For Lean4Human topics, the proof merge rule takes effect after the proposition is admitted. [Merge rules for proof PRs](#merge-rules-for-proof-prs)
 
@@ -167,7 +167,7 @@ Lean4Human 建仓时登记 `preparing` 并固定 `Target.lean`。有审核权限
 
 书库与 Mathesis 论文层在草稿 PR 上暂缓书库、文件和布局检查。PR 转为可审时，这些检查验证已绑定的提交。
 
-题仓在默认分支的准入提交通过 **Paper target contribution** 后发布 Pages。Pages 核对原始运行尝试、命题演绎和证据上传步骤。手动发布也要读取所选默认分支提交成功的推送验证。计划执行的书库维护、引用声明验证和预发布留在证明模板仓库。模板仓库也自动运行 Pages 和 Harness 安装验收，派生题仓维护时可手动运行安装验收。
+题仓在默认分支的准入提交通过 **Paper target contribution** 后发布 Pages。Pages 核对原始运行尝试、命题演绎和证据上传步骤。手动发布也要读取所选默认分支提交成功的推送验证。计划执行的书库维护、引用声明验证和预发布留在证明模板仓库。模板仓在自身默认分支的文件检查中验证实际安装，落地验收同时检查安装记录和 Pages 部署。题仓贡献者使用论文证明和发布工作流。
 
 模板为门户使用的固定目标键 `proposition` 预留四项登记，涵盖来源提案、审阅记录、解答和 Lean 辅助文件。门户准入时可以直接使用这些登记。手动登记其他目标键时，将示例中的两项证明预留追加到已有的 `reserved_files`，并用实际目标键替换 `TARGET_ID`。先登记原文和准入证据，首次证明 PR 再提交解答。**Template file checks** 核对文件登记，**Paper target contribution** 用 Lean 核验证明并保存回执。[登记示例](#register-future-proof-files)
 

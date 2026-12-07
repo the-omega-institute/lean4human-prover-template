@@ -79,13 +79,21 @@ jobs:
         with:
           cache: false
           install: false
-      - name: Verify the tagged commit passed Harness setup on the default branch
+      - name: Verify the publisher checkout and landed file checks
         env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
         run: |
           mise run harness-setup
+          sh .chrono-harness/check-template-host.sh "$GITHUB_REPOSITORY" "$DEFAULT_BRANCH" "$(mise which chrono-pr)"
           mise run harness-accept --landed "$GITHUB_SHA"
+      - name: Verify the publisher's setup and Copier projections
+        run: |
+          sh .chrono-harness/verification/check.sh
+          python3 -m venv "$RUNNER_TEMP/books-copier"
+          "$RUNNER_TEMP/books-copier/bin/python" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r .chrono-harness/verification/copier-requirements.txt
+          "$RUNNER_TEMP/books-copier/bin/python" -B .chrono-harness/verification/check-copier.py
 
       - name: Find successful default-branch CI for the tagged commit
         id: ci

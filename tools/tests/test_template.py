@@ -74,7 +74,8 @@ def unscoped_workflow(data: bytes, path: str = "") -> bytes:
     gate = template.WORKFLOW_GATE.search(data)
     if gate is None:
         return data
-    return data[:gate.start(1)] + data[gate.end(1):]
+    return template.render_workflow(data, path, b"",
+                                    draft_control=False, defer=False)
 
 
 class TestWorkflowSelection(unittest.TestCase):
@@ -169,18 +170,34 @@ class TestWorkflowSelection(unittest.TestCase):
                     self.assertEqual(gha_if(aggregate, event=event, ref="refs/heads/main",
                                             context={"needs.plan.result": result}), expected)
 
+    def test_retiring_installation_selection_preserves_other_site_settings_and_local_workflow(self):
+        import runpy
+        migrate = runpy.run_path(str(REAL_ROOT / "tools/migrations/v2.0.0.py"))["migrate"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            before = '# site\n[other]\nharness_setup="private"\n[template.workflows]\npages = "org/project"\n'
+            site = write(root / "site.toml", before + 'harness_setup = "org/publisher"\n')
+            workflow = write(root / ".github/workflows/check.yml", "name: Host check\n")
+            self.assertEqual(len(migrate(root)), 2)
+            self.assertEqual(site.read_text(), before)
+            self.assertEqual(workflow.read_text(), "name: Host check\n")
+            self.assertEqual(migrate(root), [])
+            site.write_text('template.workflows = {harness_setup="org/publisher", pages="org/pages"}\n')
+            migrate(root)
+            self.assertEqual(site.read_text(), 'template.workflows = {pages="org/pages"}\n')
+
     def test_upgrade_reconfigures_only_the_selected_repository_gate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "topic"
             src = Path(directory) / "books"
-            path = template.WORKFLOW_OPTIONS["harness_setup"]
+            path = template.WORKFLOW_OPTIONS["pages"]
             original = unscoped_workflow((REAL_ROOT / path).read_bytes(), path).decode()
             old = write(root / path, original)
             new = write(src / path, original + "\n# New release\n")
             cfg = TemplateConfig(name="books", repo="org/books", version="1", managed=[".github/workflows/"])
             base = Manifest("books", "1", {path: template.file_entry(old)})
             up = template.Upstream(src, str(src), "", "", cfg, Manifest("books", "2", {path: template.file_entry(new)}), None)
-            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/proof-template"\n')
+            write(root / "site.toml", '[template.workflows]\npages = "org/proof-template"\n')
 
             def update(baseline):
                 actions = template.plan_update(root, cfg, baseline, up)
@@ -196,7 +213,7 @@ class TestWorkflowSelection(unittest.TestCase):
             write(root / "site.toml", "")
             self.assertEqual(update(up.manifest), UPDATE)
             self.assertEqual(old.read_text(), new.read_text() + "# locally selected proof producer\n")
-            write(root / "site.toml", '[template.workflows]\nharness_setup = "org/invalid repo"\n')
+            write(root / "site.toml", '[template.workflows]\npages = "org/invalid repo"\n')
             with self.assertRaises(TemplateError):
                 update(up.manifest)
 

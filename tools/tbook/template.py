@@ -940,7 +940,6 @@ class Action:
 
 
 WORKFLOW_OPTIONS = {
-    "harness_setup": ".github/workflows/check.yml",
     "pages": ".github/workflows/pages.yml",
     "ci_schedule": ".github/workflows/ci.yml",
     "lean_verify": ".github/workflows/lean-verify.yml",
