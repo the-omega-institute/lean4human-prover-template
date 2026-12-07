@@ -50,6 +50,8 @@ This template selects Mathesis’s optional `paper-init --fork-precheck` profile
 
 Lean4Human creates a topic with a `preparing` registry entry and a fixed `Target.lean`. An authorized reviewer reads the frozen manuscript and its exact Lean statement through the site review API, then submits the source proposal and a clause-by-clause audit. The site records the audit through a maintenance PR. For an existing preparing topic, first install the portal-supported checker and its generated proof and publication workflows in a maintenance PR. Keep the originally recorded source revision, manuscript digest, Lean file and target digest. Then submit the review for that topic. Once it confirms the admitted bytes and default-branch Lean elaboration, contributors can submit proofs. [Publication and review](https://github.com/the-omega-institute/lean4human/issues/213)
 
+For the two portal pushes that freeze the manuscript and register its preparing target, the proof workflow reads the registry at the push and its parent. When it recognizes the publication, the reviewer can proceed while the workflow skips the Lean job. The final review PR and its admitted default-branch commit each run the Lean check.
+
 The Books and Mathesis paper layers defer book, file and layout checks on draft PRs. Marking a PR ready starts these checks on the bound head.
 
 Pages publishes a topic after a successful default-branch run of **Paper target contribution** at the admitted revision. The Pages workflow checks the original run attempt and its elaboration and upload steps. A manual Pages run uses the successful push for the selected default-branch revision. Scheduled Books maintenance, including declaration verification and preview releases, runs in the prover template. The prover template also keeps its automatic Pages and Harness installation checks. Generated topics can run installation acceptance manually for maintenance.
@@ -160,6 +162,8 @@ Lean4Human 题仓在受保护的登记表设置 `allow_solution_updates`。新�
 本模板在生成两份工作流时显式启用 Mathesis 的 `paper-init --fork-precheck` 选项。对已启用 `allow_solution_updates` 的题仓，先确认门户已认可新版 Mathesis 检查器，再提维护 PR。更新登记表里的检查器版本，安装与该版本对应的证明和发布工作流。证明工作流包含 **Fork proof precheck** 任务。维护 PR 合入后，新贡献从该默认分支开始。已有 fork 的贡献者可拉取上游，把解答分支变基到这个提交，在自己的 fork 启用 Actions 后再推送。
 
 Lean4Human 建仓时登记 `preparing` 并固定 `Target.lean`。有审核权限的人通过独立审核接口读取冻结原稿，提交原文与 Lean 的逐项核对。站点通过维护 PR 保存审核记录。已有准备中题仓先通过维护 PR 安装站点支持的判题器及其生成的证明与发布工作流，保留原先的来源提交、原稿摘要、Lean 文件和命题摘要。随后通过同一接口提交该题的核对结果。站点核验准入文件和默认分支的 Lean 演绎后开放证明投稿。[发布与审核](https://github.com/the-omega-institute/lean4human/issues/213)
+
+门户分两次推送冻结原文和登记准备中的命题。证明工作流读取推送提交及其父提交的登记，识别出这两次写入后跳过 Lean 作业。审核者可以立即核对固定版本。最终审核 PR 和合入后的默认分支提交各自执行 Lean 检查。
 
 书库与 Mathesis 论文层在草稿 PR 上暂缓书库、文件和布局检查。PR 转为可审时，这些检查验证已绑定的提交。
 
