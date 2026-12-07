@@ -31,9 +31,8 @@ ATOMS = {
     "github.event.repository.fork": "fork",
     "github.ref_type == 'branch'": "branch",
     "github.event.deleted": "deleted",
-    "github.event.created": "created",
-    "needs.initial.result != 'failure'": "!initial_failed",
-    "needs.initial.outputs.empty_copy != 'true'": "!empty_copy",
+    "needs.initial.result == 'success'": "classified",
+    "needs.initial.outputs.preparation == 'true'": "preparation",
     "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)": "default_branch",
     "needs.admission.result == 'success'": "gate_success",
     "needs.admission.outputs.admitted == 'true'": "admitted",
@@ -59,8 +58,8 @@ ATOMS = {
 # Independent postconditions for the business decisions. 'prior' models the
 # implicit success() inserted by Actions in the absence of a status function.
 ADMISSION = "prior && pr && !draft && !same_repo && (!edited || (run_link && body_changed))"
-INITIAL = "prior && push && created && !fork && default_branch"
-OFFICIAL = """!cancelled && !initial_failed && !empty_copy && (if pr { !draft && ((!edited && same_repo) || (admitted && gate_success)) }
+INITIAL = "prior && push && !deleted && !fork && default_branch"
+OFFICIAL = """!cancelled && !(classified && preparation) && (if pr { !draft && ((!edited && same_repo) || (admitted && gate_success)) }
     else { default_branch && !fork })"""
 FORK = "prior && fork && branch && !deleted && (push || manual)"
 PRESERVE = "prior && (manual || merged || (completion && origin_success && (origin_pr || origin_push || origin_manual)))"
@@ -160,8 +159,8 @@ def source(proof, publish):
     preserve = publish["jobs"]["preserve"]
     initial = jobs["initial"]
     require(initial["permissions"] == {"contents": "read"} and
-            initial["outputs"] == {"empty_copy": '${{ steps.registry.outputs.empty_copy }}'} and
-            initial["steps"][0]["id"] == "registry", "unexpected initial registry input or permissions")
+            initial["outputs"] == {"preparation": '${{ steps.registry.outputs.preparation }}'} and
+            initial["steps"][0]["id"] == "registry", "unexpected publication registry input or permissions")
     require(check["needs"] == ["initial", "admission"] and all("needs" not in j for j in (initial, fork, admission, preserve)) and
             admission["outputs"] == {
                 "admitted": '${{ steps.gate.outputs.admitted }}',
@@ -204,7 +203,7 @@ def source(proof, publish):
     ], "publisher must select successful original proof or elaboration and upload")
     policies = [
         guard("initial", initial, INITIAL),
-        *step_guards("initial", initial, {"Identify an empty copy of the generating template": "prior"}),
+        *step_guards("initial", initial, {"Identify a generated publication awaiting source review": "prior"}),
         guard("admission", admission, ADMISSION), guard("official", check, OFFICIAL),
         guard("fork_precheck", fork, FORK), guard("preserve", preserve, PRESERVE),
         *step_guards("admission", admission, {
@@ -212,7 +211,7 @@ def source(proof, publish):
             "Report the result on the submitted commit": "!noop && !existing",
         }, {"actions/checkout"}),
         *step_guards("official", check, CHECK_STEPS, {
-            "Free disposable runner space for the pinned Mathlib cache", "actions/checkout",
+            "actions/checkout",
             "dtolnay/rust-toolchain", "Build the trusted checker", "Extract the pinned foundation from Git data",
             "Configure the disposable runner for Comparator namespaces",
         }),
