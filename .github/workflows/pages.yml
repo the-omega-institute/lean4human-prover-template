@@ -213,7 +213,7 @@ jobs:
   admit:
     name: Reserve a Pages publication slot
     needs: plan
-    if: needs.plan.outputs.site == 'true'
+    if: "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.site == 'true'"
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     permissions:
@@ -233,7 +233,7 @@ jobs:
 
   probe:
     needs: plan
-    if: needs.plan.outputs.site == 'true'
+    if: "!cancelled() && needs.plan.result == 'success' && needs.plan.outputs.site == 'true'"
     name: Is GitHub Pages enabled?
     runs-on: ubuntu-24.04
     timeout-minutes: 65
@@ -254,7 +254,9 @@ jobs:
   films:
     name: Prepare publication films (${{ matrix.shard }})
     needs: [plan, admit, probe]
-    if: needs.plan.outputs.films == 'true'
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.admit.result == 'success' &&
+      needs.probe.result == 'success' && needs.plan.outputs.films == 'true'
     runs-on: ubuntu-24.04
     container: ${{ fromJSON(needs.plan.outputs.film_toolchain || 'null') }}
     timeout-minutes: 90
