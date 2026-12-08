@@ -5,13 +5,11 @@
 # trureturing.lock.json, imports every cited module and checks for each cited declaration that it
 # exists, lives in the expected module, has the expected kind, and that its axioms are only
 # propext, Classical.choice and Quot.sound (no sorryAx). It needs a full Lean build of the cited
-# modules, so it runs weekly, on demand, and from the release workflow (workflow_call) — not per PR.
+# modules. This proof template runs it on demand and when requested by the book release workflow.
 name: Lean deep verification
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "37 4 * * 1" # Mondays 04:37 UTC
   workflow_call:
     inputs:
       trureturing_sha:
@@ -26,7 +24,6 @@ permissions:
 
 jobs:
   verify:
-    if: github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), 'the-omega-institute/lean4human-prover-template/')
     name: Re-check cited declarations
     runs-on: ubuntu-24.04
     timeout-minutes: 360
