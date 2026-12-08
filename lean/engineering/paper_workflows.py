@@ -186,7 +186,7 @@ def source(proof, publish):
             and origin["env"]["ORIGIN_EVENT"] == '${{ github.event.workflow_run.event }}'
             and origin["env"]["PR_NUMBER"] == '${{ github.event.pull_request.number }}',
             "publisher uses a different run or attempt")
-    script = origin["run"].splitlines()
+    script = [line for line in origin["run"].splitlines() if not line.lstrip().startswith("#")]
     require(script[0] == "set -euo pipefail" and script[1] == 'if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then'
             and script[script.index("fi") + 1:] == [
         'case "$ORIGIN_EVENT" in',
@@ -195,12 +195,19 @@ def source(proof, publish):
         "  *) exit 1 ;;",
         "esac",
         'produced=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGIN_RUN/attempts/$ORIGIN_ATTEMPT/jobs?per_page=100" |',
-        """  jq -r --arg step "$evidence_step" 'any(.jobs[];""",
-        f'    .name == "{check["name"]}" and .conclusion == "success" and',
-        '    any(.steps[]; .name == $step and .conclusion == "success") and',
-        f"""    any(.steps[]; .name == "{evidence_step["name"]}" and .conclusion == "success"))')""",
+        """  jq -r --arg step "$evidence_step" '""",
+        '    def needs_receipt_publisher($evidence_step):',
+        f'      [.jobs[] | select(.name == "{check["name"]}")] |',
+        '      if length != 1 then true',
+        '      else .[0] |',
+        '        (.conclusion == "skipped" or',
+        '         any(.steps[]?;',
+        f'           (.name == $evidence_step or .name == "{evidence_step["name"]}") and',
+        '           .conclusion == "skipped")) | not',
+        '      end;',
+        """    needs_receipt_publisher($step)')""",
         'echo "produced=$produced" >> "$GITHUB_OUTPUT"',
-    ], "publisher must select successful original proof or elaboration and upload")
+    ], "publisher must defer unknown step results to the original proof or elaboration verifier")
     policies = [
         guard("initial", initial, INITIAL),
         *step_guards("initial", initial, {"Identify a generated publication awaiting source review": "prior"}),
