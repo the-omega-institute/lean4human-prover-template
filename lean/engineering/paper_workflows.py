@@ -1,4 +1,5 @@
 """Prove guards read from the installed Mathesis workflows using the host Verus."""
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -10,6 +11,7 @@ HOST = Path(__file__).resolve().parents[2]
 WORKFLOWS = HOST / ".github/workflows"
 PROOF = WORKFLOWS / "paper-proof.yml"
 PUBLISH = WORKFLOWS / "paper-publish.yml"
+REGISTRY = HOST / "lean/targets.json"
 
 # Each input denotes the result of the corresponding Actions comparison on the
 # actual payload. Complementary comparisons share one input. String folding,
@@ -140,7 +142,21 @@ def step_guards(name, job, policies, unconditional=()):
         raise ValueError(f"Missing {name} steps {policies.keys() - seen}")
 
 
-def source(proof, publish):
+def check_checker_revision(jobs, revision):
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("lean/targets.json must pin the full Mathesis commit")
+    for job_name, job in jobs.items():
+        refs = [
+            step["with"].get("ref")
+            for step in job["steps"]
+            if step.get("uses", "").startswith("actions/checkout@")
+            and step.get("with", {}).get("repository") == "the-omega-institute/mathesis"
+        ]
+        if refs != [revision]:
+            raise ValueError(f"{job_name} must check out Mathesis exactly once at {revision}, got {refs}")
+
+
+def source(proof, publish, revision):
     def require(value, explanation):
         if not value:
             raise ValueError(explanation)
@@ -158,6 +174,9 @@ def source(proof, publish):
     admission, check, fork = (jobs[k] for k in ("admission", "check", "fork_precheck"))
     preserve = publish["jobs"]["preserve"]
     initial = jobs["initial"]
+    check_checker_revision({
+        "admission": admission, "check": check, "fork_precheck": fork, "preserve": preserve,
+    }, revision)
     require(initial["permissions"] == {"contents": "read"} and
             initial["outputs"] == {"preparation": '${{ steps.registry.outputs.preparation }}'} and
             initial["steps"][0]["id"] == "registry", "unexpected publication registry input or permissions")
@@ -238,7 +257,8 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="paper-workflows-") as temp:
         path = Path(temp) / "installed.rs"
         proof, publish = [yaml.load(f.read_bytes(), Loader=WorkflowLoader) for f in (PROOF, PUBLISH)]
-        path.write_text(source(proof, publish), encoding="utf-8")
+        revision = json.loads(REGISTRY.read_bytes())["harness_revision"]
+        path.write_text(source(proof, publish, revision), encoding="utf-8")
         subprocess.run([HOST / ".chrono-harness/bin/verus", "--crate-type=lib", "--no-cheating",
                         "--no-external-by-default", path], cwd=temp, check=True)
 

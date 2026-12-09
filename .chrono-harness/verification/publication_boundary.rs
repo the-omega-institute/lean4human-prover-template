@@ -123,7 +123,7 @@ fn verify_boundary() {
     // Run the real test modules only after comparing their live inputs with
     // the bytes read by this compilation. The native dep-info binds these
     // same inputs to the fixed candidate.
-    let sources: [(&str, &[u8]); 20] = [
+    let sources: [(&str, &[u8]); 21] = [
         (PROJECTION, include_bytes!("../../tools/tbook/publication_boundary.py")),
         (PRODUCER, include_bytes!("../../tools/tbook/site.py")),
         (SITE_TEST, include_bytes!("../../tools/tests/test_site.py")),
@@ -144,6 +144,7 @@ fn verify_boundary() {
         ("lean/engineering/paper_workflows.py", include_bytes!("../../lean/engineering/paper_workflows.py")),
         (".github/workflows/paper-proof.yml", include_bytes!("../../.github/workflows/paper-proof.yml")),
         (".github/workflows/paper-publish.yml", include_bytes!("../../.github/workflows/paper-publish.yml")),
+        ("lean/targets.json", include_bytes!("../../lean/targets.json")),
     ];
     for (path, bytes) in sources {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), bytes, "{path} differs from the compiled input");
