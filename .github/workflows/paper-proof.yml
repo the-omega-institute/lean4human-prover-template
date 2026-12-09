@@ -85,7 +85,7 @@ jobs:
                         (.target_digest | type == "string" and test("^[0-9a-f]{64}$")))
                     end)
                  end);
-              initial_publication($current[0]; $previous[0]; $repo[0]; $commit[0]; $event[0]; "3c7feca4c5b3db77c2eb837228d8c3240ce17095")') || exit 0
+              initial_publication($current[0]; $previous[0]; $repo[0]; $commit[0]; $event[0]; "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091")') || exit 0
           echo "preparation=$preparation" >> "$GITHUB_OUTPUT"
   admission:
     name: Fork proof admission
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 3c7feca4c5b3db77c2eb837228d8c3240ce17095
+          ref: 7c4d354f939d2feac97eac7fb0ee0a1ef09fe091
           path: checker
           persist-credentials: false
       - name: Read the fork proof result
@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/mathesis
-          ref: 3c7feca4c5b3db77c2eb837228d8c3240ce17095
+          ref: 7c4d354f939d2feac97eac7fb0ee0a1ef09fe091
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -203,7 +203,7 @@ jobs:
             fetch --no-tags --filter=blob:none origin "$HEAD_SHA"
           test "$(git -C contribution rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           checker_revision=$(git -C checker rev-parse HEAD)
-          test "$checker_revision" = 3c7feca4c5b3db77c2eb837228d8c3240ce17095
+          test "$checker_revision" = 7c4d354f939d2feac97eac7fb0ee0a1ef09fe091
           upstream=()
           if [ "${FORK_PROOF_ADMITTED:-}" = true ]; then upstream+=("$FORK_UPSTREAM_BINDING"); fi
           checker/sdk/proof-harness/target/release/mathesis-proof-harness paper-plan \
@@ -240,18 +240,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          image="$RUNNER_TEMP/proof-image"
-          baseline="$image"
-          if [ -d "$image/mathlib/environment" ]; then baseline="$image/mathlib"; fi
-          docker build -f checker/sdk/proof-harness/templates/Dockerfile \
-            -t mathesis-proof-environment "$baseline"
-          if [ "$baseline" != "$image" ]; then
-            python3 checker/sdk/proof-harness/templates/paper/release_cache.py "$image"
-            docker build -f checker/sdk/proof-harness/templates/paper/Dockerfile \
-              -t mathesis-proof-environment "$image"
-          fi
+        run: bash checker/sdk/proof-harness/templates/paper/prepare-environment.sh checker/sdk/proof-harness "$RUNNER_TEMP/proof-image"
       - name: Save trusted foundations only from the protected default branch
         if: github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'
         run: docker save -o "$RUNNER_TEMP/proof-environment.tar" mathesis-proof-environment
@@ -389,7 +378,7 @@ jobs:
         if: steps.base.outputs.proof == 'true'
         with:
           repository: the-omega-institute/mathesis
-          ref: 3c7feca4c5b3db77c2eb837228d8c3240ce17095
+          ref: 7c4d354f939d2feac97eac7fb0ee0a1ef09fe091
           path: checker
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1961bfc0c4a8bf07e0a0c98e1e2459c642ea70a0
@@ -405,7 +394,7 @@ jobs:
           set -euo pipefail
           cargo build --locked --release --manifest-path checker/sdk/proof-harness/Cargo.toml --package mathesis-proof-harness
           harness=checker/sdk/proof-harness/target/release/mathesis-proof-harness
-          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 3c7feca4c5b3db77c2eb837228d8c3240ce17095 "$RUNNER_TEMP/input.json"
+          "$harness" paper-fork-input contribution "$BASE_SHA" "$GITHUB_SHA" 7c4d354f939d2feac97eac7fb0ee0a1ef09fe091 "$RUNNER_TEMP/input.json"
           "$harness" paper-foundation contribution "$BASE_SHA" "$RUNNER_TEMP/proof-image" "$RUNNER_TEMP/input.json"
           marker=$(jq -er '
             if .upstream_mode == "disabled" and .upstream == null then "without trureturing"
@@ -419,14 +408,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          image="$RUNNER_TEMP/proof-image"
-          baseline="$image"
-          if [ -d "$image/mathlib/environment" ]; then baseline="$image/mathlib"; fi
-          docker build -f checker/sdk/proof-harness/templates/Dockerfile -t mathesis-proof-environment "$baseline"
-          if [ "$baseline" != "$image" ]; then
-            python3 checker/sdk/proof-harness/templates/paper/release_cache.py "$image"
-            docker build -f checker/sdk/proof-harness/templates/paper/Dockerfile -t mathesis-proof-environment "$image"
-          fi
+          bash checker/sdk/proof-harness/templates/paper/prepare-environment.sh checker/sdk/proof-harness "$RUNNER_TEMP/proof-image"
           bash checker/sdk/proof-harness/templates/configure-sandbox.sh
       - name: Verified against ${{ steps.base.outputs.sha }} ${{ steps.input.outputs.upstream_marker }}
         if: steps.base.outputs.proof == 'true'
