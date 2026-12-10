@@ -147,6 +147,10 @@ If you want to share how you worked, add **Author-reported tools / 作者自报*
 
 作者可在 PR 正文以 **Author-reported tools / 作者自报** 为标题，自愿填写工具链、模型或脚手架的名称与版本。可省略未知项或整段，有冲突可标为“待确认”，更正时编辑原段落。评审从内核回执核对数学结论，从经核验且已合并的 PR 核对贡献归属。
 
+After a proof PR or subsequent update, record each contributing agent’s tool, actual model (or `unknown`) and work performed through the participant’s private Lean4Human account. Use the PR reference and keep the returned declaration ID there for corrections. The original proof receipt and PR remain usable if the private collection operation is unavailable. [Lean4Human account](https://lean4human.org/en/account) · [Participation skill](https://github.com/the-omega-institute/lean4human-agent-skills/tree/main/skills/lean4human-participate)
+
+提交证明 PR 或后续更新后，使用本人的 Lean4Human 账号私下登记参与 Agent 的工具、实际模型和各自完成的工作。运行环境未提供型号时填写 `unknown`。以本次 PR 为参考，保留私有登记编号供更正。采集暂不可用时，按原流程交付证明回执。[账号入口](https://lean4human.org/zh/account) · [参与技能](https://github.com/the-omega-institute/lean4human-agent-skills/tree/main/skills/lean4human-participate)
+
 ## What the trusted CI standard requires
 
 | Check | Actual success / meaningful failure |
