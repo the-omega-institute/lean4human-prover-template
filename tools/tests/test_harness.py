@@ -597,19 +597,117 @@ class AcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, path):
             verify(merged, live, release=True)
 
+    def test_covering_pages_preserves_exact_chapter_paragraph_edits(self):
+        prior = ("# Chapter\n\nOpening context.\n\nFollowing context.\n\n"
+                 "Older conclusion.\n\nClosing context.\n\n## Other section\n\nEarlier text.\n")
+        merged = prior.replace(
+            "Opening context.\n\n",
+            "Opening context.\n\nFirst finding.\n\n第二项结果。\n\nThird finding.\n\n"
+        ).replace("Older conclusion.", "Revised conclusion.")
+        live = merged.replace("Earlier text.", "Later text.").replace(
+            "# Chapter\n\n", "# Chapter\n\nNew introduction.\n\n")
+        self.assertTrue(accept.covers_prose_edits(prior, merged, live))
+        for bad in (
+            live.replace("第二项结果。\n\n", ""),
+            live.replace("Revised conclusion.", "Older conclusion."),
+            live.replace("First finding.", "Changed finding."),
+            live + "\nFirst finding.\n",
+            live.replace("Opening context.", "Changed context."),
+            live.replace("First finding.\n\n第二项结果。", "第二项结果。\n\nFirst finding."),
+            live.replace("# Chapter", "# Different chapter"),
+            "~~~markdown\n" + live + "~~~\n",
+            "<!--\n" + live + "-->\n",
+            "<div hidden>\n\n" + live + "\n</div>\n",
+        ):
+            with self.subTest(deployed=bad):
+                self.assertFalse(accept.covers_prose_edits(prior, merged, bad))
+        self.assertFalse(accept.covers_prose_edits(prior, prior, live))
+
+    def test_covering_chapter_retains_exact_proof_block_edits(self):
+        before = ("# Chapter\n\n<a id=\"earlier-result\"></a>\n\n"
+                  "::: {.proof}\nAn unlabelled proof.\n:::\n\n"
+                  "::: {.proof #pf-one}\nThe two cases exhaust the choices.\n:::\n\n"
+                  "## Another section\n\nAn earlier paragraph.\n")
+        landed = before.replace("exhaust the choices.",
+                                "exhaust the choices. [Cases](lean:D5/Example.cases)")
+        deployed = landed.replace("An earlier paragraph.", "A revised paragraph.")
+        path = "books/example/en/chapter.md"
+
+        def covered(original, accepted, live):
+            reads = {f"landed^1:{path}": original, f"landed:{path}": accepted,
+                     f"deployed:{path}": live}
+            with patch.object(accept.subprocess, "check_output",
+                              side_effect=lambda argv: reads[argv[2]].encode()):
+                return accept.covers_chapter_changes("landed", "deployed", path)
+
+        self.assertTrue(covered(before, landed, deployed))
+        for invalid in (
+            deployed.replace("D5/Example.cases", "D5/Example.other"),
+            deployed.replace("The two", "The three"),
+            deployed + "\n::: {.proof #pf-one}\nDuplicate.\n:::\n",
+            "~~~markdown\n" + deployed + "~~~\n",
+            "<!--\n" + deployed + "-->\n",
+            "<div hidden>\n\n" + deployed + "\n</div>\n",
+        ):
+            with self.subTest(deployed=invalid):
+                self.assertFalse(covered(before, landed, invalid))
+        self.assertFalse(covered(before, landed.replace("# Chapter", "# Edited"), deployed))
+        self.assertFalse(covered(before, landed.replace("An unlabelled proof.", "Changed."), deployed))
+
+    def test_covering_pages_checks_prose_before_the_preserved_lock(self):
+        landed, deployed = "a" * 40, "b" * 40
+        path = "books/example/zh/chapter.md"
+        prior = "# Chapter\n\nBefore.\n\nAfter.\n\n## Other\n\nLater.\n"
+        merged = prior.replace("Before.\n\n", "Before.\n\nNew finding.\n\n")
+        live = merged.replace("Later.", "Elsewhere.")
+        identity = dict(schema="trureturing-books.lock.v1", repo="test/math", branch="dev",
+                        commit="c" * 40, declarations={})
+        accepted_lock = dict(identity, declarations={"added": {"kind": "theorem"}})
+        live_lock = dict(identity, declarations={**accepted_lock["declarations"], "later": {}})
+        paths = (path + "\0trureturing.lock.json\0").encode()
+
+        def verify(chapter, lock, *, release=False):
+            def git(args):
+                if args[1] == "diff":
+                    return paths
+                self.assertEqual(args[1], "show")
+                documents = {
+                    f"{landed}^1:{path}": prior,
+                    f"{landed}:{path}": merged,
+                    f"{deployed}:{path}": chapter,
+                    f"{landed}^1:trureturing.lock.json": json.dumps(identity),
+                    f"{landed}:trureturing.lock.json": json.dumps(accepted_lock),
+                    f"{deployed}:trureturing.lock.json": json.dumps(lock),
+                }
+                return documents[args[2]].encode()
+
+            with patch.object(accept.subprocess, "run") as ancestor, \
+                 patch.object(accept.subprocess, "check_output", side_effect=git):
+                ancestor.return_value.returncode = 0
+                accept.verify_covering_tree(landed, deployed, release=release)
+
+        verify(live, live_lock)
+        with self.assertRaisesRegex(ValueError, path):
+            verify(live.replace("New finding.", "Different finding."), live_lock)
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(live, identity)
+        with self.assertRaisesRegex(ValueError, path):
+            verify(live, live_lock, release=True)
+
     def test_covering_pages_keeps_the_landed_lock_declaration_changes(self):
         landed, deployed = "a" * 40, "b" * 40
-        old_pin, new_pin = "c" * 40, "d" * 40
+        old_pin, landed_pin, new_pin = "c" * 40, "d" * 40, "e" * 40
         lock = b"trureturing.lock.json\0"
         identity = dict(schema="trureturing-books.lock.v1", repo="test/math", branch="dev")
         prior = dict(identity, commit=old_pin, declarations={"removed": {}, "revised": {"line": 1}})
         merged = dict(identity, commit=old_pin, declarations={"added": {}, "revised": {"line": 2}})
         live = dict(identity, commit=new_pin, declarations={**merged["declarations"], "later": {}})
 
-        def verify(before, result, deployed_lock, status, *, release=False):
+        def verify(before, result, deployed_lock, *statuses, release=False):
             with patch.object(accept.subprocess, "run") as run, \
                  patch.object(accept.subprocess, "check_output") as output, \
-                 patch.object(accept, "gh_json", return_value={"status": status}) as compare:
+                 patch.object(accept, "gh_json",
+                              side_effect=[{"status": status} for status in statuses]) as compare:
                 run.return_value.returncode = 0
                 output.side_effect = [lock, lock, *(json.dumps(r).encode() for r in
                                                     (before, result, deployed_lock))]
@@ -624,10 +722,21 @@ class AcceptanceTests(unittest.TestCase):
                 verify(prior, merged, dict(live, declarations=changed), "ahead")
         with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
             verify(prior, merged, live, "diverged")
+        advanced = dict(merged, commit=landed_pin)
+        self.assertEqual(verify(prior, advanced, live, "ahead", "ahead").call_args_list, [
+            call(f"repos/test/math/compare/{old_pin}...{landed_pin}?per_page=1"),
+            call(f"repos/test/math/compare/{landed_pin}...{new_pin}?per_page=1"),
+        ])
+        verify(prior, advanced, dict(live, commit=landed_pin), "ahead").assert_called_once_with(
+            f"repos/test/math/compare/{old_pin}...{landed_pin}?per_page=1")
         with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
-            verify(dict(prior, commit="1" * 40), merged, live, "ahead")
+            verify(prior, advanced, live, "diverged")
         with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
-            verify(prior, merged, live, "ahead", release=True)
+            verify(prior, advanced, dict(live, commit=old_pin), "ahead", "behind")
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(prior, advanced, dict(live, declarations={"revised": {"line": 2}}))
+        with self.assertRaisesRegex(ValueError, "trureturing.lock.json"):
+            verify(prior, advanced, live, release=True)
 
 
 def inventory_observations():
