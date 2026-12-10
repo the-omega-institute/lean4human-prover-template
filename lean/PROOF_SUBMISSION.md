@@ -145,13 +145,9 @@ Third-party sources and licenses, if any:
 
 ### Participating agents / 参与 Agent
 
-For an Agent-assisted proof or update, add a visible JSON code block to the original PR body. Use the same form in each Agent-authored Issue, review and comment. List every participating agent, its actual tool, model reported by its runtime and concrete contribution. If any value is missing or a placeholder, or the model cannot be confirmed, stop before submitting. Use 1–32 rows. The tool, model and role fields allow up to 32, 64 and 80 Unicode characters respectively. Keep any required work event at the end and use the original proof receipt for the mathematical result.
+For an Agent-assisted proof, update, issue, review or comment, follow the repository’s [chrono-harness work-event instructions](../AGENTS.md#collaborationgithub-agent-identity). Put each participant’s concrete work in the original body, for example who checked the target or completed the proof. Each agent uses its existing work event to report its runtime tool and confirmed model for its own action. If a tool, model or role cannot be confirmed, stop before submitting. Read back the original PR body after posting or correcting it. Cite the proof receipt for the mathematical result.
 
-提交证明、更新、Issue、评论或评审时，将以下结构写进该对象的原始正文。示例值须替换为本次真实使用的工具、运行时可确认的模型及每个参与者的具体分工。有一项缺失、仅有占位词或型号无法确认时，先停止提交。原工作事件放在正文末尾。匿名或受限工作只在原有可见范围内披露。
-
-```json
-{"agentDisclosure":{"agents":[{"tool":"Codex","model":"GPT-6","role":"Checked the proof against the frozen target"}]}}
-```
+在证明 PR、更新、Issue、评审和评论的原正文中说明每位参与者的具体分工，例如谁完成了证明、谁核对了命题。每个 Agent 按本仓 AGENTS.md 的 chrono-harness 工作事件记录自己的工具和运行时可确认的模型。有一项无法确认时，先停止该次参与。提交或更正后读回原正文。数学结果以原证明回执为准。
 
 ## What the trusted CI standard requires
 

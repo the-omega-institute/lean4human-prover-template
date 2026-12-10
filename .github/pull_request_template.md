@@ -14,7 +14,7 @@
 
 <!-- Report the commands you ran and their results. Preview the scope with ./tbook test --list, run the selected tests, and add any affected structure checks or builds. For chapter text-only changes, report ./tbook check results and record the selected tests left to CI. -->
 
-<!-- Agent authors: add a visible JSON code block to this original PR body with agentDisclosure.agents containing each participant's actual tool, confirmed runtime model and concrete role. A missing or placeholder value stops Agent participation. Keep the disclosure before a required trailing work event. See lean/PROOF_SUBMISSION.md for the exact format. -->
+<!-- Agent authors: say who prepared the proof or change and who checked it. Follow this repository's chrono-harness work-event instructions in AGENTS.md for the actual tool and confirmed model. -->
 
 ## Content license for proof PRs
 

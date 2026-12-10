@@ -44,26 +44,6 @@ class PullRequestConventionsTests(unittest.TestCase):
     def pr(self, title="fix(ch19): 修正证明范围", branch="fix/ch19-proof-scope", created="2026-11-17T00:00:00Z"):
         return {"title": title, "head": {"ref": branch}, "created_at": created}
 
-    def test_agent_body_requires_a_visible_disclosure_and_real_model_for_each_row(self):
-        marker = "<!-- chrono-agent:v6 event=test -->"
-        pr = self.pr()
-        def validate(rows):
-            obj = {"agentDisclosure": {"agents": rows}}
-            pr["body"] = "```json\n" + json.dumps(obj) + "\n```\n\n" + marker
-            return policy.validate(pr)
-        row = {"tool": "Codex", "model": "GPT-6", "role": "核验原文"}
-        self.assertEqual(validate([row, {**row, "role": "检查边界"}]), [])
-        for rows in ([], [row] * 33, [row, {**row,"model":"UnKnow"}], [{**row,"role":" "}],
-                     [{**row,"tool":"x" * 33}], [{**row,"role":"a\nb"}]):
-            with self.subTest(rows=rows):
-                self.assertTrue(validate(rows))
-        for body in (marker, "<!--\n```json\n{}\n```\n-->\n" + marker,
-                     "```json\n{\"agentDisclosure\":}\n```\n" + marker):
-            pr["body"] = body
-            self.assertTrue(policy.validate(pr))
-        pr["body"] = "```text\n" + marker + "\n```"
-        self.assertEqual(policy.validate(pr), [])
-
     def test_regular_fork_and_automation_metadata(self):
         for title, branch in (
             ("docs: Clarify the source", "docs/123-source-location"),
