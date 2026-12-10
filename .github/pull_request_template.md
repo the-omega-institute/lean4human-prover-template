@@ -14,9 +14,7 @@
 
 <!-- Report the commands you ran and their results. Preview the scope with ./tbook test --list, run the selected tests, and add any affected structure checks or builds. For chapter text-only changes, report ./tbook check results and record the selected tests left to CI. -->
 
-<!-- For an Agent contribution, privately record each agent’s tool, model and work in the Lean4Human participant account after obtaining the PR reference. See lean/PROOF_SUBMISSION.md for the private collection procedure. -->
-
-<!-- Optional for proof PRs. To disclose tools, add a visible heading “Author-reported tools / 作者自报” and include any of Toolchain, Model and Scaffold (agent or runner) with the names or versions you choose to share. Omit unknowns, mark conflicting reports as uncertain, and edit the same section for corrections. -->
+<!-- Agent authors: add a visible JSON code block to this original PR body with agentDisclosure.agents containing each participant's actual tool, confirmed runtime model and concrete role. A missing or placeholder value stops Agent participation. Keep the disclosure before a required trailing work event. See lean/PROOF_SUBMISSION.md for the exact format. -->
 
 ## Content license for proof PRs
 

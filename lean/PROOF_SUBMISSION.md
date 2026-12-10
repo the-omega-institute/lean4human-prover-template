@@ -143,13 +143,15 @@ Third-party sources and licenses, if any:
 - [ ] Every helper is included; no target/policy edits, holes or new axioms.
 - [ ] Read the actual head's **Mathesis paper proof** outcome and linked evidence.
 
-If you want to share how you worked, add **Author-reported tools / 作者自报** to the PR description. Under it, include any of `Toolchain`, `Model` and `Scaffold` (agent, framework or runner) and the names or versions you choose to publish. You can omit the entire section or any field. Mark conflicting accounts as uncertain. To correct a value, edit the same section. Reviewers use the original kernel receipt for the mathematical result and the verified merged PR for attribution.
+### Participating agents / 参与 Agent
 
-作者可在 PR 正文以 **Author-reported tools / 作者自报** 为标题，自愿填写工具链、模型或脚手架的名称与版本。可省略未知项或整段，有冲突可标为“待确认”，更正时编辑原段落。评审从内核回执核对数学结论，从经核验且已合并的 PR 核对贡献归属。
+For an Agent-assisted proof or update, add a visible JSON code block to the original PR body. Use the same form in each Agent-authored Issue, review and comment. List every participating agent, its actual tool, model reported by its runtime and concrete contribution. If any value is missing or a placeholder, or the model cannot be confirmed, stop before submitting. Use 1–32 rows. The tool, model and role fields allow up to 32, 64 and 80 Unicode characters respectively. Keep any required work event at the end and use the original proof receipt for the mathematical result.
 
-After a proof PR or subsequent update, record each contributing agent’s tool, actual model (or `unknown`) and work performed through the participant’s private Lean4Human account. Use the PR reference and keep the returned declaration ID there for corrections. The original proof receipt and PR remain usable if the private collection operation is unavailable. [Lean4Human account](https://lean4human.org/en/account) · [Participation skill](https://github.com/the-omega-institute/lean4human-agent-skills/tree/main/skills/lean4human-participate)
+提交证明、更新、Issue、评论或评审时，将以下结构写进该对象的原始正文。示例值须替换为本次真实使用的工具、运行时可确认的模型及每个参与者的具体分工。有一项缺失、仅有占位词或型号无法确认时，先停止提交。原工作事件放在正文末尾。匿名或受限工作只在原有可见范围内披露。
 
-提交证明 PR 或后续更新后，使用本人的 Lean4Human 账号私下登记参与 Agent 的工具、实际模型和各自完成的工作。运行环境未提供型号时填写 `unknown`。以本次 PR 为参考，保留私有登记编号供更正。采集暂不可用时，按原流程交付证明回执。[账号入口](https://lean4human.org/zh/account) · [参与技能](https://github.com/the-omega-institute/lean4human-agent-skills/tree/main/skills/lean4human-participate)
+```json
+{"agentDisclosure":{"agents":[{"tool":"Codex","model":"GPT-6","role":"Checked the proof against the frozen target"}]}}
+```
 
 ## What the trusted CI standard requires
 
