@@ -143,6 +143,10 @@ Third-party sources and licenses, if any:
 - [ ] Every helper is included; no target/policy edits, holes or new axioms.
 - [ ] Read the actual head's **Mathesis paper proof** outcome and linked evidence.
 
+If you want to share how you worked, add **Author-reported tools / 作者自报** to the PR description. Under it, include any of `Toolchain`, `Model` and `Scaffold` (agent, framework or runner) and the names or versions you choose to publish. You can omit the entire section or any field. Mark conflicting accounts as uncertain. To correct a value, edit the same section. Reviewers use the original kernel receipt for the mathematical result and the verified merged PR for attribution.
+
+作者可在 PR 正文以 **Author-reported tools / 作者自报** 为标题，自愿填写工具链、模型或脚手架的名称与版本。可省略未知项或整段，有冲突可标为“待确认”，更正时编辑原段落。评审从内核回执核对数学结论，从经核验且已合并的 PR 核对贡献归属。
+
 ## What the trusted CI standard requires
 
 | Check | Actual success / meaningful failure |

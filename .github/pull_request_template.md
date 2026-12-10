@@ -14,6 +14,8 @@
 
 <!-- Report the commands you ran and their results. Preview the scope with ./tbook test --list, run the selected tests, and add any affected structure checks or builds. For chapter text-only changes, report ./tbook check results and record the selected tests left to CI. -->
 
+<!-- Optional for proof PRs. To disclose tools, add a visible heading “Author-reported tools / 作者自报” and include any of Toolchain, Model and Scaffold (agent or runner) with the names or versions you choose to share. Omit unknowns, mark conflicting reports as uncertain, and edit the same section for corrections. -->
+
 ## Content license for proof PRs
 
 <!-- Complete the declaration as the proof PR author and list the source and license of any incorporated third-party material. -->
