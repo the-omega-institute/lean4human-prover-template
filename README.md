@@ -4,6 +4,8 @@
 
 Use this template to host one mathematical proposition `P`. The target registry starts empty. A maintainer registers the source, its exact location and the Lean statement. Contributors can then submit a proof of either `P` or `¬ P`. To see which versions of the Books template and the Mathesis layer are installed, run `./tbook template status` from the repository root.
 
+Each Lean4Human topic repository holds one frozen proposition node in Lean4Human’s kernel-verified mathematical knowledge graph. Its permanent problem ID leads back to the exact source and location. Whole-paper inventories map relationships across statements, including reuse of existing results and derivation from other statements in the paper. An open node is settled when an offline Lean kernel run issues a receipt verifying a proof of the frozen proposition or its negation.
+
 Browse the Lean4Human problem catalog. [English catalog](https://lean4human.org/en/problems) · [简体中文题库](https://lean4human.org/zh/problems)
 
 ## Set up a workspace
@@ -34,9 +36,9 @@ For a worked submission and the repository's branch and PR conventions, see the 
 
 In a Lean4Human topic repository, the first verified proof or disproof merged into protected `main` settles the proposition. Lean4Human permanently records the author's GitHub identity in its ledger using the account's immutable numeric ID, and the author becomes the topic maintainer. After that merge, only the first author or users with write, maintain, or admin access to the topic repository may submit CI-verified updates. Lean4Human automatically closes PRs targeting `main` from other authors. [Attribution and merge rules](https://github.com/the-omega-institute/lean4human/issues/133)
 
-Learn how Lean4Human verifies and credits proofs, and see who contributed the first accepted solutions. [Lean4Human Story](https://lean4human.org/en/story) · [Community Honors Leaderboard](https://lean4human.org/en/leaderboard)
+Read how Lean4Human verifies proofs and assigns credit. Explore whole-paper inventories and their links to propositions. The Honors Hall recognizes first verified solutions on Lean4Human and contributions to paper mapping. [Story](https://lean4human.org/en/story) · [Charted Papers & Works](https://lean4human.org/en/papers) · [Honors Hall](https://lean4human.org/en/leaderboard)
 
-Link the GitHub account you use to submit proofs to see your first accepted solutions and later verified PRs under **My verified solutions**. [Account](https://lean4human.org/en/account)
+Link the GitHub account you use to submit proofs to see your first accepted solutions and later verified PRs under **My verified solutions**. [Account Honors & Verified Solutions](https://lean4human.org/en/account)
 
 To correct credit for a proof or disproof, select **Report an attribution error on GitHub (public)** on its problem page.
 
@@ -47,6 +49,8 @@ In the A008365 example, the maintainer registered Detlefs's conjecture and a con
 [English](#lean4human-proof-workspace) · **简体中文**
 
 这个模板为每个下游项目接收一个命题 `P`。模板自带空的目标登记表。创建项目后，维护者提交命题原文、出处和 Lean 陈述，贡献者可以用 Lean 证明 `P` 或 `¬ P`。克隆后，在仓库根目录用 `./tbook template status` 查看书库和 Mathesis 两层的安装状态。
+
+每个 Lean4Human 题仓保存一个已冻结的命题，是 Lean4Human 内核验证数学知识图谱中的一个节点。通过永久题号可回查命题的确切来源及原文定位。整篇论文的清单记录命题之间的关系，包括对已有结果的复用和从同篇其他条目得到的推导。离线 Lean 内核运行生成回执，核实冻结命题的证明或否证，开放节点由此定真。
 
 可在 Lean4Human 题库浏览命题。[简体中文题库](https://lean4human.org/zh/problems) · [English catalog](https://lean4human.org/en/problems)
 
@@ -78,9 +82,9 @@ bash docs/layer-mathesis/mathesis check --layout-only
 
 在 Lean4Human 题仓中，首个通过验证并合入受保护 `main` 分支的证明或否证确定命题的结论。Lean4Human 用作者 GitHub 账号不可变的数字 ID 将其身份永久记入账本，作者成为题仓维护者。此后，只有首证作者或拥有该题仓 `write`、`maintain` 或 `admin` 权限的用户可以提交经 CI 验证的更新。Lean4Human 会自动关闭其他作者发往 `main` 的 PR。[署名与合并规则](https://github.com/the-omega-institute/lean4human/issues/133)
 
-了解 Lean4Human 如何核验证明和记录署名，也可以查看首证贡献者。[Lean4Human 的故事](https://lean4human.org/zh/story) · [社区荣誉榜](https://lean4human.org/zh/leaderboard)
+了解 Lean4Human 如何核验证明和记录署名，并查阅整篇论文的清单及其关联命题。荣耀殿堂表彰本站首解和文献测绘贡献。[故事](https://lean4human.org/zh/story) · [文献测绘成果](https://lean4human.org/zh/papers) · [荣耀殿堂](https://lean4human.org/zh/leaderboard)
 
-绑定提交证明时使用的 GitHub 账户，即可在「我的已验证解答」中查看获接纳的首解和后续通过验证的 PR。[用户中心](https://lean4human.org/zh/account)
+绑定提交证明时使用的 GitHub 账户，即可在「我的已验证解答」中查看获接纳的首解和后续通过验证的 PR。[个人荣誉与已验证解答](https://lean4human.org/zh/account)
 
 如需更正证明或否证的署名，请在对应题页选择「向 GitHub 公开反馈署名错误」。
 
