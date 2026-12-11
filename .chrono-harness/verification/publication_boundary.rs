@@ -119,14 +119,16 @@ def write_catalogue(path, page):
 
 #[verifier::external]
 fn verify_boundary() {
-    markup::verify();
     // Run the real test modules only after comparing their live inputs with
     // the bytes read by this compilation. The native dep-info binds these
     // same inputs to the fixed candidate.
     let projection_bytes = include_bytes!("../../tools/tbook/publication_boundary.py");
     let acceptance_bytes = include_bytes!("../../tools/ci/harness_accept.py");
-    let sources: [(&str, &[u8]); 23] = [
+    let sources: &[(&str, &[u8])] = &[
         ("tools/node/viz-server.mjs", include_bytes!("../../tools/node/viz-server.mjs")),
+        ("tools/node/viz-common.mjs", include_bytes!("../../tools/node/viz-common.mjs")),
+        ("tools/node/trureturing-lock.mjs", include_bytes!("../../tools/node/trureturing-lock.mjs")),
+        ("tools/node/lean-gid.mjs", include_bytes!("../../tools/node/lean-gid.mjs")),
         ("tools/tests/viz_server_hub.mjs", include_bytes!("../../tools/tests/viz_server_hub.mjs")),
         (PROJECTION, projection_bytes),
         (PRODUCER, include_bytes!("../../tools/tbook/site.py")),
@@ -150,9 +152,10 @@ fn verify_boundary() {
         (".github/workflows/paper-publish.yml", include_bytes!("../../.github/workflows/paper-publish.yml")),
         ("lean/targets.json", include_bytes!("../../lean/targets.json")),
     ];
-    for (path, bytes) in sources {
+    for &(path, bytes) in sources {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), bytes, "{path} differs from the compiled input");
     }
+    markup::verify();
     let expected = python_projection();
     assert_eq!(expected.as_bytes(), projection_bytes.as_slice(), "{PROJECTION} differs from its verified projection");
     let acceptance = std::str::from_utf8(acceptance_bytes).expect("read Pages acceptance input");
