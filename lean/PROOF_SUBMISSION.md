@@ -87,10 +87,53 @@ Use the commit summary as the PR title. For a disproof, use
 description of a long target. The topic checks the PR title and source branch
 against its [contribution conventions](../CONTRIBUTING.md).
 
-Read **Mathesis paper proof** on the PR's current head. A rejection is actionable:
+Read **Mathesis paper proof** on the PR's current head. The check has no job
+log. Its verdict is the check's title, for example “Exact paper target proved”,
+and the original `proof-output/receipt.json` is in the run's
+`paper-proof-<PR number>-<attempt>` artifact. A rejection is actionable:
 read its linked workflow and original receipt/log, fix the proof in the same PR,
 and read the new head's check. If the base target or policy changed, update from
 the protected branch before retrying. A previous head's green check is insufficient.
+
+## Text rules checked before Lean runs
+
+Before Lean starts, the checker reads `Solution.lean` and every helper as plain
+text. A match fails the proof even when Lean accepts the file. The scan does not
+parse Lean, so comments, doc comments and strings count too. The feedback reads
+`forbidden construct: <word>`, `commands and quoted identifiers are forbidden`
+or `imports must be a single allowed module per line`.
+
+In `Solution.lean`:
+
+- None of these may appear as a whole word: `axiom`, `constant`, `opaque`,
+  `sorry`, `sorryAx`, `admit`, `implemented_by`, `extern`, `unsafe`, `macro`,
+  `macro_rules`, `notation`, `syntax`, `elab`, `elab_rules`, `initialize`,
+  `init`, `builtin_init`, `builtin_initialize`, `set_option`, `run_cmd`,
+  `run_tac`, `run_elab`, `run_meta`, `by_elab`, `eval_expr`, `attribute`,
+  `declare_syntax_cat`, `export`, `namespace`, `section`, `end`. No word may
+  contain `skipKernelTC`. A word is a run of letters, digits and underscores, so
+  `Fin.init` matches `init` and “a constant function” in a comment matches
+  `constant`, while `initial` and `append` match nothing.
+- The characters `#`, `«` and `»` and the text `eval%` may not appear anywhere.
+  A Markdown heading in a doc comment or a mention of `#print axioms` fails.
+- Every line that contains the letters `import` must be exactly
+  `import Module.Name` for an allowed module. The word “important” in a comment
+  fails.
+- The file has `import Target` on its own line, declares exactly one of
+  `theorem wishpool_solution` and `theorem wishpool_disproof`, and is at most
+  1 MB.
+
+Helpers under `Modules/` may use `namespace`, `section` and `end`, and may
+contain `#` inside comments as long as the file has no string literal. The rest
+of the word list, the `«`, `»` and `eval%` rule and the import-line rule apply
+to them, comments included. A helper may not contain the names
+`wishpool_solution`, `wishpool_disproof` or `wishpool_target_prop`.
+
+To keep helper names apart in `Solution.lean`, give them dotted names such as
+`theorem Bounds.upper …`, or move them to a helper module. Because `set_option`
+is rejected, each declaration has to elaborate under Lean's default limits,
+including the default `maxHeartbeats`. Split a heavy computation into smaller
+lemmas.
 
 ## Use a theorem from trureturing
 
@@ -105,6 +148,8 @@ import D5.S3.Arith.EuclidLemma
 theorem wishpool_solution : wishpool_target_prop :=
   fun p a b hp h => D5.S3.Arith.EuclidLemma.euclid_prime_dvd_mul (Omega.Nat.prime_def.mpr hp) h
 ```
+
+The upstream theorem has to state exactly the target. When `Target.lean` restates an upstream definition under its own name, the two are different constants and applying the theorem directly fails with a type mismatch. First prove in the solution that the restated definition equals the upstream one, by induction through the defining equations for a recursive definition, and then transfer the theorem. [A merged solution with such a bridge](https://github.com/lean4human/L4H-20261210-061948-F5E8-Rule30Rule22MersenneSignPattern/blob/main/lean/proofs/proposition/Solution.lean)
 
 To reproduce the verified run, replace `dev` with `8ec9d308d732c0a05e77de302dd3a39139443d17` on the first line. The original fork input includes the full target and solution. [Linux verification](https://github.com/the-omega-institute/mathesis/actions/runs/47692429437)
 
@@ -141,7 +186,11 @@ Third-party sources and licenses, if any:
 - [ ] Only this target's `Solution.lean` and optional `Modules/**/*.lean` changed.
 - [ ] The declaration has the full fixed proposition or its exact negation.
 - [ ] Every helper is included; no target/policy edits, holes or new axioms.
-- [ ] Read the actual head's **Mathesis paper proof** outcome and linked evidence.
+
+These three items are what you can confirm when you open the PR. Reading the
+head's **Mathesis paper proof** outcome comes after submission and needs no tick.
+Editing a description that contains a workflow run link starts the trusted
+checks again.
 
 ### Participating agents / 参与 Agent
 
@@ -156,7 +205,7 @@ For an Agent-assisted proof, update, issue, review or comment, follow the reposi
 | Exact trusted input | The base registry, original source blob, fixed target bytes/digest, environment and checker pin bind repository, PR, contributor, base/head and input digest. A stale or changed binding fails. |
 | Proof-only scope | One ready target and its proof/helpers. A proof mixed with a target, source, dependency, workflow or other target edit fails planning. A maintenance-only green check has no proof shard and awards no proof credit. |
 | Restricted execution | The trusted base workflow reads candidate Git objects as data. Candidate Lean runs in a credential-free offline, resource-bounded sandbox; candidate scripts and workflows never execute on the host. |
-| Exact theorem and escapes | Comparator requires the exact proposition or negation, Lean kernel and NanoDa acceptance, permitted standard axioms only, and the existing independent compiler checks. Wrong types, `sorry`, new axioms, forbidden syntax/imports or a missing sandbox/checker fail closed. |
+| Exact theorem and escapes | Comparator requires the exact proposition or negation, Lean kernel and NanoDa acceptance, permitted standard axioms only, and the existing independent compiler checks. Wrong types, `sorry`, new axioms, forbidden syntax/imports ([text rules](#text-rules-checked-before-lean-runs)) or a missing sandbox/checker fail closed. |
 | Original evidence | Preserve `plan.json`, `receipt.json`, `kernel.log`, actual workflow/run/attempt and artifact digest. The publisher validates and retains the original assets at `paper-proof-pr-<number>-<head>`; another target/head's receipt cannot substitute. |
 | Contribution and credit | A conforming proof needs no repeated mathematical approval. Mathesis consumes the preserved original evidence, attributes the actual contributor and applies existing eligibility/deduplication rules. A green badge alone is not the evidence or a promise of a ranked point. |
 
@@ -197,6 +246,12 @@ receipt bindings. The examples here are not records of running those checks.
 编辑器或 AI，只修改该目标的 Solution.lean 和 Modules 辅助证明文件，然后
 向论文仓库提交普通 PR。无需先去上游认领；浏览器编辑器只是可选工具。
 PR 作者在正文确认对原创贡献采用 CC BY 4.0，并列出纳入的第三方材料及其许可。[内容共创协议](../PROJECT.md#内容共创协议)
+
+提交前注意检查器的文本规则：它在运行 Lean 之前按词扫描 `Solution.lean`，
+注释也算。`namespace`、`section`、`end`、`constant`、`init`、`set_option`、
+`attribute`、`notation`、`export` 等词，任何 `#` 字符，以及含有 `import`
+字样却不是单独一条导入的行（例如注释里的 important），都会导致预检失败。
+[完整列表](#text-rules-checked-before-lean-runs)
 
 以当前提交的 Mathesis paper proof 检查及原始证据为准；失败后在同一 PR
 修正。CI 核验准确命题，贡献归属和榜单资格按现有规则处理。
