@@ -1,4 +1,4 @@
-name: Reviewed A008365 Books bridge maintenance
+name: Reviewed A008365 example Books adoption
 on: pull_request
 permissions:
   contents: read
@@ -9,16 +9,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - name: Select the two first-stage Books maintenance PRs
+      - name: Select the second-stage A008365 example PR
         run: |
           case "$GITHUB_REPOSITORY_ID/$GITHUB_REF" in
-            1479996813/refs/pull/12/merge|1480085668/refs/pull/8/merge) ;;
+            1479996813/refs/pull/11/merge) ;;
             *) exit 1 ;;
           esac
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/lean4human-prover-template
-          ref: aca8473a25589f2c10e4c1eeac81527078cca1c3
+          ref: 9800a163d5c8f0b8371ffb7d0c22996d9a39c48f
           path: policy
           persist-credentials: false
       - name: Verify reviewed PRs, merge trees and published mathematical inputs
