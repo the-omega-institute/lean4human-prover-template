@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/lean4human-prover-template
-          ref: 655c488647109b5f073eb6b751bb9c5850336298
+          ref: 47a17d89fbdaa7ca1987fb23da6390c43b1eb054
           path: policy
           persist-credentials: false
       - name: Verify reviewed PRs, merge trees and published mathematical inputs
@@ -75,16 +75,7 @@ jobs:
       - name: Recheck the current PR after the kernel run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          selected="$RUNNER_TEMP/review/selected.json"
-          number=$(jq -er 'if length == 1 then .[0].pr else error("expected one candidate") end' "$selected")
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$number" |
-            jq -e --slurpfile reviewed "$selected" --arg sha "$GITHUB_SHA" '
-              $reviewed[0][0] as $r | .state == "open" and .base.ref == "main"
-              and .number == $r.pr and .base.repo.id == $r.repository_id and .head.repo.id == $r.repository_id
-              and .base.sha == $r.base and .head.sha == $r.head and .merge_commit_sha == $r.merge and $sha == $r.merge
-            ' > /dev/null
+        run: python3 policy/.github/a008365-books/verify.py "$RUNNER_TEMP/review" --recheck
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ always() }}
         with:
