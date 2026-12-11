@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -20,28 +21,40 @@ def same_tree(repo, earlier, current, paths):
     run('git', 'diff', '--quiet', earlier, current, '--', *paths, cwd=repo)
 
 
+def check_pr_identity(row, pr):
+    require(pr['number'] == row['pr'] and pr['base']['ref'] == 'main', 'expected the reviewed main PR')
+    for ref in (pr['base'], pr['head']):
+        require(ref['repo']['id'] == row['repository_id'], 'reviewed repository changed')
+    require((pr['base']['sha'], pr['head']['sha']) == (row['base'], row['head']),
+            'reviewed base or head changed')
+
+
 def reviewed_merge(row, paper, event_sha, *, fetch_proof=False):
     name, number = row['repository'], row['pr']
     pr = json.loads(run('gh', 'api', f'repos/{name}/pulls/{number}'))
-    require(pr['number'] == number and pr['state'] == 'open' and pr['base']['ref'] == 'main',
-            'expected the reviewed open main PR')
-    for ref in (pr['base'], pr['head']):
-        require(ref['repo']['id'] == row['repository_id'] and ref['repo']['full_name'] == name,
-                'reviewed repository changed')
-    require((pr['base']['sha'], pr['head']['sha']) == (row['base'], row['head']),
-            'reviewed base or head changed')
+    check_pr_identity(row, pr)
+    require(pr['state'] == 'open', 'expected open PR')
+    require(pr['base']['repo']['full_name'] == name == pr['head']['repo']['full_name'],
+            'reviewed repository name changed')
     merge = pr['merge_commit_sha']
-    require(merge and (event_sha is None or merge == event_sha), 'PR merge differs from event')
+    print(f'{name}#{number} event={event_sha} api_merge={merge}', flush=True)
+    require(merge and re.fullmatch('[0-9a-f]{40}', merge), 'PR has no current merge SHA')
     remote_ref = f'refs/pull/{number}/merge'
     local_ref = 'refs/maintenance/pr-merge'
     extra_refs = [row['proof_head']] if fetch_proof else []
+    if event_sha is not None and event_sha != merge:
+        extra_refs.append(event_sha)
     run('git', 'fetch', '--quiet', '--no-tags', '--no-recurse-submodules',
         f'https://github.com/{name}.git', f'+{remote_ref}:{local_ref}', *extra_refs, cwd=paper)
     fetched = run('git', 'rev-parse', '--verify', local_ref, cwd=paper).decode().strip()
+    print(f'{remote_ref}={fetched}', flush=True)
     require(merge == fetched, 'fetched PR merge ref differs from the API')
-    details = run('git', 'show', '-s', '--format=%P %T', fetched, cwd=paper).decode().split()
-    require(details == [row['base'], row['head'], row['tree']], 'merge parents or tree differ')
-    return fetched
+    candidate = event_sha or fetched
+    for sha in dict.fromkeys([candidate, fetched]):
+        details = run('git', 'show', '-s', '--format=%H %P %T', sha, cwd=paper).decode().split()
+        require(details == [sha, row['base'], row['head'], row['tree']],
+                f'{sha} merge parents or tree differ: {details}')
+    return candidate
 
 
 def prepare(row, directory, event_sha):
@@ -87,6 +100,14 @@ def main():
                 and str(row['repository_id']) == os.environ['GITHUB_REPOSITORY_ID']
                 and os.environ['GITHUB_REF'] == f"refs/pull/{row['pr']}/merge"]
         require(len(rows) == 1, 'this PR is outside the fixed maintenance review')
+        row, = rows
+        payload = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
+        require(payload['action'] in ('opened', 'reopened', 'synchronize')
+                and payload['number'] == row['pr']
+                and payload['repository']['id'] == row['repository_id']
+                and payload['repository']['full_name'] == row['repository'], 'unexpected PR event identity')
+        check_pr_identity(row, payload['pull_request'])
+        require(re.fullmatch('[0-9a-f]{40}', event_sha), 'expected full Git event SHA')
     else:
         require(not recheck and event == 'push' and os.environ['GITHUB_REPOSITORY'] == 'the-omega-institute/lean4human-prover-template'
                 and os.environ['GITHUB_REF'] == 'refs/heads/policy/a008365-books-v200-maintenance',
