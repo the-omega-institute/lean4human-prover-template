@@ -2,10 +2,10 @@
   {
     "repository": "the-omega-institute/lean4human-prover-example-a008365",
     "repository_id": 1479996813,
-    "pr": 12,
-    "base": "43a516f2a862799b08d0d07a7b3a9d935c088e53",
-    "head": "08c25e152012d3c3c767becf60485b0419c4cead",
-    "tree": "fe94bdd253828bb2e785d70c009addb6d341c80b",
+    "pr": 11,
+    "base": "ec18d351fb9edaad847a822f40be85a1814512fe",
+    "head": "d38c4b0ccc7d63cc949568c64bfb8b444dcbf96b",
+    "tree": "d4679319b176af2455e500d4b0846cad3457b6a1",
     "harness": "55048672a6a06975ea8b588e2d4e93f374581cda",
     "proof_head": "bf0d8f8e5c27235e68877a78d4a7d2500accb6fd",
     "target": "detlefs-a008365",
@@ -16,33 +16,6 @@
       "record.json": "e15c5e1b43d1d91eced56955121910cf63b16cf0f5d80e46bee6c56e6216512f",
       "kernel.log": "8b5734a99704b8b4a43501f32cf615b820809e63fffe0185a9659dfa67950316",
       "receipt.json": "324ff48e9ae3e06704dd99c8ecd3b0f9632588ea6c8ee8045f413723d8a3619b"
-    },
-    "protected": [
-      "lean/environment",
-      "lean/targets",
-      "lean/targets.json",
-      "lean/proofs",
-      ".github/workflows/paper-proof.yml",
-      ".github/workflows/paper-publish.yml"
-    ]
-  },
-  {
-    "repository": "the-omega-institute/lean4human-prover-example-a008365-counterexample",
-    "repository_id": 1480085668,
-    "pr": 8,
-    "base": "4906059391ba6e4263b57e669ae40e2f3940c24d",
-    "head": "fc333c6de721f4b152d7bffb19444126ffc25a25",
-    "tree": "27b878c278498f41ed0dcef9d5531e8278207473",
-    "harness": "55048672a6a06975ea8b588e2d4e93f374581cda",
-    "proof_head": "00e771ef69145c1ac29712c76ff76d143b51c760",
-    "target": "detlefs-counterexample",
-    "outcome": "proved",
-    "release": "paper-proof-pr-2-00e771ef69145c1ac29712c76ff76d143b51c760",
-    "assets": {
-      "plan.json": "5e63134bb1545879b10ffeeaede2027014594afcbd0f9bdab77466bb60ee44a9",
-      "record.json": "2094eb76da0a3a66eb76f607a97c490d2fdff20ebf3af5838a93e39a6d510626",
-      "kernel.log": "b59aea6f14b2eb9483c886e79291da153a7762c833fcc439269dabbfbbc05abc",
-      "receipt.json": "162a51632b0325524809245a8da388210225d92f0bf5ec2161420dadc0419d26"
     },
     "protected": [
       "lean/environment",
