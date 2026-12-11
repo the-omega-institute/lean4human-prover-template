@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: the-omega-institute/lean4human-prover-template
-          ref: f7c4e7779a4c78870964b9c375be0a11b4cfe107
+          ref: 655c488647109b5f073eb6b751bb9c5850336298
           path: policy
           persist-credentials: false
       - name: Verify reviewed PRs, merge trees and published mathematical inputs
