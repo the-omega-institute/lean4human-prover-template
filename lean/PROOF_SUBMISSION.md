@@ -73,7 +73,10 @@ git push -u origin HEAD
 Open **Paper target contribution** in your fork’s Actions tab. Choose the run
 for the branch and commit you pushed and open its **Fork proof precheck** job. If you enabled Actions after the push, select
 **Run workflow** and choose that branch. Read the failed Lean step to fix a
-rejected solution, then push the correction. Once the precheck succeeds, open
+rejected solution, then push the correction. The check sandbox gives Lean and the
+second kernel 5 GB of memory and 2 CPUs. A large kernel computation, such as a
+`decide +kernel` certificate, can pass locally and still be killed there with
+“nanoda exited with 137”. Split it into smaller lemmas. Once the precheck succeeds, open
 a PR against the topic’s registered default branch.
 
 If you opened a PR early, wait for the precheck to pass on your latest commit.
