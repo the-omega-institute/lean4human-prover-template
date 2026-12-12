@@ -2,6 +2,7 @@
   "schema_version": 2,
   "status": "active",
   "files": [
+    {"path": ".github/problem-input.json", "owner": "verification", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/problem-input.cjs"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "data", "roots": []}},
     {"path": ".github/problem-input.cjs", "owner": "verification", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:.github/workflows/problem-input.yml"}, {"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": ".github/problem-input.test.cjs", "owner": "verification", "surface": "test", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},
     {"path": ".github/workflows/problem-input.yml", "owner": "verification", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:harness-projections"}], "verification": {"role": "program", "roots": [{"path": ".chrono-harness/verification/publication_boundary.rs", "operation": "verify.publication-source"}]}},

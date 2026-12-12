@@ -43,7 +43,7 @@ function fixture() {
   }
   function push() {
     ctx.payload.before = head;
-    ctx.sha = ctx.payload.after = commit({'problem.json':JSON.stringify(problem)},363727369,'lean4human[bot]','Publish input');
+    ctx.sha = ctx.payload.after = commit({'problem.json':JSON.stringify(problem)+'\n'},363727369,'lean4human[bot]','Publish Lean4Human problem.json');
   }
   const github = {
     rest:{
@@ -144,6 +144,7 @@ test('a lost response resumes only at an exact signed partial result',async()=>{
 
 test('reject wrong actor, signature, tree, paths, repository or stale parent before writing',async()=>{
   for(const alter of [
+    x=>x.commits.get(x.head()).commit.message='Unrelated portal update',
     x=>x.ctx.payload.sender.id++,
     x=>x.commits.get(x.head()).commit.verification.verified=false,
     x=>x.commits.get(x.head()).author.id++,
@@ -160,4 +161,36 @@ test('reject wrong actor, signature, tree, paths, repository or stale parent bef
     await assert.rejects(x.run());
     assert.equal(x.writes.length,0);
   }
+});
+
+test('README and preparation use Unicode white space as in the portal', async()=>{
+  const x=fixture();
+  x.problem.assumptions = '\u0085';
+  x.problem.source = '\uFEFF';
+  x.push();
+  await x.run();
+  const draft=x.writes[0];
+  for (const p of ['README.md', preparation+'README.md']) {
+    assert.ok(draft[p].includes('## Definitions and assumptions\n\nNone supplied.\n'));
+    assert.ok(draft[p].includes('\uFEFF'));
+  }
+});
+
+test('recovery refuses an unrelated change even with the expected bot and message',async()=>{
+  const x=fixture();
+  x.push();
+  await x.run();
+  x.files.get(x.head())[registry]='{}';
+  await assert.rejects(x.run(), /Conflicting generated file/);
+  assert.equal(x.writes.length,2);
+});
+
+test('a concurrent event cannot overwrite the winning input',async()=>{
+  const x=fixture();
+  x.push();
+  const outcomes=await Promise.allSettled([x.run(),x.run()]);
+  assert.equal(outcomes.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal(x.writes.length,2);
+  await x.run();
+  assert.equal(x.writes.length,2);
 });

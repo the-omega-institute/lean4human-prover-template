@@ -2,6 +2,7 @@
 
 const { createHash } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
+const { schema } = require('./problem-input.json');
 const TEMPLATE = 'the-omega-institute/lean4human-prover-template';
 const INPUT = 'problem.json';
 const REGISTRY = 'lean/targets.json';
@@ -13,6 +14,8 @@ const REGISTER = 'Register Lean4Human manuscript';
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 const oid = text => typeof text === 'string' && /^[0-9a-f]{40}$/.test(text);
 const text = value => typeof value === 'string' && !value.includes('\0');
+// Match Rust str::trim in the portal, including U+0085 and excluding U+FEFF.
+const nonblank = value => /\P{White_Space}/u.test(value);
 const json = value => JSON.stringify(value, null, 2) + '\n';
 
 function check(condition, message) {
@@ -20,10 +23,10 @@ function check(condition, message) {
 }
 
 function validate(input, repository, before) {
-  check(input.schema === 'lean4human.problem.v1' && input.repository === repository &&
+  check(text(schema) && input.schema === schema && input.repository === repository &&
     input.base === before && oid(before) && oid(input.templateTree), 'Invalid frozen input identity');
   check([input.title, input.statement, input.source, input.assumptions, input.lean].every(text) &&
-    input.title.trim() && input.lean.trim() && (input.paperCitation === null || text(input.paperCitation)),
+    nonblank(input.title) && nonblank(input.lean) && (input.paperCitation === null || text(input.paperCitation)),
     'Invalid manuscript');
   const { registration: reg, manuscript: rev } = input;
   if (reg !== null) {
@@ -69,7 +72,7 @@ function render(input, guide) {
   const credits = attribution(input);
   let manuscript = '# ' + input.title + '\n';
   for (const [label, value] of sections) {
-    manuscript += '\n## ' + label + '\n\n' + (value.trim() ? value : 'None supplied.') + '\n';
+    manuscript += '\n## ' + label + '\n\n' + (nonblank(value) ? value : 'None supplied.') + '\n';
   }
   manuscript += credits + '\n[Portal preparation and Lean input](' + PREPARATION + 'README.md)\n\n';
   manuscript += input.paperCitation === null ? guide : '## Original paper\n\n' + input.paperCitation;
@@ -79,7 +82,7 @@ function render(input, guide) {
     : 'The portal froze the input below with [Target.lean](Target.lean). Use these files to prepare the target and review it against the original source. Admission requires the source details, proposal, independent audit, owner merge and pinned elaboration described in the [Mathesis worksheet](../../PROPOSITION.md).\n';
   for (const [label, value] of [['Title', input.title], ...sections]) {
     preparation += '\n## ' + label + '\n\n';
-    preparation += value.trim()
+    preparation += nonblank(value)
       ? value.split(/\r\n|\r|\n/).map(line => '    ' + line + '\n').join('')
       : 'None supplied.\n';
   }
@@ -142,6 +145,7 @@ async function generate(github, ctx) {
     !meta.fork && meta.template_repository?.full_name === TEMPLATE && meta.template_repository.is_template,
     'Wrong template repository');
   check(signed(inputCommit, portalId, portal) && inputCommit.parents[0].sha === before &&
+    inputCommit.commit.message === 'Publish Lean4Human problem.json' &&
     inputCommit.files.length === 1 && inputCommit.files[0].filename === INPUT,
     'Expected one signed portal file');
   const input = JSON.parse(await file(after, INPUT));
