@@ -19,6 +19,15 @@ proof of the negation. A helper at `Modules/Helpers/Bounds.lean` is imported as
 A verified negation of a written result flags a source conflict. No `sorry`,
 proof holes or new axioms may remain in a submitted proof.
 
+For a named-answer target, `Target.lean` declares the answer type and
+correctness specification. In `Solution.lean`, define
+`wishpool_answer : wishpool_answer_type` and prove
+`wishpool_solution : wishpool_answer_spec wishpool_answer`.
+
+具名答案题在 `Target.lean` 登记答案类型和正确性条件。请在
+`Solution.lean` 中给出 `wishpool_answer`，再证明它满足
+`wishpool_answer_spec`。
+
 See the short [Mathesis contribution guide](https://github.com/the-omega-institute/mathesis/blob/develop/docs/CONTRIBUTE.md#prove-a-target-in-its-paper-repository)
 for the global task pool and the existing API alternative.
 Paper proof PRs need no NyxID API token or shared-request registration. Mathesis
