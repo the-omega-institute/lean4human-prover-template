@@ -94,7 +94,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "3feedd0f6901b8d2d269177aafb22037dfe17cbeae1ac9cb2e1c048c54ae0cc7"
+        "sha256": "109adffa813508b7cd611751a23d48a3e4b64385cf94df04a2c8b816bb661cc9"
       },
       {
         "id": "installed-filemap",
@@ -148,7 +148,7 @@
         "id": "installed-worktree",
         "location": ".chrono-harness/bin/chrono-worktree",
         "presence": "present",
-        "sha256": "482b68770ace675907d2c8aa3f97fc56b903835c30fb09204de20821b7521ca7"
+        "sha256": "8047a9375feefdca9b16483ebf2cb9182f9c09440e7198e27ced4c2c0100af81"
       },
       {
         "id": "installed-ci",
@@ -1453,7 +1453,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.42"
+      "expected_version": "chrono-judge-registration 0.1.44"
     },
     {
       "id": "chrono-judge-mixed",
@@ -1517,7 +1517,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-worktree 0.1.26"
+      "expected_version": "chrono-worktree 0.1.28"
     },
     {
       "id": "chrono-ci",
