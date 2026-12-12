@@ -2,6 +2,8 @@
 
 **English** · [简体中文](#简体中文)
 
+Template maintainers must follow the [website contract v1](https://github.com/the-omega-institute/lean4human/blob/dev/spec/template-contract.zh.md). Changes require explicit user authorization for the specific PR and revision. The template repository checks the initial registry, both repository answer files, the proof and publication workflows and the guard itself. Generated topic repositories keep their normal contribution workflow.
+
 - English is the default for documentation maintained in this repository. When editing the README or this guide, update its Chinese section and keep both language links working. The site language order is set in `site.toml`.
 - The template ships with an empty `lean/targets.json`. In each downstream repository, a maintainer supplies one proposition, all its hypotheses and a precise source location that can be pinned. The maintainer registers that target `P` through Mathesis. The solution can start empty. Contributors may prove `P` or `¬ P`.
 - The two upstream reference books live under `books/`. The `[books].hide` setting in `site.toml` excludes them from checks and publication. Authors can start with the Mathesis manuscript or the standalone Lean demo. [Sample manuscript](docs/layer-mathesis/manuscript/note.tex) · [Lean demo](lean/demo/)
@@ -116,6 +118,8 @@ Each repository configures its own branch protection and variables. Protect `mai
 For Lean4Human topics, the proof merge rule takes effect after the proposition is admitted. [Merge rules for proof PRs](#merge-rules-for-proof-prs)
 
 ## 简体中文
+
+模板维护者须遵守[网站契约 v1](https://github.com/the-omega-institute/lean4human/blob/dev/spec/template-contract.zh.md)。未经用户对具体 PR 和提交的显式授权，不得改变契约。模板仓检查初始登记、两份仓库应答、证明和发布工作流及保护入口。生成的题仓沿用原投稿流程。
 
 [English](#maintaining-the-proof-workspace) · **简体中文**
 
