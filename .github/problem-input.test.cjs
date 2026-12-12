@@ -4,9 +4,13 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const generate = require('./problem-input.cjs');
 
-const repo = { owner: 'lean4human-staging', repo: 'L4H-20261212-012345-6789-Example' };
-const name = repo.owner + '/' + repo.repo;
+const topic = 'L4H-20261212-012345-6789-Example';
+const name = 'lean4human-staging/' + topic;
 const template = 'the-omega-institute/lean4human-prover-template';
+const production = { id:1479728351, full_name:template, is_template:true };
+const staging = { id:1494331159, full_name:template + '-staging', is_template:true };
+const productionApp = {id:363727369, login:'lean4human[bot]', type:'Bot'};
+const stagingApp = {id:366727284, login:'lean4human-staging[bot]', type:'Bot'};
 const root = '1'.repeat(40);
 const tree = '2'.repeat(40);
 const registry = 'lean/targets.json';
@@ -23,7 +27,9 @@ const originals = {
 };
 const sha256 = s => createHash('sha256').update(s).digest('hex');
 
-function fixture() {
+function fixture(owner = 'lean4human-staging', origin = staging) {
+  const repo = {owner, repo:topic};
+  const name = owner + '/' + topic;
   const problem = {
     schema: 'lean4human.problem.v1', repository: name, templateTree: tree, base: root,
     title: 'Count pairs', statement: 'For every n …', assumptions: '', source: 'Paper, p. 10',
@@ -32,8 +38,9 @@ function fixture() {
       priorCredit: 'Original conjecture', reading: {zh:{title:'计数', statement:'对任意 n'}}, value: {zh:'价值'} },
     manuscript: null
   };
-  const repository = { id: 125, full_name: name, default_branch: 'main', fork: false, template_repository: { full_name: template, is_template: true } };
-  const ctx = { eventName:'push', repo, ref:'refs/heads/main', payload:{repository, ref:'refs/heads/main', forced:false, created:false, deleted:false, sender:{ id:363727369, login:'lean4human[bot]', type:'Bot' }} };
+  const repository = { id:125, full_name:name, default_branch:'main', fork:false, template_repository:{...origin} };
+  const app = owner === 'lean4human' ? productionApp : stagingApp;
+  const ctx = { eventName:'push', repo, ref:'refs/heads/main', payload:{repository, ref:'refs/heads/main', forced:false, created:false, deleted:false, sender:{...app}} };
   const files = new Map([[root, {...originals}]]);
   const commits = new Map([[root,{sha:root,parents:[],commit:{tree:{sha:tree}}}]]);
   const writes = [];
@@ -49,7 +56,7 @@ function fixture() {
   }
   function push() {
     ctx.payload.before = head;
-    ctx.sha = ctx.payload.after = commit({'problem.json':JSON.stringify(problem)+'\n'},363727369,'lean4human[bot]','Publish Lean4Human problem.json');
+    ctx.sha = ctx.payload.after = commit({'problem.json':JSON.stringify(problem)+'\n'},app.id,app.login,'Publish Lean4Human problem.json');
   }
   const github = {
     rest:{
@@ -82,6 +89,43 @@ function fixture() {
   return {problem,push,ctx,commits,files,writes,github,head:()=>head,
     run:()=>generate(github,ctx)};
 }
+
+test('only the exact template for the destination environment may generate a manuscript', async()=>{
+  for (const [owner, correct, other] of [
+    ['lean4human-staging', staging, production],
+    ['lean4human', production, staging]
+  ]) {
+    const accepted = fixture(owner,correct);
+    accepted.push();
+    await accepted.run();
+    assert.equal(JSON.parse(accepted.writes[0][registry]).repository,owner + '/' + topic);
+    for (const origin of [other, {...correct,id:other.id}, {...correct,full_name:other.full_name},
+      {...correct,id:undefined}, {...correct,is_template:false}]) {
+      const x = fixture(owner,origin);
+      x.push();
+      await assert.rejects(x.run(),/Wrong template repository/);
+      assert.equal(x.writes.length,0);
+    }
+  }
+});
+
+test('push sender and signed input must both be the App assigned to this organization', async()=>{
+  for (const [owner, origin, app, other] of [
+    ['lean4human-staging', staging, stagingApp, productionApp],
+    ['lean4human', production, productionApp, stagingApp]
+  ]) {
+    for (const wrong of [other, {...app,id:other.id}, {...app,login:other.login}, {...app,type:'User'}]) {
+      for (const who of ['sender', 'author', 'both']) {
+        const x = fixture(owner,origin);
+        x.push();
+        if (who !== 'author') x.ctx.payload.sender = wrong;
+        if (who !== 'sender') x.commits.get(x.head()).author = wrong;
+        await assert.rejects(x.run(), /Not a portal push|Expected one signed portal file/);
+        assert.equal(x.writes.length,0);
+      }
+    }
+  }
+});
 
 test('one signed input yields a traced manuscript and preparing registration', async()=>{
   const x=fixture();
