@@ -51,6 +51,18 @@ theorem wishpool_solution : wishpool_target_prop := by
 ```
 
 For a disproof, declare `wishpool_disproof : ¬ wishpool_target_prop` instead.
+If line two of `Target.lean` starts with `-- mathesis-named-answer-v1:`,
+define `wishpool_answer : wishpool_answer_type` in the solution and prove
+`wishpool_solution : wishpool_answer_spec wishpool_answer`. Use an explicit
+answer whose dependencies satisfy the target's declared restrictions, including
+dependencies reached through helpers.
+[Named-answer contract](https://github.com/the-omega-institute/mathesis/blob/cf9d775bf15aa5f62dc9b0f89fcf0de95401c122/sdk/proof-harness/README.md#named-answers-to-open-questions)
+
+若 `Target.lean` 第二行以 `-- mathesis-named-answer-v1:` 开头，请在
+`Solution.lean` 中定义 `wishpool_answer : wishpool_answer_type`，并证明
+`wishpool_solution : wishpool_answer_spec wishpool_answer`。答案须明确给出，
+答案及其辅助声明的依赖都须满足目标登记的限制。
+
 Helpers belong under `lean/proofs/TARGET_ID/Modules/`; a helper at
 `Modules/Helpers/Bounds.lean` is imported as `Helpers.Bounds`. Submit one target
 per PR, including all helpers needed by the proof. Do not leave `sorry`, proof
@@ -122,9 +134,10 @@ In `Solution.lean`:
 - Every line that contains the letters `import` must be exactly
   `import Module.Name` for an allowed module. The word “important” in a comment
   fails.
-- The file has `import Target` on its own line, declares exactly one of
-  `theorem wishpool_solution` and `theorem wishpool_disproof`, and is at most
-  1 MB.
+- The file has `import Target` on its own line and is at most 1 MB. For a
+  proposition, declare exactly one of `theorem wishpool_solution` and
+  `theorem wishpool_disproof`. For a named answer, define `wishpool_answer`
+  and declare `theorem wishpool_solution`.
 
 Helpers under `Modules/` may use `namespace`, `section` and `end`, and may
 contain `#` inside comments as long as the file has no string literal. The rest
@@ -165,7 +178,8 @@ To reproduce the verified run, replace `dev` with `8ec9d308d732c0a05e77de302dd3a
 > lean/proofs/TARGET_ID/Solution.lean and optional helpers in that target's Modules
 > directory. Preserve the exact target, source, environment and trusted CI. Use
 > wishpool_solution for the exact proposition or wishpool_disproof for its
-> negation. Submit no sorry, proof holes or new axioms. Review the complete Git
+> negation. For a named-answer target, define wishpool_answer and prove
+> wishpool_solution for that answer. Submit no sorry, proof holes or new axioms. Review the complete Git
 > diff and report actual checks and remaining failures. A local check or an AI's
 > statement of success is not a trusted proof receipt. Open an ordinary proof PR
 > only when authorized by the contributor.
