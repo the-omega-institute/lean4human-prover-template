@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/lean4human
-          ref: ad4999c29bbe5b79ce71f1da83e43a45f71b4b87
+          ref: d504d509ae0b160127d95e02d20518d17ae523b9
           sparse-checkout: .github/template-contract.cjs
           sparse-checkout-cone-mode: false
           persist-credentials: false

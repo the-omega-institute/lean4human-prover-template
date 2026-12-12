@@ -16,7 +16,7 @@
       "mode": "100644"
     },
     ".github/workflows/layer-lean4human-contract.yml": {
-      "sha256": "016f1036ca250a52df8515cb7fffd3362b51c2d92264ef8681a48d4e8eaf9d29",
+      "sha256": "2ebb7550c48527597e72c2108a6407d9d9d414f631eac69f05f25881c5b8da35",
       "mode": "100644"
     },
     ".github/workflows/layer-lean4human-problem-input.yml": {
