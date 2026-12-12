@@ -3,8 +3,24 @@
   "template": "lean4human",
   "version": "1.0.0",
   "files": {
+    ".github/problem-input.cjs": {
+      "sha256": "154310913629edc2b53821b88077482496778fc20762821b92009a778b703f2e",
+      "mode": "100644"
+    },
+    ".github/problem-input.json": {
+      "sha256": "df7c5d9931bdb17b68f7cb36588bc1b601b843eb2b1ffc5aa8480015840cdda5",
+      "mode": "100644"
+    },
+    ".github/problem-input.test.cjs": {
+      "sha256": "7e94b75b0e525695f123944d01fc116516e12545127708e37e649a12d34ef20d",
+      "mode": "100644"
+    },
     ".github/workflows/layer-lean4human-contract.yml": {
       "sha256": "016f1036ca250a52df8515cb7fffd3362b51c2d92264ef8681a48d4e8eaf9d29",
+      "mode": "100644"
+    },
+    ".github/workflows/layer-lean4human-problem-input.yml": {
+      "sha256": "f4340afa892001fd6377cac8e5c5d97907fb2593f39e92aa8b43d132a54b5aaa",
       "mode": "100644"
     }
   }

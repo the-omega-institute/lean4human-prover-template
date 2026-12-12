@@ -2,7 +2,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { readFileSync } = require('node:fs');
 const generate = require('./problem-input.cjs');
 
 const repo = { owner: 'lean4human-staging', repo: 'L4H-20261212-012345-6789-Example' };
@@ -14,7 +13,14 @@ const registry = 'lean/targets.json';
 const target = 'lean/targets/proposition/Target.lean';
 const preparation = 'lean/preparation/portal-publication/';
 const answers = ['.chrono-harness/template-answers.yml', 'lean/engineering/.chrono-harness/template-answers.yml'];
-const read = path => readFileSync(path, 'utf8');
+// These files belong to the original template, even when tests run in a published repository.
+const originals = {
+  'README.md':'# Template guide\n',
+  [answers[0]]:'repository: "' + template + '"\n',
+  [answers[1]]:'repository: ' + template + '\n',
+  [registry]:JSON.stringify({schema:'mathesis.paper-targets.v1',repository:template,branch:'main',
+    auto_merge:false,allow_solution_updates:true,targets:{}})
+};
 const sha256 = s => createHash('sha256').update(s).digest('hex');
 
 function fixture() {
@@ -28,7 +34,7 @@ function fixture() {
   };
   const repository = { id: 125, full_name: name, default_branch: 'main', fork: false, template_repository: { full_name: template, is_template: true } };
   const ctx = { eventName:'push', repo, ref:'refs/heads/main', payload:{repository, ref:'refs/heads/main', forced:false, created:false, deleted:false, sender:{ id:363727369, login:'lean4human[bot]', type:'Bot' }} };
-  const files = new Map([[root, Object.fromEntries(['README.md', registry, ...answers].map(p => [p,read(p)]))]]);
+  const files = new Map([[root, {...originals}]]);
   const commits = new Map([[root,{sha:root,parents:[],commit:{tree:{sha:tree}}}]]);
   const writes = [];
   let head = root;
@@ -60,7 +66,7 @@ function fixture() {
       git:{
         getRef:async()=>({data:{object:{sha:head}}}),
         getTree:async({tree_sha})=>{assert.equal(tree_sha,tree);return {data:{sha:tree,truncated:false,tree:[{path:'README.md',type:'blob',mode:'100644',sha:'b'.repeat(40)}]}};},
-        getBlob:async()=>({data:{encoding:'base64',content:Buffer.from(read('README.md')).toString('base64')}})
+        getBlob:async()=>({data:{encoding:'base64',content:Buffer.from(originals['README.md']).toString('base64')}})
       }
     },
     graphql:async(query,{input})=>{
@@ -83,14 +89,15 @@ test('one signed input yields a traced manuscript and preparing registration', a
   await x.run();
   const [draft,entry] = x.writes;
   assert.equal(x.writes.length,2);
-  assert.equal(draft['README.md'], '# Count pairs\n\n## Original statement\n\nFor every n …\n\n## Source or original work\n\nPaper, p. 10\n\n## Definitions and assumptions\n\nNone supplied.\n\n[Portal preparation and Lean input](lean/preparation/portal-publication/README.md)\n\n'+read('README.md'));
+  assert.equal(draft['README.md'], '# Count pairs\n\n## Original statement\n\nFor every n …\n\n## Source or original work\n\nPaper, p. 10\n\n## Definitions and assumptions\n\nNone supplied.\n\n[Portal preparation and Lean input](lean/preparation/portal-publication/README.md)\n\n'+originals['README.md']);
   assert.ok(draft[preparation+'README.md'].includes('    For every n …\n'));
   assert.equal(draft[target],x.problem.lean);
   assert.equal(draft[preparation+'Target.lean'],draft[target]);
-  for(const p of answers) assert.equal(draft[p],read(p).replace(template,name));
+  for(const p of answers) assert.equal(draft[p],originals[p].replace(template,name));
   assert.deepEqual(Object.keys(entry),[registry]);
   const ready = JSON.parse(entry[registry]);
   assert.equal(ready.repository,name);
+  assert.equal(ready.allow_solution_updates,true);
   assert.equal(ready.targets.proposition.state,'preparing');
   assert.equal(ready.targets.proposition.target_digest,sha256(draft[target]));
   assert.equal(ready.targets.proposition.source.sha256,sha256(draft['README.md']));
@@ -122,7 +129,7 @@ test('a corrected title preserves original guide, Lean bytes and prior revision'
   assert.equal(x.writes.length,4);
   const updated=x.writes[2];
   assert.deepEqual(Object.keys(updated).sort(),['README.md',preparation+'README.md']);
-  assert.ok(updated['README.md'].endsWith(read('README.md')));
+  assert.ok(updated['README.md'].endsWith(originals['README.md']));
   assert.ok(updated['README.md'].includes(previousRevision));
   assert.ok(updated['README.md'].includes('## 中文题名\n\n计数\n'));
   assert.equal(x.files.get(x.head())[target],x.problem.lean);

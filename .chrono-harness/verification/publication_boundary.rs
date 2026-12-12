@@ -150,8 +150,9 @@ fn verify_boundary() {
         ("lean/engineering/paper_workflows.py", include_bytes!("../../lean/engineering/paper_workflows.py")),
         (".github/workflows/paper-proof.yml", include_bytes!("../../.github/workflows/paper-proof.yml")),
         (".github/workflows/paper-publish.yml", include_bytes!("../../.github/workflows/paper-publish.yml")),
-        (".github/workflows/problem-input.yml", include_bytes!("../../.github/workflows/problem-input.yml")),
+        (".github/workflows/layer-lean4human-problem-input.yml", include_bytes!("../../.github/workflows/layer-lean4human-problem-input.yml")),
         (".github/problem-input.cjs", include_bytes!("../../.github/problem-input.cjs")),
+        (".github/problem-input.json", include_bytes!("../../.github/problem-input.json")),
         (".github/problem-input.test.cjs", include_bytes!("../../.github/problem-input.test.cjs")),
         ("lean/targets.json", include_bytes!("../../lean/targets.json")),
     ];
