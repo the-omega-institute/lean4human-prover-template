@@ -170,8 +170,7 @@ To reproduce the verified run, replace `dev` with `8ec9d308d732c0a05e77de302dd3a
 > lean/proofs/TARGET_ID/Solution.lean and optional helpers in that target's Modules
 > directory. Preserve the exact target, source, environment and trusted CI. Use
 > wishpool_solution for the exact proposition or wishpool_disproof for its
-> negation. For a named-answer target, define wishpool_answer and prove
-> wishpool_solution for that answer. Submit no sorry, proof holes or new axioms. Review the complete Git
+> negation. Submit no sorry, proof holes or new axioms. Review the complete Git
 > diff and report actual checks and remaining failures. A local check or an AI's
 > statement of success is not a trusted proof receipt. Open an ordinary proof PR
 > only when authorized by the contributor.
