@@ -19,14 +19,10 @@ proof of the negation. A helper at `Modules/Helpers/Bounds.lean` is imported as
 A verified negation of a written result flags a source conflict. No `sorry`,
 proof holes or new axioms may remain in a submitted proof.
 
-For a named-answer target, `Target.lean` declares the answer type and
-correctness specification. In `Solution.lean`, define
-`wishpool_answer : wishpool_answer_type` and prove
-`wishpool_solution : wishpool_answer_spec wishpool_answer`.
+Lean4Human admits a single frozen closed proposition. Submit a proof or a
+disproof of that proposition. [Verification contract](https://github.com/the-omega-institute/lean4human/blob/dev/spec/template-contract.zh.md)
 
-具名答案题在 `Target.lean` 登记答案类型和正确性条件。请在
-`Solution.lean` 中给出 `wishpool_answer`，再证明它满足
-`wishpool_answer_spec`。
+Lean4Human 只准入一道冻结的闭合命题，接受它的证明或否证。 [验证契约](https://github.com/the-omega-institute/lean4human/blob/dev/spec/template-contract.zh.md)
 
 See the short [Mathesis contribution guide](https://github.com/the-omega-institute/mathesis/blob/develop/docs/CONTRIBUTE.md#prove-a-target-in-its-paper-repository)
 for the global task pool and the existing API alternative.

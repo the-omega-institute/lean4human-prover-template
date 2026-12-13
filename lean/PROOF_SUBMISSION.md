@@ -50,18 +50,12 @@ theorem wishpool_solution : wishpool_target_prop := by
   sorry
 ```
 
-For a disproof, declare `wishpool_disproof : ¬ wishpool_target_prop` instead.
-If line two of `Target.lean` starts with `-- mathesis-named-answer-v1:`,
-define `wishpool_answer : wishpool_answer_type` in the solution and prove
-`wishpool_solution : wishpool_answer_spec wishpool_answer`. Use an explicit
-answer whose dependencies satisfy the target's declared restrictions, including
-dependencies reached through helpers.
-[Named-answer contract](https://github.com/the-omega-institute/mathesis/blob/cf9d775bf15aa5f62dc9b0f89fcf0de95401c122/sdk/proof-harness/README.md#named-answers-to-open-questions)
+Declare `wishpool_disproof : ¬ wishpool_target_prop` to submit a disproof.
+Lean4Human admits a single frozen closed proposition and accepts its proof or
+disproof. [Verification contract](https://github.com/the-omega-institute/lean4human/blob/dev/spec/template-contract.zh.md)
 
-若 `Target.lean` 第二行以 `-- mathesis-named-answer-v1:` 开头，请在
-`Solution.lean` 中定义 `wishpool_answer : wishpool_answer_type`，并证明
-`wishpool_solution : wishpool_answer_spec wishpool_answer`。答案须明确给出，
-答案及其辅助声明的依赖都须满足目标登记的限制。
+Lean4Human 只准入一道冻结的闭合命题。证明提交 `wishpool_solution`，
+否证提交 `wishpool_disproof : ¬ wishpool_target_prop`。 [验证契约](https://github.com/the-omega-institute/lean4human/blob/dev/spec/template-contract.zh.md)
 
 Helpers belong under `lean/proofs/TARGET_ID/Modules/`; a helper at
 `Modules/Helpers/Bounds.lean` is imported as `Helpers.Bounds`. Submit one target
@@ -134,10 +128,8 @@ In `Solution.lean`:
 - Every line that contains the letters `import` must be exactly
   `import Module.Name` for an allowed module. The word “important” in a comment
   fails.
-- The file has `import Target` on its own line and is at most 1 MB. For a
-  proposition, declare exactly one of `theorem wishpool_solution` and
-  `theorem wishpool_disproof`. For a named answer, define `wishpool_answer`
-  and declare `theorem wishpool_solution`.
+- The file has `import Target` on its own line and is at most 1 MB. Declare
+  exactly one of `theorem wishpool_solution` and `theorem wishpool_disproof`.
 
 Helpers under `Modules/` may use `namespace`, `section` and `end`, and may
 contain `#` inside comments as long as the file has no string literal. The rest
