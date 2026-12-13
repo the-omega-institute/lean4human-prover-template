@@ -107,6 +107,7 @@
         "owner_id": 363726305,
         "template_id": 1479728351,
         "actor_id": 363727369,
+        "correction_path": "problem.json",
         "registration_path": "lean/targets.json"
       }
     }
