@@ -94,7 +94,7 @@
         "id": "installed-registration",
         "location": ".chrono-harness/bin/chrono-judge-registration",
         "presence": "present",
-        "sha256": "109adffa813508b7cd611751a23d48a3e4b64385cf94df04a2c8b816bb661cc9"
+        "sha256": "c135663f4515f5a75a12e496a8ee2fc831b6fbe8c8e384899956848bb174d75f"
       },
       {
         "id": "installed-filemap",
@@ -130,7 +130,7 @@
         "id": "installed-workflow",
         "location": ".chrono-harness/bin/chrono-judge-workflow",
         "presence": "present",
-        "sha256": "29489a902f3534cf7d83273450c7841d3cca00ea84691035f1e7fbcee398e65f"
+        "sha256": "3b44c3935531579f1fd268b31676b3b5ad0ca26fb59c232db18efbb0c26974cf"
       },
       {
         "id": "installed-inputs",
@@ -154,7 +154,7 @@
         "id": "installed-ci",
         "location": ".chrono-harness/bin/chrono-ci",
         "presence": "present",
-        "sha256": "eb58a86db4273f085b85764413290051e3b8e7f10688d4595dba3835eaba5c24"
+        "sha256": "32332951f000641b7e6a5daa1d05d58d68f6e637e3fc1a28d3462e4b9f4c0ea1"
       },
       {
         "id": "installed-judge-ci",
@@ -1453,7 +1453,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-registration 0.1.44"
+      "expected_version": "chrono-judge-registration 0.1.54"
     },
     {
       "id": "chrono-judge-mixed",
@@ -1526,7 +1526,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-ci 0.1.38"
+      "expected_version": "chrono-ci 0.1.42"
     },
     {
       "id": "verus",
@@ -1562,7 +1562,7 @@
       "version_argv": [
         "--version"
       ],
-      "expected_version": "chrono-judge-workflow 0.1.15"
+      "expected_version": "chrono-judge-workflow 0.1.17"
     },
     {
       "id": "chrono-inputs",
