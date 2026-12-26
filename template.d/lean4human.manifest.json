@@ -15,12 +15,36 @@
       "sha256": "836e63eec80c92a1010607277521f5e70393c0b2ed6d0b742734f94ddeaa203b",
       "mode": "100644"
     },
+    ".github/solution-paper.cjs": {
+      "sha256": "59e0a9d586a3ad5cef3129533b07a5014fd9e8421a8c39674b57bf3e6b5a4ce6",
+      "mode": "100644"
+    },
+    ".github/solution-paper.sh": {
+      "sha256": "c2a4e4ec15d2ddabecb8dfcb2636392a763312048ac65d2be2cfa2c87f18fd48",
+      "mode": "100644"
+    },
+    ".github/solution-paper.test.cjs": {
+      "sha256": "38eb4caa84e429bdd0745fb1395d3f65e17ba4e0ecb35486164706b5df789fc5",
+      "mode": "100644"
+    },
+    ".github/solution-paper.test.sh": {
+      "sha256": "a50c9f2135b43baabd67984678d8fe1006e34ea3ec5eb67d3a9349c1ea92e9d6",
+      "mode": "100644"
+    },
     ".github/workflows/layer-lean4human-contract.yml": {
       "sha256": "2ebb7550c48527597e72c2108a6407d9d9d414f631eac69f05f25881c5b8da35",
       "mode": "100644"
     },
     ".github/workflows/layer-lean4human-problem-input.yml": {
       "sha256": "c8fee784480f15c4eb2e136cb2c15eda41c3995aa0fa4197227f7c5d3d41085f",
+      "mode": "100644"
+    },
+    ".github/workflows/layer-lean4human-solution-paper.yml": {
+      "sha256": "c8338188ecd8a36c29ecdeb57793bdac2c8a0f71dc86e8fe01b82b9a206c501a",
+      "mode": "100644"
+    },
+    "docs/layer-lean4human/SOLUTION-PAPER.md": {
+      "sha256": "73d12f0b9c5c2a0fb388a319adec491e5a96aef477fab76ffe5234c1dba7154d",
       "mode": "100644"
     }
   }
