@@ -8,8 +8,7 @@ pub fn owns_proof_layout(selected: bool, installed_registry: bool) -> bool {
 }
 
 #[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (
-    !selected && proof_owner && topic_layer && regular &&
-        (path@ == "problem.json"@ || path@ == "paper/note.tex"@)
+    !selected && proof_owner && topic_layer && regular && path@ == "problem.json"@
 )))]
 pub fn owns_topic_input(
     selected: bool,
@@ -18,51 +17,24 @@ pub fn owns_topic_input(
     regular: bool,
     path: &str,
 ) -> bool {
-    !selected
-        && proof_owner
-        && topic_layer
-        && regular
-        && (path == "problem.json" || path == "paper/note.tex")
-}
-
-#[cfg(not(verus_keep_ghost))]
-const TOPIC_NOTE: &str = "paper/note.tex";
-
-// The directory is justified only by this exact input. WalkDir still checks
-// every sibling independently. Never follow a link to inspect the manuscript.
-#[cfg(not(verus_keep_ghost))]
-pub fn topic_note(
-    root: &Path,
-    selected: bool,
-    proof_owner: bool,
-    topic_layer: bool,
-) -> Result<bool> {
-    let Ok(path) = safe(root, TOPIC_NOTE) else {
-        return Ok(false);
-    };
-    let Ok(m) = path.symlink_metadata() else {
-        return Ok(false);
-    };
-    if !owns_topic_input(selected, proof_owner, topic_layer, m.is_file(), TOPIC_NOTE)
-        || !(1..=256 * 1024).contains(&m.len())
-    {
-        return Ok(false);
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        if m.permissions().mode() & 0o111 != 0 {
-            return Ok(false);
-        }
-    }
-    let bytes = fs::read(path)?;
-    Ok(std::str::from_utf8(&bytes)
-        .is_ok_and(|text| !text.trim().is_empty() && !text.contains('\0')))
+    !selected && proof_owner && topic_layer && regular && path == "problem.json"
 }
 
 #[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (apply && has_moves)))]
 pub fn apply_moves(apply: bool, has_moves: bool) -> bool {
     apply && has_moves
+}
+
+#[cfg_attr(verus_keep_ghost, verus_spec(ok => ensures ok == (
+    registry && workflow && filemap && (path@ == ".github/workflows/paper-proof-recovery.yml"@
+        || path@ == ".chrono-harness/filemap.project.json"@)
+)))]
+pub fn owns_recovery(registry: bool, workflow: bool, filemap: bool, path: &str) -> bool {
+    registry
+        && workflow
+        && filemap
+        && (path == ".github/workflows/paper-proof-recovery.yml"
+            || path == ".chrono-harness/filemap.project.json")
 }
 
 pub enum Tidy {
@@ -414,6 +386,15 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
     // not catalog selection, target admission or proof validation.
     let proof_owner = owns_proof_layout(selected, root.join(proof::REGISTRY).is_file());
     let topic_layer = metadata.contains("template.d/lean4human.toml");
+    // The downstream pair stays outside the two installed template manifests.
+    let regular = |name: &str| {
+        root.join(name)
+            .symlink_metadata()
+            .is_ok_and(|m| m.is_file())
+    };
+    let registry = regular(proof::REGISTRY);
+    let recovery = regular(".github/workflows/paper-proof-recovery.yml");
+    let filemap = regular(".chrono-harness/filemap.project.json");
     let p = if selected {
         json(&safe(root, "paper.json")?)?
     } else {
@@ -429,7 +410,6 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
     } else {
         ""
     };
-    let has_note = topic_note(root, selected, proof_owner, topic_layer)?;
     let mut issues = BTreeSet::new();
     let mut add = |name: &str, rule: &str| {
         issues.insert((name.to_owned(), rule.to_owned()));
@@ -611,7 +591,6 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
         if parts.len() == 1
             && !allowed.contains(&name)
             && !proof_directory
-            && !(has_note && name == "paper" && m.is_dir())
             && !owns_topic_input(selected, proof_owner, topic_layer, m.is_file(), &name)
         {
             add(&name, "four zones: unknown root entry");
@@ -707,6 +686,7 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
                     );
                 }
             }
+            _ if m.is_file() && owns_recovery(registry, recovery, filemap, &name) => (),
             _ if proof::workflow_path(&name) => {
                 if !proof_owner || !m.is_file() {
                     add(
@@ -750,7 +730,6 @@ pub fn issues(layer: &Layer, root: &Path) -> Result<Vec<Issue>> {
                 }
             }
             _ if machine
-                || (has_note && name == TOPIC_NOTE && m.is_file())
                 || proof_directory
                 || (m.is_dir() && {
                     let prefix = format!("{name}/");
