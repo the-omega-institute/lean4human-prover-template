@@ -12,7 +12,7 @@ Refresh the root guide with `mise run harness-setup`. In `.chrono-harness/rules.
 
 Run `mise exec -- chrono-pr pr-reminders` to view local reminders. Run `mise exec -- chrono-pr pr-status --pr NUMBER --head-sha SHA` to query GitHub for an exact PR candidate.
 
-First setup reads the current checkout's `origin` and default branch. The Books template updates its shared files from the official source using Copier 9.19.1. This template selects English. The selected tag and host settings are in `.chrono-harness/template-answers.yml`. Downstream book repositories receive the managed manifest through `./tbook template update`. [Official Copier source](https://github.com/chrono-harness/chrono-harness-copier/tree/0b5037f2cf8ee42df59c5b2ea3994b7a18ebfaac) · [Template upgrade guide](../docs/UPGRADING.md)
+First setup reads the current checkout's `origin` and default branch. The Books template updates its shared files from the official source using Copier 9.19.1. This template selects English. The selected tag and host settings are in `.chrono-harness/template-answers.yml`. Downstream book repositories receive the managed manifest through `./tbook template update`. [Official Copier source](https://github.com/chrono-harness/chrono-harness-copier/tree/84e90d7f11058c220eb311bc27f02ed5e842e87a) · [Template upgrade guide](../docs/UPGRADING.md)
 
 ## Native checks in Lean4Human topics
 

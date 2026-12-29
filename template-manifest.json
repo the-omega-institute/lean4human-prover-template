@@ -51,6 +51,14 @@
       "sha256": "2de5a303189258d379cd48f7114f58e9883f2875832993475ae5f92a64d13fdd",
       "mode": "100644"
     },
+    ".chrono-harness/installer/fetch.sh": {
+      "sha256": "85a1ffdd09d1ee4bc069af0311ea6e4821f1993f27b92cc41ff9f0b3b6cec100",
+      "mode": "100644"
+    },
+    ".chrono-harness/installer/request.json": {
+      "sha256": "e5e202efd65674613c21666f74396e9f9c5f95855098eef275c2084d72e92865",
+      "mode": "100644"
+    },
     ".chrono-harness/judges-linux-x86_64.json": {
       "sha256": "5d7ed79cd0ac72f5fc1c087044adc9c1c0dcfcf75e089ece1ec87d663d435044",
       "mode": "100644"
