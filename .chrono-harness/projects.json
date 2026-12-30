@@ -217,7 +217,7 @@
           "tool": "sh",
           "argv": [
             "-ec",
-            ". ./.chrono-harness/verification/proof-runtime.sh\nrun_proof harness-projections 'stage=$(mktemp -d)\ncleanup() { rm -rf -- \"$stage\"; }\ntrap cleanup EXIT\n\"${TBOOK_PYTHON:-.venv/bin/python}\" -m venv \"$stage\"\n\"$stage/bin/python\" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r lean/engineering/workflow-requirements.txt\n\"$stage/bin/python\" -B lean/engineering/paper_workflows.py'"
+            ". ./.chrono-harness/verification/proof-runtime.sh\nrun_proof harness-projections 'stage=$(mktemp -d)\ncleanup() { rm -rf -- \"$stage\"; }\ntrap cleanup EXIT\n\"${TBOOK_PYTHON:-.venv/bin/python}\" -m venv \"$stage\"\n\"$stage/bin/python\" -m pip --isolated install --disable-pip-version-check --only-binary=:all: --require-hashes -r lean/engineering/workflow-requirements.txt\n\"$stage/bin/python\" -B lean/engineering/test_workflow_schedules.py\n\"$stage/bin/python\" -B lean/engineering/paper_workflows.py'"
           ]
         }
       }

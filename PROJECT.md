@@ -58,7 +58,7 @@ For the two portal pushes that freeze the manuscript and register its preparing 
 
 The Books and Mathesis paper layers defer book, file and layout checks on draft PRs. Marking a PR ready starts these checks on the bound head.
 
-Pages publishes a topic after a successful default-branch run of **Paper target contribution** at the admitted revision. The Pages workflow checks the original run attempt and its elaboration and upload steps. A manual Pages run uses the successful push for the selected default-branch revision. Scheduled Books maintenance, including declaration verification and preview releases, runs in the prover template. The prover template verifies installation on its own default-branch pushes in Template file checks. Its acceptance command checks that installation and Pages deployment for the landed revision. Topic contributors use the paper proof and publication workflows.
+Pages publishes a topic after a successful default-branch run of **Paper target contribution** at the admitted revision. The Pages workflow checks the original run attempt and its elaboration and upload steps. A manual Pages run uses the successful push for the selected default-branch revision. The Prover template's default branch is copied directly into new topics, so its workflow files omit scheduled triggers. Maintainers run CI, declaration checks, Pages and configured preview releases from their existing manual entries when needed. Use the existing template and lock update paths to propose maintenance changes. During a Books update, resolve workflow conflicts and preserve the omission of scheduled triggers. Template file checks verifies installation on default-branch pushes. The acceptance command checks that installation and Pages deployment for the landed revision. Topic contributors use the paper proof and publication workflows.
 
 ### Register future proof files
 
@@ -175,7 +175,7 @@ Lean4Human 建仓时登记 `preparing` 并固定 `Target.lean`。有审核权限
 
 书库与 Mathesis 论文层在草稿 PR 上暂缓书库、文件和布局检查。PR 转为可审时，这些检查验证已绑定的提交。
 
-题仓在默认分支的准入提交通过 **Paper target contribution** 后发布 Pages。Pages 核对原始运行尝试、命题演绎和证据上传步骤。手动发布也要读取所选默认分支提交成功的推送验证。计划执行的书库维护、引用声明验证和预发布留在证明模板仓库。模板仓在自身默认分支的文件检查中验证实际安装，落地验收同时检查安装记录和 Pages 部署。题仓贡献者使用论文证明和发布工作流。
+题仓在默认分支的准入提交通过 **Paper target contribution** 后发布 Pages。Pages 核对原始运行尝试、命题演绎和证据上传步骤。手动发布也要读取所选默认分支提交成功的推送验证。新题仓直接复制证明模板的默认分支，因此该分支的工作流省去定时触发。维护者按需使用已有的手动入口运行 CI、引用声明验证、Pages 和已配置的预发布，沿现有模板更新及锁更新流程提交维护改动。更新 Books 时应解决工作流冲突，并保持无定时触发。模板仓在自身默认分支的文件检查中验证实际安装，落地验收同时检查安装记录和 Pages 部署。题仓贡献者使用论文证明和发布工作流。
 
 模板为门户使用的固定目标键 `proposition` 预留四项登记，涵盖来源提案、审阅记录、解答和 Lean 辅助文件。题仓另为可选论文预留 `paper/note.tex`。门户准入时可以直接使用这些登记。手动登记其他目标键时，将示例中的两项证明预留追加到已有的 `reserved_files`，并用实际目标键替换 `TARGET_ID`。先登记原文和准入证据，首次证明 PR 再提交解答。**Template file checks** 核对文件登记，**Paper target contribution** 用 Lean 核验证明并保存回执。[登记示例](#register-future-proof-files)
 
