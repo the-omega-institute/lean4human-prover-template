@@ -21,8 +21,10 @@ def load_workflows(directory):
             workflow = yaml.load(path.read_bytes(), Loader=WorkflowLoader)
             events = workflow["on"]
             if isinstance(events, str):
-                events = (events,)
-            if not isinstance(events, (tuple, list, dict)) or not events:
+                events = [events]
+            if not isinstance(events, (list, dict)) or not events or any(
+                not isinstance(event, str) or not event for event in events
+            ):
                 raise ValueError("expected a nonempty Actions on declaration")
             if "<<" in workflow or "<<" in events:
                 raise ValueError("unsupported workflow or event merge key")
@@ -66,6 +68,14 @@ class WorkflowSchedules(unittest.TestCase):
             (root / "duplicate.yml").write_text("on: push\non: schedule\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, r"(?s)duplicate\.yml: Duplicate.*pages\.yml\.template-new: unresolved"):
                 load_workflows(root)
+
+    def test_missing_and_malformed_events_are_rejected(self):
+        for text in ("name: missing\n", "on:\n", "on: [push, {schedule: []}]\n"):
+            with self.subTest(text=text), TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "invalid.yml").write_text(text, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, r"invalid\.yml:"):
+                    load_workflows(root)
 
 
 if __name__ == "__main__":
